@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="es" data-tab="movie">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pendientes</title>
+<meta name="description" content="Mis películas, series y videojuegos pendientes">
+<meta name="theme-color" content="#eef1f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14191b" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pendientes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #eef1f0; --surface: #ffffff; --ink: #182124; --muted: #586569; --line: #d3dad9;
+  --movie: #c0392b; --tv: #6b46b8; --game: #0d7068; --on-accent: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #14191b; --surface: #1e2528; --ink: #e8edec; --muted: #9dabae; --line: #344044;
+    --movie: #ff8a75; --tv: #b9a0f5; --game: #5cc9ba; --on-accent: #14191b;
+  }
+}
+html { --accent: var(--movie); }
+html[data-tab="tv"] { --accent: var(--tv); }
+html[data-tab="game"] { --accent: var(--game); }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.app { max-width: 640px; margin: 0 auto; padding: 0 16px calc(104px + env(safe-area-inset-bottom)); }
+
+/* Cabecera */
+.top {
+  position: sticky; top: 0; z-index: 2; background: var(--bg);
+  margin: 0 -16px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+  border-bottom: 1px solid var(--line);
+}
+.tabs { display: flex; align-items: center; gap: 8px; }
+.tabs [role=tablist] { flex: 1; min-width: 0; display: flex; gap: clamp(12px, 4.8vw, 20px); overflow-x: auto; scrollbar-width: none; }
+.tabs [role=tablist]::-webkit-scrollbar { display: none; }
+.tabs [role=tab] {
+  flex: none; border: 0; background: none; padding: 6px 0; min-height: 44px;
+  font-size: clamp(18px, 5.7vw, 23px); font-weight: 750; letter-spacing: -.02em; color: var(--muted);
+  border-bottom: 3px solid transparent;
+}
+.tabs [aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); }
+.icon-btn {
+  width: 44px; height: 44px; border: 0; border-radius: 50%; background: none;
+  display: grid; place-items: center; flex: none;
+}
+.icon-btn svg { width: 22px; height: 22px; }
+.tabs .icon-btn { margin-right: -10px; }
+svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.chips { display: flex; gap: 8px; overflow-x: auto; margin: 10px -16px 0; padding: 2px 16px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chip {
+  flex: none; border: 1px solid var(--line); background: var(--surface);
+  border-radius: 99px; padding: 0 14px; min-height: 40px; font-size: 15px; white-space: nowrap;
+}
+.chip[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 650; }
+.chip span { font-variant-numeric: tabular-nums; margin-left: 5px; }
+
+.tools { display: flex; gap: 8px; margin: 14px 0 6px; }
+.tools input { flex: 1; min-width: 0; }
+.tools select { width: 40%; max-width: 190px; }
+input:not([type=checkbox]), select, textarea {
+  width: 100%; min-height: 46px; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--surface);
+}
+::placeholder { color: var(--muted); opacity: 1; }
+.pick {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; border: 0; background: none;
+  color: var(--accent); font-weight: 650; padding: 0;
+}
+.pick svg { width: 20px; height: 20px; }
+
+/* Lista */
+.list { list-style: none; margin: 4px 0 0; padding: 0; }
+.row { display: flex; align-items: flex-start; border-bottom: 1px solid var(--line); }
+.check { width: 44px; height: 84px; margin-left: -10px; border: 0; background: none; display: grid; place-items: center; flex: none; }
+.check i { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--muted); display: grid; place-items: center; }
+.check svg { width: 14px; height: 14px; stroke-width: 3.5; opacity: 0; }
+.done .check i { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.done .check svg { opacity: 1; }
+.open { flex: 1; min-width: 0; display: flex; gap: 12px; text-align: left; border: 0; background: none; padding: 12px 0 12px 4px; }
+.cover {
+  flex: none; width: 40px; height: 60px; border-radius: 6px; object-fit: cover; background: var(--surface);
+  display: grid; place-items: center; color: var(--muted); font-size: 19px; font-weight: 700; border: 1px solid var(--line);
+}
+.body { flex: 1; min-width: 0; }
+.title { display: block; font-size: 17px; font-weight: 650; line-height: 1.3; overflow-wrap: anywhere; }
+.meta { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; overflow-wrap: anywhere; }
+.meta b { color: var(--accent); font-weight: 650; }
+.note { margin-top: 6px; font-size: 15px; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.score { flex: none; min-width: 34px; text-align: right; font-size: 28px; line-height: 1; font-weight: 750; letter-spacing: -.03em; color: var(--accent); font-variant-numeric: tabular-nums; }
+.empty { padding: 56px 12px; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--ink); font-size: 19px; margin-bottom: 4px; }
+
+.add {
+  position: fixed; z-index: 3; bottom: calc(20px + env(safe-area-inset-bottom));
+  right: max(16px, calc(50vw - 304px)); min-height: 56px; padding: 0 22px 0 18px;
+  display: flex; align-items: center; gap: 8px; border: 0; border-radius: 16px;
+  background: var(--accent); color: var(--on-accent); font-weight: 700; box-shadow: 0 4px 14px rgb(0 0 0 / .25);
+}
+.add svg { width: 22px; height: 22px; stroke-width: 2.5; }
+
+/* Resultados del catálogo */
+.hits { list-style: none; margin: 0; padding: 0; }
+.hits button {
+  width: 100%; display: flex; gap: 12px; align-items: center; text-align: left; padding: 8px 0;
+  border: 0; border-bottom: 1px solid var(--line); background: none;
+}
+.hits .body, .known p { min-width: 0; overflow-wrap: anywhere; }
+.hits b { font-weight: 650; }
+.known { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.known p { flex: 1; margin: 0; }
+.known .cover { width: 60px; height: 90px; }
+.link { border: 0; background: none; min-height: 44px; padding: 0; color: var(--accent); font-weight: 650; text-align: left; }
+
+/* Ficha */
+dialog {
+  border: 0; padding: 0; color: var(--ink); background: var(--bg);
+  width: 100%; max-width: 640px; max-height: 94vh; max-height: 94dvh; margin: auto auto 0;
+  border-radius: 20px 20px 0 0; overflow-y: auto; overscroll-behavior: contain;
+}
+dialog::backdrop { background: rgb(0 0 0 / .5); }
+@media (min-width: 700px) { dialog { margin: auto; border-radius: 20px; } }
+#editor { scroll-padding-bottom: 90px; }
+.sheet { padding: 14px 16px calc(16px + env(safe-area-inset-bottom)); }
+.sheet header { display: flex; align-items: center; justify-content: space-between; }
+.sheet h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; }
+.field { margin-top: 14px; }
+.field > label, legend { display: block; font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 5px; padding: 0; }
+fieldset { border: 0; margin: 14px 0 0; padding: 0; min-width: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.nums { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.nums button { min-height: 44px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-weight: 650; padding: 0; }
+.nums button.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+textarea { min-height: 104px; resize: vertical; display: block; }
+.want { display: flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 10px; }
+.want input { width: 22px; height: 22px; accent-color: var(--accent); }
+.actions { display: flex; gap: 10px; margin-top: 16px; }
+#form .actions { position: sticky; bottom: 0; margin: 10px -16px calc(-16px - env(safe-area-inset-bottom)); padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: var(--bg); border-top: 1px solid var(--line); }
+.btn { min-height: 50px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); padding: 0 18px; font-weight: 650; }
+.btn.main { flex: 1; background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.stack { display: grid; gap: 10px; margin-top: 14px; }
+.sheet p { margin: 8px 0 0; }
+#menu h2:not(#mnHead) { margin-top: 26px; }
+#menu .want { margin-top: 4px; }
+.dim { color: var(--muted); font-size: 15px; }
+.picked { font-size: 26px; font-weight: 750; line-height: 1.2; letter-spacing: -.02em; overflow-wrap: anywhere; }
+
+.toast {
+  position: fixed; z-index: 4; left: 16px; right: 16px; bottom: calc(90px + env(safe-area-inset-bottom));
+  max-width: 460px; margin: auto; background: var(--ink); color: var(--bg);
+  border-radius: 12px; padding: 6px 8px 6px 16px; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px;
+}
+.toast span { flex: 1 1 9em; }
+.toast button { border: 0; background: none; font-weight: 750; min-height: 44px; padding: 0 10px; text-decoration: underline; }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <div class="tabs">
+      <div role="tablist" aria-label="Sección">
+        <button role="tab" data-type="movie">Películas</button>
+        <button role="tab" data-type="tv">Series</button>
+        <button role="tab" data-type="game">Juegos</button>
+      </div>
+      <button class="icon-btn" id="menuBtn" aria-label="Resumen y copia de seguridad">
+        <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por estado"></div>
+  </div>
+
+  <div class="tools">
+    <input id="search" type="search" placeholder="Buscar" aria-label="Buscar en título, género y comentarios">
+    <select id="sort" aria-label="Ordenar">
+      <option value="recent">Recientes</option>
+      <option value="score">Mejor nota</option>
+      <option value="title">Título A-Z</option>
+      <option value="year">Año</option>
+    </select>
+  </div>
+  <button class="pick" id="pickBtn">
+    <svg viewBox="0 0 24 24"><path d="M3 7h3c5 0 7 10 12 10h3M3 17h3c2 0 3.500-1.500 5-4M13.500 10c1.200-1.800 2.500-3 4.500-3h3M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+    <span></span>
+  </button>
+  <ul class="list" id="list"></ul>
+  <div class="empty" id="empty" hidden></div>
+</main>
+
+<button class="add" id="addBtn"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Añadir</button>
+
+<dialog id="editor" aria-labelledby="edHead">
+  <form class="sheet" id="form" autocomplete="off">
+    <header>
+      <h2 id="edHead"></h2>
+      <button type="button" class="icon-btn" id="edClose" aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="field"><label for="fTitle">Título</label><input id="fTitle" required maxlength="200" enterkeyhint="done" aria-describedby="hitsNote">
+      <button type="button" class="link" id="lookBtn">Buscar sus datos</button>
+      <p class="dim" id="hitsNote" role="status"></p>
+      <ul class="hits" id="hits" aria-label="Resultados del catálogo"></ul>
+    </div>
+    <div class="known" id="known">
+      <img class="cover" id="knownCover" alt="Carátula">
+      <p class="dim" id="knownInfo"></p>
+      <button type="button" class="link" id="knownClear">Quitar</button>
+    </div>
+    <fieldset><legend>Estado</legend><div class="opts" id="fStatus"></div></fieldset>
+    <fieldset><legend>Mi nota: <span id="fScoreText"></span></legend><div class="nums" id="fScore"></div></fieldset>
+    <div class="field"><label for="fNote">Comentarios</label><textarea id="fNote" maxlength="5000"></textarea></div>
+    <div class="two">
+      <div class="field"><label for="fGenre">Género</label><input id="fGenre" maxlength="60" list="genres"></div>
+      <div class="field"><label for="fYear">Año</label><input id="fYear" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" title="Cuatro cifras, por ejemplo 1999"></div>
+    </div>
+    <datalist id="genres"></datalist>
+    <div class="two">
+      <div class="field"><label for="fPlace" id="fPlaceLabel"></label><input id="fPlace" maxlength="60" list="places"></div>
+      <div class="field"><label for="fDate" id="fDateLabel"></label><input id="fDate" type="date"></div>
+    </div>
+    <datalist id="places"></datalist>
+    <label class="want"><input type="checkbox" id="fFav"> <span></span></label>
+    <div class="actions">
+      <button type="button" class="btn" id="edDelete">Borrar</button>
+      <button class="btn main">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="picker" aria-labelledby="pkHead">
+  <div class="sheet">
+    <header>
+      <h2 id="pkHead"></h2>
+      <button class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <p class="picked" id="pkTitle"></p>
+    <p class="dim" id="pkMeta"></p>
+    <p id="pkNote"></p>
+    <div class="actions"><button class="btn" id="pkAgain">Otra</button><button class="btn main" id="pkOpen">Abrir ficha</button></div>
+  </div>
+</dialog>
+
+<dialog id="menu" aria-labelledby="mnHead">
+  <div class="sheet">
+    <header>
+      <h2 id="mnHead">Resumen</h2>
+      <button class="icon-btn" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div id="sums"></div>
+    <h2>Buscar datos en Internet</h2>
+    <label class="want"><input type="checkbox" id="onlineBox"> <span>Buscar mientras escribo el título</span></label>
+    <p class="dim">Solo se consulta el título que buscas, en Wikidata, Wikipedia y TVmaze. Tus listas, notas y comentarios no salen de aquí. Los carteles de las series son de TVmaze.com (CC BY-SA).</p>
+    <h2>Copia de seguridad</h2>
+    <p class="dim" id="whereText"></p>
+    <p class="dim" id="lastBackup"></p>
+    <div class="stack">
+      <button class="btn main" id="exportBtn">Guardar copia</button>
+      <button class="btn" id="importBtn">Recuperar una copia</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="ask" aria-labelledby="askText">
+  <div class="sheet">
+    <h2 id="askText"></h2>
+    <div class="stack">
+      <button class="btn main" id="askYes"></button>
+      <button class="btn" id="askNo"></button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden><span></span><button></button></div>
+
+<script>
+if (!Element.prototype.replaceChildren) document.body.innerHTML = '<p style="padding:24px;font:18px sans-serif">Para usar la app, actualiza «Android System WebView» (o Chrome) en Google Play y vuelve a abrirla.</p>';
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const SCREENS = ['Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'Filmin', 'Movistar Plus+', 'Apple TV', 'SkyShowtime'];
+const TYPES = {
+  movie: {
+    many: 'películas', heading: 'Películas', create: 'Nueva película', edit: 'Editar película', first: 'Añade la primera película que quieras ver.',
+    statuses: [['pending', 'Pendiente', 'Pendientes'], ['done', 'Vista', 'Vistas'], ['dropped', 'Abandonada', 'Abandonadas']],
+    fav: 'Prioritaria', favText: 'Prioritaria: mostrar la primera', place: 'Dónde verla', places: [...SCREENS, 'Cine'], date: 'Vista el', pick: '¿Qué veo hoy?',
+    genres: ['Acción', 'Animación', 'Aventura', 'Ciencia ficción', 'Comedia', 'Documental', 'Drama', 'Fantasía', 'Misterio', 'Romance', 'Terror', 'Thriller']
+  },
+  tv: {
+    many: 'series', heading: 'Series', create: 'Nueva serie', edit: 'Editar serie', first: 'Añade la primera serie que quieras ver.',
+    statuses: [['pending', 'Pendiente', 'Pendientes'], ['doing', 'Viendo', 'Viendo'], ['done', 'Vista', 'Vistas'], ['dropped', 'Abandonada', 'Abandonadas']],
+    fav: 'Prioritaria', favText: 'Prioritaria: mostrar la primera', place: 'Dónde verla', places: SCREENS, date: 'Terminada el', pick: '¿Qué serie empiezo?',
+    genres: ['Acción', 'Animación', 'Anime', 'Ciencia ficción', 'Comedia', 'Crimen', 'Documental', 'Drama', 'Fantasía', 'Misterio', 'Terror', 'Thriller']
+  },
+  game: {
+    many: 'juegos', heading: 'Juegos', create: 'Nuevo juego', edit: 'Editar juego', first: 'Añade el primer juego que tengas pendiente.',
+    statuses: [['pending', 'Pendiente', 'Pendientes'], ['doing', 'Jugando', 'Jugando'], ['done', 'Terminado', 'Terminados'], ['dropped', 'Abandonado', 'Abandonados']],
+    fav: 'Prioritario', favText: 'Prioritario: mostrar el primero', place: 'Plataforma', places: ['PC', 'Steam Deck', 'PS5', 'PS4', 'Xbox', 'Switch', 'Switch 2', 'Móvil', 'Retro'], date: 'Terminado el', pick: '¿A qué juego hoy?',
+    genres: ['Acción', 'Aventura', 'Carreras', 'Deportes', 'Estrategia', 'Indie', 'Lucha', 'Metroidvania', 'Plataformas', 'Puzles', 'Roguelike', 'RPG', 'Shooter', 'Simulación', 'Terror']
+  }
+};
+const KINDS = Object.keys(TYPES);
+
+/* ---------- Datos ---------- */
+const app = window.Android; // solo existe dentro del APK: guarda en archivos propios de la app
+const disk = { // en el navegador, localStorage
+  read: k => (app ? app.read(k) : localStorage.getItem('pendientes.' + k)) || null,
+  write(k, v) {
+    if (!app) localStorage.setItem('pendientes.' + k, v);
+    else if (!app.write(k, v)) throw new Error('No se ha podido escribir ' + k);
+  }
+};
+const load = (k, d) => { try { return JSON.parse(disk.read(k)) ?? d; } catch { return d; } };
+const str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
+function clean(x) { // normaliza cualquier ficha; null si no es válida
+  if (!x || typeof x !== 'object' || !KINDS.includes(x.type) || !str(x.title, 200)) return null;
+  return {
+    id: str(x.id, 80) || newId(), type: x.type, title: str(x.title, 200),
+    status: TYPES[x.type].statuses.some(s => s[0] === x.status) ? x.status : 'pending',
+    score: Number.isInteger(x.score) && x.score >= 1 && x.score <= 10 ? x.score : null,
+    note: str(x.note, 5000), genre: str(x.genre, 60), place: str(x.place, 60),
+    year: /^\d{4}$/.test(x.year) ? String(x.year) : '',
+    date: /^\d{4}-\d\d-\d\d$/.test(x.date) ? x.date : '',
+    ref: str(x.ref, 40), info: str(x.info, 300),
+    cover: /^data:image\/(webp|jpeg|png);base64,[\w+/=]{1,60000}$/.test(x.cover) ? x.cover : '',
+    fav: x.fav === true, created: Number(x.created) || Date.now(), updated: Number(x.updated) || Date.now()
+  };
+}
+function newId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+let trouble = ''; // '' | 'damaged' (contenido ilegible) | 'unread' (no se ha podido leer)
+function loadItems() {
+  let raw;
+  try { raw = disk.read('items'); } catch { trouble = 'unread'; return []; }
+  if (!raw) return [];
+  try { return JSON.parse(raw).map(clean).filter(Boolean); }
+  catch { // se aparta una copia para no pisarla al volver a guardar
+    trouble = 'damaged';
+    try { disk.write('damaged', raw); } catch {}
+    return [];
+  }
+}
+let items = loadItems();
+
+const saved = load('prefs', {});
+const okFilter = (k, v) => v === 'all' || TYPES[k].statuses.some(s => s[0] === v) ? v : 'pending';
+const prefs = {
+  tab: KINDS.includes(saved.tab) ? saved.tab : 'movie',
+  filter: Object.fromEntries(KINDS.map(k => [k, okFilter(k, saved.filter?.[k])])),
+  sort: ['recent', 'score', 'title', 'year'].includes(saved.sort) ? saved.sort : 'recent',
+  backup: Number(saved.backup) || 0,
+  online: saved.online !== false
+};
+
+function commit(next) { // guarda primero; solo si va bien cambia la lista
+  if (trouble === 'unread') { toast('No he podido leer tu lista, así que no guardo encima. Cierra la app y vuelve a abrirla.'); return false; }
+  try { disk.write('items', JSON.stringify(next)); }
+  catch { toast('No se ha podido guardar. Comprueba si queda espacio libre.'); return false; }
+  items = next; render(); return true;
+}
+function savePrefs() { try { disk.write('prefs', JSON.stringify(prefs)); } catch {} }
+const today = () => { const d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const T = () => TYPES[prefs.tab];
+const label = it => TYPES[it.type].statuses.find(s => s[0] === it.status)[1];
+
+/* ---------- Lista ---------- */
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+function visible() {
+  const f = prefs.filter[prefs.tab], q = norm($('search').value.trim());
+  const by = {
+    recent: (a, b) => b.created - a.created,
+    score: (a, b) => (b.score || 0) - (a.score || 0) || b.created - a.created,
+    title: (a, b) => a.title.localeCompare(b.title, 'es', { numeric: true }),
+    year: (a, b) => (b.year || 0) - (a.year || 0) || a.title.localeCompare(b.title, 'es')
+  }[prefs.sort];
+  return items
+    .filter(i => i.type === prefs.tab && (f === 'all' || i.status === f))
+    .filter(i => !q || norm([i.title, i.genre, i.place, i.year, i.note].join(' ')).includes(q))
+    .sort((a, b) => (b.fav && b.status === 'pending') - (a.fav && a.status === 'pending') || by(a, b));
+}
+function meta(it, withStatus) {
+  return [withStatus && label(it), it.year, it.genre, it.place].filter(Boolean).join(', ');
+}
+function render() {
+  const t = T(), mine = items.filter(i => i.type === prefs.tab);
+  document.documentElement.dataset.tab = prefs.tab;
+  document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.type === prefs.tab));
+  $('sort').value = prefs.sort;
+
+  $('chips').replaceChildren(...[...t.statuses.map(s => [s[0], s[2]]), ['all', 'Todo']].map(([k, name]) => {
+    const b = el('button', 'chip', name);
+    b.append(el('span', '', k === 'all' ? mine.length : mine.filter(i => i.status === k).length));
+    b.setAttribute('aria-pressed', prefs.filter[prefs.tab] === k);
+    b.onclick = () => { prefs.filter[prefs.tab] = k; savePrefs(); render(); };
+    return b;
+  }));
+
+  $('pickBtn').hidden = mine.filter(i => i.status === 'pending').length < 2;
+  $('pickBtn').lastElementChild.textContent = t.pick;
+
+  const rows = visible();
+  $('list').replaceChildren(...rows.map(it => {
+    const li = el('li', 'row' + (it.status === 'done' ? ' done' : ''));
+    const c = el('button', 'check');
+    c.innerHTML = '<i><svg viewBox="0 0 24 24"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg></i>';
+    c.setAttribute('aria-label', (it.status === 'done' ? 'Volver a pendiente: ' : 'Marcar como ' + t.statuses.find(s => s[0] === 'done')[1].toLowerCase() + ': ') + it.title);
+    c.onclick = () => toggle(it);
+    const o = el('button', 'open'), body = el('span', 'body'), m = el('span', 'meta');
+    body.append(el('span', 'title', it.title));
+    if (it.fav && it.status === 'pending') m.append(el('b', '', t.fav), meta(it, prefs.filter[prefs.tab] === 'all') ? ', ' : '');
+    m.append(meta(it, prefs.filter[prefs.tab] === 'all'));
+    if (m.textContent) body.append(m);
+    if (it.note) body.append(el('span', 'note', it.note));
+    o.append(picture(it), body);
+    if (it.score) { const s = el('span', 'score', it.score); s.setAttribute('aria-label', 'Nota ' + it.score); o.append(s); }
+    o.onclick = () => openEditor(it);
+    li.append(c, o);
+    return li;
+  }));
+
+  const e = $('empty');
+  e.hidden = rows.length > 0;
+  if (!rows.length) {
+    const [a, b] = $('search').value.trim() ? ['Sin resultados', 'Prueba con otra palabra o cambia el filtro.']
+      : !mine.length ? ['Tu lista está vacía', t.first]
+      : ['Nada por aquí', 'No tienes ' + t.many + ' con este estado.'];
+    e.replaceChildren(el('strong', '', a), b);
+    const text = $('search').value.trim();
+    if (text) { // lo que buscas no está en tu lista: a un toque de añadirlo
+      const add = el('button', 'link', 'Añadir «' + text + '»');
+      add.onclick = () => { openEditor(null); $('fTitle').value = text; if (prefs.online) seek(); };
+      e.append(el('br'), add);
+    }
+  }
+}
+function picture(it) { // carátula o, si no hay, la inicial
+  if (!it.cover) return el('span', 'cover', String.fromCodePoint(it.title.codePointAt(0)).toUpperCase());
+  const img = el('img', 'cover'); img.alt = ''; img.src = it.cover;
+  img.onerror = () => img.replaceWith(picture({ title: it.title }));
+  return img;
+}
+function toggle(it) {
+  const before = items, done = it.status !== 'done';
+  const upd = { ...it, status: done ? 'done' : 'pending', date: done ? (it.date || today()) : '', updated: Date.now() };
+  if (!commit(items.map(i => i.id === it.id ? upd : i))) return;
+  if (done && !upd.score) toast('«' + it.title + '»: ' + label(upd).toLowerCase(), 'Poner nota', () => openEditor(items.find(i => i.id === it.id)));
+  else toast('«' + it.title + '»: ' + label(upd).toLowerCase(), 'Deshacer', () => commit(before));
+}
+
+/* ---------- Ficha ---------- */
+let draft = null, snapshot = '', keepTimer; // draft es null cuando la ficha está cerrada
+const BOXES = ['fTitle', 'fNote', 'fGenre', 'fYear', 'fPlace', 'fDate'];
+const fields = () => JSON.stringify([draft.status, draft.score, $('fFav').checked, draft.ref || '', draft.info || '', draft.cover || '', ...BOXES.map(i => $(i).value)]);
+
+function openEditor(it) {
+  const f = prefs.filter[prefs.tab];
+  draft = it ? { ...it } : { type: prefs.tab, status: f === 'all' ? 'pending' : f, score: null };
+  const t = TYPES[draft.type];
+  $('edHead').textContent = it ? t.edit : t.create;
+  $('fTitle').value = draft.title || ''; $('fNote').value = draft.note || '';
+  $('fGenre').value = draft.genre || ''; $('fYear').value = draft.year || '';
+  $('fPlace').value = draft.place || ''; $('fFav').checked = !!draft.fav;
+  $('fDate').value = draft.date || (!it && draft.status === 'done' ? today() : '');
+  $('fPlaceLabel').textContent = t.place; $('fDateLabel').textContent = t.date;
+  $('fFav').nextElementSibling.textContent = t.favText;
+  const opts = (base, key) => [...new Set([...items.filter(i => i.type === draft.type).map(i => i[key]).filter(Boolean), ...base])].map(v => { const o = el('option'); o.value = v; return o; });
+  $('genres').replaceChildren(...opts(t.genres, 'genre'));
+  $('places').replaceChildren(...opts(t.places, 'place'));
+  $('edDelete').hidden = !it;
+  stopSeeking(); drawKnown();
+  drawStatus(); drawScore();
+  snapshot = fields();
+  $('editor').showModal(); $('editor').scrollTop = 0;
+  if (it) $('edHead').parentElement.querySelector('button').focus(); else $('fTitle').focus();
+}
+function drawStatus() {
+  $('fStatus').replaceChildren(...TYPES[draft.type].statuses.map(([k, name]) => {
+    const b = el('button', 'chip', name); b.type = 'button';
+    b.setAttribute('aria-pressed', draft.status === k);
+    b.onclick = () => {
+      draft.status = k;
+      if (k === 'done' && !$('fDate').value) $('fDate').value = today();
+      drawStatus();
+    };
+    return b;
+  }));
+  $('fDate').parentElement.hidden = draft.status !== 'done';
+}
+function drawKnown() {
+  $('known').hidden = !draft.ref;
+  $('knownInfo').textContent = draft.info || '';
+  $('knownCover').hidden = !draft.cover;
+  if (draft.cover) $('knownCover').src = draft.cover; else $('knownCover').removeAttribute('src');
+  $('lookBtn').hidden = !!draft.ref || (!draft.id && prefs.online); // al crear una ficha busca sola mientras escribes
+}
+$('knownClear').onclick = () => { draft.ref = draft.info = draft.cover = ''; drawKnown(); };
+function drawScore() {
+  $('fScoreText').textContent = draft.score ? draft.score + ' de 10 (toca otra vez para quitarla)' : 'sin puntuar';
+  $('fScore').replaceChildren(...Array.from({ length: 10 }, (_, i) => {
+    const n = i + 1, b = el('button', draft.score === n ? 'on' : '', n); b.type = 'button';
+    b.setAttribute('aria-pressed', draft.score === n);
+    b.onclick = () => { draft.score = draft.score === n ? null : n; drawScore(); };
+    return b;
+  }));
+}
+function shut() { // cierra la ficha y olvida el borrador
+  clearTimeout(keepTimer); stopSeeking();
+  $('editor').close(); draft = null;
+  try { if (disk.read('draft')) disk.write('draft', ''); } catch {}
+}
+async function closeEditor() {
+  if (fields() === snapshot || await ask('¿Salir sin guardar los cambios?', 'Seguir editando', 'Salir sin guardar') === 'no') shut();
+}
+$('editor').addEventListener('cancel', e => { e.preventDefault(); closeEditor(); });
+$('editor').addEventListener('close', () => { // si la cierra el navegador con cambios dentro, se vuelve a abrir
+  if (!draft || $('editor').open) return;
+  if (fields() !== snapshot) $('editor').showModal(); else shut();
+});
+$('edClose').onclick = closeEditor;
+
+// Si el móvil cierra la app a medias, lo que estabas escribiendo sigue ahí al volver
+function keepDraft() {
+  if (!draft) return;
+  const now = fields();
+  try { disk.write('draft', now === snapshot ? '' : JSON.stringify({ id: draft.id || '', type: draft.type, values: JSON.parse(now) })); } catch {}
+}
+function restoreDraft() {
+  const d = load('draft', null), it = d && items.find(i => i.id === d.id);
+  if (!d || !Array.isArray(d.values) || (d.id && !it)) return;
+  if (KINDS.includes(d.type)) prefs.tab = d.type;
+  render(); openEditor(it);
+  const [status, score, fav, ref, info, cover, ...texts] = d.values;
+  Object.assign(draft, { ref, info, cover });
+  if (TYPES[draft.type].statuses.some(s => s[0] === status)) draft.status = status;
+  draft.score = score; $('fFav').checked = fav === true;
+  BOXES.forEach((id, i) => { $(id).value = texts[i] || ''; });
+  drawStatus(); drawScore(); drawKnown();
+  toast('Aquí sigue lo que estabas escribiendo');
+}
+for (const ev of ['input', 'click']) $('form').addEventListener(ev, () => { clearTimeout(keepTimer); keepTimer = setTimeout(keepDraft, 300); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) keepDraft(); });
+
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  if (filling) await filling; // aún llegaban los datos del catálogo
+  if (!draft) return;
+  const it = clean({
+    ...draft, title: $('fTitle').value, note: $('fNote').value, genre: $('fGenre').value, year: $('fYear').value,
+    place: $('fPlace').value, date: draft.status === 'done' ? $('fDate').value : '', fav: $('fFav').checked, updated: Date.now()
+  });
+  if (!it) { $('fTitle').value = ''; $('fTitle').reportValidity(); return; }
+  const isNew = !draft.id;
+  const twin = isNew && items.find(i => i.type === it.type && norm(i.title) === norm(it.title));
+  if (twin && await ask('Ya tienes «' + twin.title + '» en la lista (' + label(twin).toLowerCase() + ')', 'Añadir igualmente', 'Volver') !== 'yes') return;
+  if (!commit(isNew ? [...items, it] : items.map(i => i.id === it.id ? it : i))) return;
+  shut();
+  toast(isNew ? 'Añadido a ' + TYPES[it.type].statuses.find(s => s[0] === it.status)[2].toLowerCase() : 'Cambios guardados');
+  if (!app) navigator.storage?.persist?.().catch(() => {});
+};
+$('edDelete').onclick = () => {
+  const gone = items.find(i => i.id === draft.id);
+  if (!commit(items.filter(i => i.id !== draft.id))) return;
+  shut();
+  toast('«' + gone.title + '» borrado', 'Deshacer', () => commit([...items, gone]));
+};
+
+/* ---------- Buscar datos en Internet ---------- */
+// Wikidata sabe qué obra es, Wikipedia pone la carátula y TVmaze el cartel de las series. Sin cuentas ni claves.
+const KIND_IDS = { // qué cuenta como película, serie o juego en Wikidata
+  movie: 'Q11424 Q24862 Q506240 Q17517379 Q202866 Q1261214 Q226730 Q20650540 Q18011172 Q93204 Q24869 Q29168811 Q117209498 Q104775758 Q98807719 Q98701476',
+  tv: 'Q5398426 Q63952888 Q1259759 Q117467246 Q526877 Q117467240 Q113671041 Q113687694 Q581714 Q1366112 Q23745 Q15416 Q137613441 Q133731271',
+  game: 'Q7889 Q209163 Q1066707 Q16070115 Q60997816 Q64170203 Q96240590 Q111223304 Q65963104 Q4393107'
+};
+const KIND_CARD = { movie: 'Ficha de película', tv: 'Ficha de programa de televisión', game: 'Ficha de videojuego' };
+const GENRES = [ // de más a menos concreto: se quedan los dos primeros que encajen
+  [/anime/, 'Anime', 'tv'], [/animaci|animad/, 'Animación', 'movie tv'], [/documental/, 'Documental', 'movie tv'],
+  [/western/, 'Western', 'movie tv'], [/belic|de guerra/, 'Bélica', 'movie tv'], [/musical/, 'Musical', 'movie tv'],
+  [/ciencia ficcion|ciberpunk/, 'Ciencia ficción', 'movie tv'], [/fantas/, 'Fantasía', 'movie tv'], [/terror|horror/, 'Terror', 'movie tv game'],
+  [/comedia|sitcom|satira|parodia|slapstick/, 'Comedia', 'movie tv'], [/romantic|romance/, 'Romance', 'movie tv'], [/suspen|thriller/, 'Thriller', 'movie tv'],
+  [/crimen|criminal|polici|gangster|mafia|carcelari|atracos/, 'Crimen', 'movie tv'], [/misterio|detective/, 'Misterio', 'movie tv'],
+  [/historic/, 'Histórica', 'movie tv'], [/biogra/, 'Biografía', 'movie tv'],
+  [/metroidvania/, 'Metroidvania', 'game'], [/rogue/, 'Roguelike', 'game'], [/\brol\b|role-playing|\brpg/, 'RPG', 'game'], [/disparos|shooter/, 'Shooter', 'game'],
+  [/plataformas|platform/, 'Plataformas', 'game'], [/logica|pu[zs]+le|rompecabezas/, 'Puzles', 'game'], [/estrategia|strategy|tactic/, 'Estrategia', 'game'],
+  [/carreras|racing|\bkart/, 'Carreras', 'game'], [/deporti|sports|futbol|skate/, 'Deportes', 'game'], [/lucha|fighting|beat/, 'Lucha', 'game'],
+  [/simula|gestion|construccion/, 'Simulación', 'game'], [/aventura|adventure/, 'Aventura', 'movie tv game'], [/accion|action|superheroe/, 'Acción', 'movie tv game'],
+  [/drama/, 'Drama', 'movie tv']
+];
+const PLATFORMS = [[/switch 2/, 'Switch 2'], [/switch/, 'Switch'], [/playstation 5/, 'PS5'], [/playstation 4/, 'PS4'], [/xbox (one|series)/, 'Xbox'], [/windows|mac ?os|linux|ms-?dos/, 'PC'], [/android|\bios\b|ipados/, 'Móvil']];
+const CHANNELS = [[/netflix/, 'Netflix'], [/prime video/, 'Prime Video'], [/disney\+/, 'Disney+'], [/^(hbo|max$)/, 'HBO Max'], [/apple tv/, 'Apple TV'], [/movistar/, 'Movistar Plus+'], [/filmin/, 'Filmin']];
+
+const plain = s => norm(s).replace(/['’´`]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const noArticle = s => s.replace(/^(el|la|los|las|lo|un|una|the|a) /, '');
+const capital = s => s && s[0].toUpperCase() + s.slice(1);
+const firstMatch = (table, name) => table.find(([re]) => re.test(norm(name)))?.[1];
+function likeness(name, query) { // 3 igual, 2 empieza igual, 1 lo contiene, 0 nada
+  const a = plain(name), b = plain(query), a2 = noArticle(a), b2 = noArticle(b);
+  return !a ? 0 : a === b || a2 === b2 ? 3 : a.startsWith(b) || a2.startsWith(b2) ? 2 : (' ' + a).includes(' ' + b2) ? 1 : 0;
+}
+async function wiki(site, params, signal, again = true) {
+  const j = await grab('https://' + site + '/w/api.php?' + new URLSearchParams({ format: 'json', formatversion: '2', origin: '*', ...params }), 'json', signal);
+  if (!j.error) return j;
+  if (!again || signal.aborted) throw new Error(j.error.code);
+  await new Promise(r => setTimeout(r, 1000)); // «demasiado ocupado»: un segundo intento
+  return wiki(site, params, signal, false);
+}
+const catalog = {
+  async search(type, text, signal) {
+    const words = text.toLowerCase().replace(/["~*?\\|!:<>[\]{}()]/g, ' ').replace(/(^|\s)-+/g, ' ').trim();
+    if (!words) return [];
+    const kind = 'haswbstatement:' + KIND_IDS[type].split(' ').map(q => 'P31=' + q).join('|');
+    const ids = q => wiki('www.wikidata.org', { action: 'query', list: 'search', srsearch: q + ' ' + kind, srlimit: 20, srprop: '' }, signal).then(j => j.query.search.map(x => x.title));
+    const [direct, es] = await Promise.all([ids(words), wiki('es.wikipedia.org', {
+      action: 'query', generator: 'search', gsrsearch: words + ' hastemplate:"' + KIND_CARD[type] + '"', gsrlimit: 10, gsrnamespace: 0,
+      prop: 'pageprops|redirects', ppprop: 'wikibase_item', rdlimit: 500, rdprop: 'title'
+    }, signal).catch(() => ({}))]);
+    const found = new Map(direct.map(id => [id, []])); // obra -> títulos que le da la Wikipedia en español
+    for (const p of es.query?.pages || []) if (p.pageprops?.wikibase_item)
+      found.set(p.pageprops.wikibase_item, [p, ...(p.redirects || [])].map(x => x.title.replace(/ \([^)]*\)$/, '')));
+    if (direct.length < 3) { // última palabra a medio escribir
+      const start = (await wiki('www.wikidata.org', { action: 'wbsearchentities', search: words, language: 'es', uselang: 'es', type: 'item', limit: 30 }, signal)).search;
+      if (start.length) for (const id of await ids('pageid:' + start.map(x => x.pageid).join('|'))) if (!found.has(id)) found.set(id, []);
+    }
+    if (!found.size) return [];
+    const { entities } = await wiki('www.wikidata.org', { action: 'wbgetentities', ids: [...found.keys()].slice(0, 40).join('|'), props: 'labels|aliases|descriptions|sitelinks', languages: 'es|mul|en' }, signal);
+    const hits = Object.values(entities).filter(e => e.labels).map((e, order) => {
+      const names = l => [e.labels[l], ...(e.aliases?.[l] || [])].filter(Boolean).map(x => x.value);
+      const spanish = [...names('es'), ...(found.get(e.id) || [])], best = list => list.reduce((m, n) => Math.max(m, likeness(n, words)), 0);
+      let title = (e.labels.es || e.labels.mul || e.labels.en)?.value || spanish[0];
+      // «Cadena perpetua» mejor que «The Shawshank Redemption» si es lo que has escrito
+      if (type !== 'game' && title) {
+        const fit = likeness(title, words), original = !e.labels.es || e.labels.es.value === e.labels.en?.value;
+        const other = spanish.filter(n => !plain(n).startsWith(plain(title))).sort((a, b) => likeness(b, words) - likeness(a, words))[0];
+        if (other && likeness(other, words) >= (original ? Math.max(2, fit) : 2) && (original || fit < 2)) title = other;
+      }
+      const info = capital((e.descriptions?.es || e.descriptions?.en)?.value || '');
+      return { ref: e.id, title, info, year: /\b(18|19|20)\d\d\b/.exec(info)?.[0] || '', page: e.sitelinks?.enwiki?.title,
+        near: best([...spanish, ...names('mul'), ...names('en')]), fame: Object.keys(e.sitelinks || {}).length, order };
+    }).filter(h => h.title).sort((a, b) => b.near - a.near || b.fame - a.fame || a.order - b.order).slice(0, 6);
+    const pages = hits.map(h => h.page).filter(Boolean);
+    if (pages.length) try {
+      const { query } = await wiki('en.wikipedia.org', { action: 'query', titles: pages.join('|'), prop: 'pageimages', piprop: 'thumbnail', pithumbsize: 250, pilimit: 20, pilicense: 'any' }, signal);
+      const now = Object.fromEntries((query.normalized || []).map(n => [n.from, n.to]));
+      for (const h of hits) h.thumb = query.pages.find(p => p.title === (now[h.page] || h.page))?.thumbnail?.source || '';
+    } catch {} // sin carátulas también sirve
+    return hits;
+  },
+  async details(type, hit, signal) {
+    const { claims = {} } = (await wiki('www.wikidata.org', { action: 'wbgetentities', ids: hit.ref, props: 'claims' }, signal)).entities[hit.ref];
+    const all = p => (claims[p] || []).filter(s => s.rank !== 'deprecated').sort((a, b) => (b.rank === 'preferred') - (a.rank === 'preferred')).map(s => s.mainsnak.datavalue?.value).filter(Boolean);
+    const ids = [...new Set(['P31', 'P136', 'P400', 'P449'].flatMap(all).map(v => v.id))].slice(0, 50);
+    const names = ids.length ? (await wiki('www.wikidata.org', { action: 'wbgetentities', ids: ids.join('|'), props: 'labels', languages: 'es', languagefallback: 1 }, signal)).entities : {};
+    const called = p => all(p).map(v => names[v.id]?.labels?.es?.value).filter(Boolean);
+    const genres = [...called('P31'), ...called('P136')], fits = GENRES.filter(g => g[2].includes(type) && genres.some(x => g[0].test(norm(x)))).map(g => g[1]);
+    const more = {
+      year: ['P577', 'P580'].flatMap(all).map(d => /^\+(\d{4})/.exec(d.time)?.[1]).filter(Boolean).sort()[0] || '',
+      genre: fits.slice(0, 2).join(', '), info: hit.info, cover: hit.thumb, place: ''
+    };
+    if (type === 'game') {
+      const on = [...new Set(called('P400').map(x => firstMatch(PLATFORMS, x) || x))];
+      if (on.length === 1) more.place = on[0]; // en varias, eliges tú dónde lo juegas
+      if (on.length > 1) more.info = (hit.info ? hit.info + '. ' : '') + 'Para ' + on.slice(0, 8).join(', ');
+    }
+    if (type === 'tv') {
+      let show = {};
+      try { if (all('P8600')[0]) show = await grab('https://api.tvmaze.com/shows/' + encodeURIComponent(all('P8600')[0]), 'json', signal); } catch {}
+      if (show.image?.medium) more.cover = show.image.medium;
+      more.place = [show.webChannel?.name, show.network?.name, ...called('P449')].filter(Boolean).map(x => firstMatch(CHANNELS, x)).find(Boolean) || '';
+    }
+    return more;
+  }
+};
+async function grab(url, as, signal) { // as: 'json' o 'blob'
+  const limit = new AbortController(), stop = () => limit.abort(), timer = setTimeout(stop, 8000);
+  signal.addEventListener('abort', stop);
+  try {
+    const answer = await fetch(url, { signal: limit.signal, credentials: 'omit', referrerPolicy: 'no-referrer' });
+    if (!answer.ok) throw new Error('Respuesta ' + answer.status);
+    return await answer[as]();
+  } finally { clearTimeout(timer); signal.removeEventListener('abort', stop); }
+}
+let hunt = null, seekTimer, filling = null;
+function stopSeeking() {
+  clearTimeout(seekTimer); hunt?.abort(); hunt = null;
+  $('hits').replaceChildren(); $('hitsNote').textContent = '';
+}
+function seek() {
+  stopSeeking();
+  const text = $('fTitle').value.trim(), type = draft.type;
+  if (text.length < 2) return;
+  const { signal } = hunt = new AbortController();
+  $('hitsNote').textContent = 'Buscando…';
+  catalog.search(type, text, signal).then(found => {
+    if (signal.aborted) return;
+    $('hitsNote').textContent = found.length ? '' : 'No aparece en el catálogo. Puedes guardarlo igualmente.';
+    $('hits').replaceChildren(...found.map(hitRow));
+  }, () => { if (!signal.aborted) $('hitsNote').textContent = 'No hay conexión con el catálogo. Puedes escribirlo a mano.'; });
+}
+function hitRow(hit) {
+  const li = el('li'), b = el('button'), body = el('span', 'body');
+  const mine = items.find(i => i.type === draft.type && i.ref === hit.ref && i.id !== draft.id);
+  b.type = 'button';
+  body.append(el('b', '', hit.title), el('span', 'meta', [mine && 'Ya en tu lista (' + label(mine).toLowerCase() + ')', hit.info || hit.year].filter(Boolean).join('. ')));
+  b.append(picture({ title: hit.title, cover: hit.thumb }), body);
+  b.onclick = () => { const job = filling = choose(hit).finally(() => { if (filling === job) filling = null; }); };
+  li.append(b); return li;
+}
+async function choose(hit) {
+  stopSeeking();
+  const { signal } = hunt = new AbortController();
+  $('fTitle').value = hit.title; if (hit.year) $('fYear').value = hit.year;
+  Object.assign(draft, { ref: hit.ref, info: hit.info, cover: '' }); drawKnown(); keepDraft();
+  document.activeElement?.blur(); // fuera teclado: se ve la ficha rellena
+  $('hitsNote').textContent = 'Rellenando…';
+  const more = await catalog.details(draft.type, hit, signal).catch(() => null);
+  const url = more ? more.cover : hit.thumb, cover = url ? await shrink(url, signal).catch(() => '') : '';
+  if (signal.aborted) return; // has cerrado la ficha o buscado otra cosa
+  if (more) {
+    if (more.year) $('fYear').value = more.year;
+    if (more.genre) $('fGenre').value = more.genre;
+    if (more.place && !$('fPlace').value) $('fPlace').value = more.place;
+    draft.info = more.info;
+  }
+  draft.cover = cover; drawKnown(); keepDraft();
+  $('hitsNote').textContent = more ? '' : 'Faltan algunos datos: no hay conexión con el catálogo.';
+}
+async function shrink(url, signal) { // la carátula se guarda pequeña dentro de la ficha: se ve sin conexión
+  const image = await createImageBitmap(await grab(url, 'blob', signal));
+  const c = el('canvas'), k = Math.max(120 / image.width, 180 / image.height);
+  c.width = 120; c.height = 180;
+  c.getContext('2d').drawImage(image, (120 - image.width * k) / 2, (180 - image.height * k) / 2, image.width * k, image.height * k);
+  return c.toDataURL('image/webp', .8);
+}
+$('fTitle').addEventListener('input', () => { if (!draft.id && prefs.online) { stopSeeking(); seekTimer = setTimeout(seek, 450); } });
+$('lookBtn').onclick = seek;
+
+/* ---------- Elegir al azar ---------- */
+let picked = null;
+function pick() {
+  const pool = items.filter(i => i.type === prefs.tab && i.status === 'pending');
+  const rest = pool.filter(i => i.id !== picked?.id);
+  picked = (rest.length ? rest : pool)[Math.floor(Math.random() * (rest.length || pool.length))];
+  $('pkHead').textContent = T().pick;
+  $('pkTitle').textContent = picked.title;
+  $('pkMeta').textContent = meta(picked);
+  $('pkNote').textContent = picked.note;
+}
+$('pickBtn').onclick = () => { pick(); $('picker').showModal(); };
+$('pkAgain').onclick = pick;
+$('pkOpen').onclick = () => { $('picker').close(); openEditor(picked); };
+
+/* ---------- Resumen y copias ---------- */
+function drawMenu() {
+  $('sums').replaceChildren(...KINDS.map(k => {
+    const l = items.filter(i => i.type === k), scored = l.filter(i => i.score), done = l.filter(i => i.status === 'done');
+    const plural = v => TYPES[k].statuses.find(x => x[0] === v)[2];
+    const year = done.filter(i => i.date.startsWith(today().slice(0, 4))).length;
+    const avg = scored.length ? (scored.reduce((sum, i) => sum + i.score, 0) / scored.length).toLocaleString('es', { maximumFractionDigits: 1 }) : '';
+    const p = el('p');
+    p.append(el('strong', '', TYPES[k].heading), el('br'), `${plural('done')}: ${done.length} (${year} este año). ${plural('pending')}: ${l.filter(i => i.status === 'pending').length}.` + (avg ? ` Nota media: ${avg}.` : ''));
+    return p;
+  }));
+  $('whereText').textContent = app
+    ? 'Tus datos solo están en este móvil. Si desinstalas la app o pierdes el teléfono, se pierden: guarda una copia de vez en cuando.'
+    : 'Tus datos solo están en este navegador. Si borras sus datos, se pierden: guarda una copia de vez en cuando.';
+  $('lastBackup').textContent = prefs.backup ? 'Última copia: ' + new Date(prefs.backup).toLocaleDateString('es', { dateStyle: 'long' }) + '.' : 'Todavía no has guardado ninguna copia.';
+}
+$('menuBtn').onclick = () => { drawMenu(); $('onlineBox').checked = prefs.online; $('menu').showModal(); $('menu').scrollTop = 0; };
+$('onlineBox').onchange = e => { prefs.online = e.target.checked; savePrefs(); };
+$('exportBtn').onclick = () => {
+  if (!items.length) return toast('Todavía no hay nada que guardar');
+  const name = 'pendientes-' + today() + '.json', text = JSON.stringify({ app: 'pendientes', version: 1, items }, null, 2);
+  if (app) return app.exportBackup(name, text); // eliges dónde y contesta en appExported
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+  exported('Copia enviada a Descargas');
+};
+function exported(message) { prefs.backup = Date.now(); savePrefs(); $('menu').close(); toast(message); }
+window.appExported = ok => ok ? exported('Copia guardada') : toast('No se ha podido guardar la copia');
+$('importBtn').onclick = () => app ? app.importBackup() : $('importFile').click();
+$('importFile').onchange = async e => {
+  const file = e.target.files[0]; e.target.value = '';
+  if (file) recover(await file.text());
+};
+window.appImport = ok => { // Android ya ha dejado aquí el archivo que has elegido
+  if (!ok) return toast('No se ha podido leer ese archivo');
+  const text = disk.read('recuperar');
+  if (!text) return;
+  disk.write('recuperar', ''); recover(text);
+};
+function recover(text) {
+  let list;
+  try { list = JSON.parse(text).items.map(clean).filter(Boolean); } catch { list = []; }
+  $('menu').close();
+  if (!list.length) return toast('Ese archivo no es una copia válida');
+  const before = items, map = new Map(items.map(i => [i.id, i]));
+  for (const i of list) if (!map.has(i.id) || map.get(i.id).updated < i.updated) map.set(i.id, i); // gana la versión más reciente
+  if (commit([...map.values()])) toast('Copia recuperada: ' + list.length + (list.length === 1 ? ' ficha' : ' fichas'), 'Deshacer', () => commit(before));
+};
+
+/* ---------- Varios ---------- */
+let timer;
+function toast(text, action, fn) {
+  const t = $('toast'), b = t.lastElementChild;
+  ([...document.querySelectorAll('dialog[open]')].pop() || document.body).append(t); // si no, la ficha lo taparía
+  t.firstElementChild.textContent = text; b.hidden = !action; b.textContent = action || '';
+  b.onclick = () => { t.hidden = true; fn(); };
+  t.hidden = false; clearTimeout(timer); timer = setTimeout(() => { t.hidden = true; }, action ? 7000 : Math.max(3000, text.length * 75));
+}
+function ask(text, yes, no) { // responde 'yes', 'no' o '' si se cierra sin elegir
+  return new Promise(done => {
+    const d = $('ask'), answer = v => { d.close(); done(v); };
+    $('askText').textContent = text; $('askYes').textContent = yes; $('askNo').textContent = no;
+    $('askYes').onclick = () => answer('yes'); $('askNo').onclick = () => answer('no');
+    d.onclose = () => { if (!d.open) done(''); };
+    d.showModal();
+  });
+}
+window.appBack = () => { // botón o gesto Atrás de Android; false = no había nada que cerrar
+  const top = [...document.querySelectorAll('dialog[open]')].pop();
+  if (!top) return false;
+  if (top.id === 'editor') closeEditor(); else top.close();
+  return true;
+};
+document.querySelectorAll('[role=tab]').forEach(b => b.onclick = () => { prefs.tab = b.dataset.type; picked = null; $('search').value = ''; savePrefs(); render(); scrollTo(0, 0); });
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+$('addBtn').onclick = () => openEditor(null);
+$('search').oninput = render;
+$('sort').onchange = e => { prefs.sort = e.target.value; savePrefs(); render(); };
+addEventListener('storage', e => { if (e.key === 'pendientes.items') { items = loadItems(); render(); } });
+
+render();
+try { if (app) appImport(true); } catch {}
+try { restoreDraft(); } catch {}
+if (trouble === 'damaged') toast('Tu lista estaba dañada. Recupera tu última copia desde el menú.');
+if (trouble === 'unread') toast('No he podido leer tu lista. Cierra la app y vuelve a abrirla.');
+if (!app && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
