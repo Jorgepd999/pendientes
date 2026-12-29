@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra sin conexión. construir.js pone la versión: si cambia algo, el móvil se actualiza solo.
-const VER = 'f20b99e20d', CACHE = 'pendientes-' + VER, FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mono.png'];
+const VER = '97d2e0ec35', CACHE = 'pendientes-' + VER, FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-mono.png'];
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE); await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
   for (const f of ['./', 'index.html']) if (!(await (await c.match(f)).text()).includes(VER)) throw new Error('a medias'); // GitHub puede dar durante unos minutos este archivo nuevo con la página vieja: se deja para la próxima visita

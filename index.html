@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="f20b99e20d">
+<meta name="version" content="97d2e0ec35">
 <title>Pendientes</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -672,7 +672,7 @@ async function fetchWork(ref, type, signal) {
     directors: folk('P57'), creators: folk('P170'), writers: folk('P58'), music: folk('P86'), cast: (show?.cast.length ? show.cast.map(c => ({ ref: actors.find(a => norm(a.name) === norm(c.name))?.ref || '', ...c })) : actors).slice(0, 20),
     scores: ['IMDb', 'Rotten Tomatoes', 'Metacritic', 'OpenCritic'].map(x => scores.get(x)).filter(Boolean).map(({ at, ...x }) => x),
     awards: prizes.map(s => ({ name: capital((n[val(s).id]?.name || '').replace(/^Anexo:\s*/i, '')), year: q(s, 'P585')?.time.slice(1, 5) || '', won: true })).filter(a => a.name).sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 30), nominations: stats('P1411').length,
-    saga: (s => s ? { ref: s, title: capital(n[s].name) } : null)(ids('P179').find(x => n[x]?.name && !/^(lista|anexo|list of)\b|\bmejores\b|\bbest\b/i.test(n[x].name))), // las listas de «las 100 mejores» no son sagas basedOn: (called('P144')[0] || '').replace(/^Anexo:\s*/i, ''), budget: money('P2130'), boxOffice: Math.max(0, ...stats('P2142').map(val).filter(v => /Q4917$/.test(v.unit || '')).map(v => +v.amount)),
+    saga: (s => s ? { ref: s, title: capital(n[s].name) } : null)(ids('P179').find(x => n[x]?.name && !/^(lista|anexo|list of)\b|\bmejores\b|\bbest\b/i.test(n[x].name))), /* las listas de «las 100 mejores» no son sagas */ basedOn: (called('P144')[0] || '').replace(/^Anexo:\s*/i, ''), budget: money('P2130'), boxOffice: Math.max(0, ...stats('P2142').map(val).filter(v => /Q4917$/.test(v.unit || '')).map(v => +v.amount)),
     trailer: stats('P1651').filter(s => (+q(s, 'P2047')?.amount || (q(s, 'P3831') ? 1 : 1e4)) < 600).map(val)[0] || '', synopsis: story.synopsis, plot: story.plot, synopsisUrl: story.synopsisUrl, synopsisLang: story.synopsisLang, show: show || null,
     cover: type === 'tv' && show?.poster || (type === 'game' && steam ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steam}/library_600x900.jpg` : '') || image?.source || '', coverBackup: image?.source || '',
     backdrop: show?.backdrop || (type === 'game' && steam ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steam}/library_hero.jpg` : ''),
