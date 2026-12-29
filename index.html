@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="be7d331c6a">
+<meta name="version" content="ce5eeb14df">
 <title>Pendientes</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -612,9 +612,9 @@ const tidyText = t => t.replace(/\[\d+\]|[\u200b\u00ad\ufeff]/g, '').replace(/[ 
 const ABROAD = '(?:Hispanoam[ée]rica|Latinoam[ée]rica|(?:Sud|Sur|Centro)?am[ée]rica(?: Latina| del Sur| Central)?|Iberoam[ée]rica|M[ée]xico|Argentina|Chile|Venezuela|Colombia|Per[uú]|Uruguay|Paraguay|Ecuador|Bolivia|Cuba|Puerto Rico)', NOT_HERE = new RegExp(`\\ben (?:el resto de )?${ABROAD}(?:[^A-ZÁÉÍÓÚ¿¡«"]*${ABROAD})*[^A-ZÁÉÍÓÚ¿¡«"]*`), IN_BRACKETS = new RegExp(`\\((en (?:España|${ABROAD}))\\)`, 'g');
 function spainTitle(intro, page = '') { // «(titulada Jungla de cristal en España y Duro de matar en Hispanoamérica)»; o, si el artículo ya va en español, «Vidas pasadas (en inglés: Past Lives)»
   const raw = tidyText(intro).slice(0, 700), t = raw.replace(IN_BRACKETS, '$1'), clean = x => x.split(NOT_HERE).pop().replace(/^(?:titulad[ao]s?|conocid[ao]s?|llamad[ao]s?|estrenad[ao]s?|en (?:español|castellano)|como|bajo el título(?: de)?|(?:y|o|e)\s|:|,|\s|[«"“'])+/i, '').split(/ o (?=[A-ZÁÉÍÓÚÑ¿¡])/)[0].replace(/[»"”',;.\s]+$/, '').trim();
-  const before = /(?:\(|;|[—–]|titulad[ao]|conocid[ao]|llamad[ao]|estrenad[ao] como|bajo el t[ií]tulo(?: de)?)\s*:?\s*((?:[^()]|\([^()]*\)){2,170}?)\s+en España\b(\s*[;)—–]|\s+y\s)?/i.exec(t), after = /(?<!\b(?:rod|film|grab|produc|coproduc|ambient)[ai]d[ao]s? )en España(?:,|:| como| se titul[oó]| se estren[oó] como| titulad[ao]| con el (?:t[ií]tulo|nombre) de| es conocida como)?\s+(?:como\s+)?[«"“]?([^;()«»"“”]{2,110}?)[»"”]?\s*(?:;|\)|,\s*en |\s+y en |\s+y como |\.\s)/i.exec(t);
+  const before = /(?:\(|;|[—–]|titulad[ao]|conocid[ao]|llamad[ao]|estrenad[ao] como|bajo el t[ií]tulo(?: de)?)\s*:?\s*((?:[^()]|\([^()]*\)){2,170}?)\s+en España\b(\s*[;)—–]|\s+y\s)?/i.exec(t), after = /(?<!\b(?:rod|film|grab|produc|coproduc|ambient)[ai]d[ao]s? )en España(,|:| como| se titul[oó]| se estren[oó] como| titulad[ao]| con el (?:t[ií]tulo|nombre) de| es conocida como)?\s+(?:como\s+)?([«"“]?)([^;()«»"“”]{2,110}?)[»"”]?\s*(?:;|\)|,\s*en |\s+y en |\s+y como |\.\s)/i.exec(t);
   const first = /^([^()]{2,90}?) \(en España\)/.exec(raw), only = /^[^()]{1,120} \((?:conocid[ao]|titulad[ao]|llamad[ao])?\s*en español(?: como|:|,)?\s+([^();]{2,90}?)\)/i.exec(raw), own = /^([^()—–,]{2,90}?)\s*[(,—–]\s*(?:t[ií]tulo original|(?:originalmente )?en ingl[ée]s|titulad[ao] [^()]{2,80} en ingl[ée]s)/i.exec(raw);
-  for (const m of [before && (/(\sy|;)\s*$/.test(before[1]) || /,\s*$/.test(before[1]) && !before[2]) ? null : before, first, after, only && / o [A-ZÁÉÍÓÚÑ¿¡]/.test(only[1]) ? null : only, own && norm(own[1]) === norm(page.replace(/ \([^)]*\)$/, '')) ? own : null]) { const x = m && clean(m[1]); if (x && x.length > 1 && x.length < 90 && /^[A-ZÁÉÍÓÚÑ¿¡\d#]/.test(x) && !/\b(es una|fue una|dirigida|protagonizada|t[ií]tulo original|Hispanoam[ée]rica|Latinoam[ée]rica|Argentina,|M[ée]xico)\b|Argentina,/i.test(x)) return x; }
+  for (const m of [before && (/(\sy|;)\s*$/.test(before[1]) || /,\s*$/.test(before[1]) && !before[2]) ? null : before, first, after && /^[A-ZÁÉÍÓÚÑ¿¡\d#]/.test(after[3]) && (after[1] !== ',' || after[2] || /[(;]\s*$/.test(t.slice(0, after.index))) ? [, after[3]] : null, only && / o [A-ZÁÉÍÓÚÑ¿¡]/.test(only[1]) ? null : only, own && norm(own[1]) === norm(page.replace(/ \([^)]*\)$/, '')) ? own : null]) { const x = m && clean(m[1]); if (x && x.length > 1 && x.length < 90 && /^[A-ZÁÉÍÓÚÑ¿¡\d#]/.test(x) && !/\b(es una|fue una|dirigida|protagonizada|t[ií]tulo original|Hispanoam[ée]rica|Latinoam[ée]rica|Argentina,|M[ée]xico)\b|Argentina,/i.test(x)) return x; }
   return '';
 }
 function sentences(text, max) { // corta en frases completas; «Dr.», «J. R. R.», «a. C.» o «2.400» no acaban frase
@@ -672,8 +672,9 @@ async function fetchWork(ref, type, signal) {
   const money = p => { const v = stats(p).map(val).find(v => /Q4917$/.test(v.unit || '')); return v ? +v.amount : 0; };
   const actors = cast.map(s => ({ ...person(val(s).id), role: n[q(s, 'P453')?.id]?.name || q(s, 'P4633') || '' })).filter(x => x.name);
   const over = stats('P582').map(s => val(s).time.slice(1, 11)).sort().pop() || ''; if (show && over && over < iso() && show.status !== 'terminada' && !show.seasons.some(s => s.episodes.some(e => e.date > over))) Object.assign(show, { status: 'terminada', ended: over.slice(0, 4) }); // TVmaze no siempre se entera de que acabó
+  const native = text('P1476')?.language === 'es' || ids('P364').includes('Q1321'); // rodada en español: su título ya es el suyo
   return {
-    ref, type, partial, title: story.spain || cleanTitle(label('es') || label('mul') || label('en')), original: (text('P1476')?.text || label('en') || label('mul')), names: [label('es'), ...(e.aliases?.es || []).map(a => a.value)].filter(Boolean),
+    ref, type, partial, title: !native && story.spain || cleanTitle(label('es') || label('mul') || label('en')), original: (text('P1476')?.text || label('en') || label('mul')), names: [label('es'), ...(e.aliases?.es || []).map(a => a.value)].filter(Boolean),
     info: capital(e.descriptions?.es?.value || ''), fame: Object.keys(links).length,
     year: release[0]?.iso.slice(0, 4) || show?.premiered?.slice(0, 4) || '', date: first?.exact ? first.iso : show?.premiered || '', dateSpain: spain?.iso || '', ended: show?.ended || (type === 'tv' ? over.slice(0, 4) : ''),
     runtime: Math.round(type === 'tv' ? show?.runtime || minutes : type === 'movie' ? minutes : 0), genres: genresOf(genreNames, type).slice(0, 3), countries: called('P495'), networks: [...new Set([show?.channel, ...called('P449')].filter(Boolean))],
@@ -712,13 +713,13 @@ async function cardsOf(refs, signal) { // devuelve las tarjetas en el orden pedi
   refs = [...new Set(refs)]; if (!refs.length) return [];
   const groups = []; for (let i = 0; i < refs.length; i += 50) groups.push(refs.slice(i, i + 50));
   const [rows, ...texts] = await Promise.all([ // los hechos por un lado y los nombres por otro: juntos tardan seis veces más
-    sparql(`SELECT ?x ?k ?v WHERE { VALUES ?x { ${values(refs)} } VALUES (?p ?k) { (wikibase:sitelinks "fame") (wdt:P31 "is") (wdt:P577 "date") (wdt:P580 "date") (wdt:P8600 "tvmaze") (wdt:P1733 "steam") (wdt:P18 "photo") } ?x ?p ?v }`, signal),
+    sparql(`SELECT ?x ?k ?v WHERE { VALUES ?x { ${values(refs)} } VALUES (?p ?k) { (wikibase:sitelinks "fame") (wdt:P31 "is") (wdt:P577 "date") (wdt:P580 "date") (wdt:P8600 "tvmaze") (wdt:P1733 "steam") (wdt:P18 "photo") (wdt:P364 "lang") } ?x ?p ?v }`, signal),
     ...groups.map(g => wiki(WD, { action: 'wbgetentities', ids: g.join('|'), props: 'labels|aliases|descriptions|sitelinks', languages: 'es|mul|en', sitefilter: 'enwiki|eswiki' }, signal))]);
   const facts = new Map(refs.map(r => [r, {}])), named = Object.assign({}, ...texts.map(t => t.entities)); for (const r of rows) (facts.get(r.x)[r.k] ||= []).push(r.v);
   return refs.map(ref => {
     const f = facts.get(ref), e = named[ref] || {}, one = k => f[k]?.[0] || '', label = l => e.labels?.[l]?.value || '', info = capital(e.descriptions?.es?.value || ''), told = /\b(18|19|20)\d\d\b/.exec(info || e.descriptions?.en?.value || '')?.[0] || '', all = (f.date || []).map(d => d.slice(0, 10)).filter(d => /^\d{4}/.test(d)).sort(), real = all.filter(d => d.startsWith(told || 'x')), dates = real.length ? real : all; // el acceso anticipado de un juego no es su estreno
     const type = (f.is || []).includes('Q5') ? 'person' : (f.is || []).map(q => KIND_OF[q]).find(Boolean) || '';
-    return { ref, type, title: cleanTitle(label('es') || label('mul') || label('en')), es: !!label('es'), original: label('en') || label('mul'), names: (e.aliases?.es || []).map(a => a.value), info, year: dates[0]?.slice(0, 4) || told, date: dates[0] || '',
+    return { ref, type, title: cleanTitle(label('es') || label('mul') || label('en')), es: !!label('es'), native: (f.lang || []).includes('Q1321'), original: label('en') || label('mul'), names: (e.aliases?.es || []).map(a => a.value), info, year: dates[0]?.slice(0, 4) || told, date: dates[0] || '',
       fame: +one('fame') || 0, page: e.sitelinks?.enwiki?.title || '', pageEs: e.sitelinks?.eswiki?.title || '', tvmaze: one('tvmaze'), thumb: type === 'person' && one('photo') ? commonsPhoto(one('photo')) : one('steam') ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${one('steam')}/library_600x900.jpg` : '' };
   }).filter(h => h.type && h.title);
 }
@@ -733,12 +734,12 @@ async function addCovers(hits, signal) { // carátulas de Wikipedia, de 50 en 50
 }
 const spainTitles = new Map(); // ya consultados: { Q123: 'Sin perdón' | '' }; store.js los conserva entre visitas
 async function localTitles(hits, signal) { // el título con el que se estrenó en España, cuando Wikipedia lo indica
-  const need = hits.filter(h => (h.type === 'movie' || h.type === 'tv') && h.pageEs && !spainTitles.has(h.ref)).slice(0, 60);
+  const need = hits.filter(h => (h.type === 'movie' || h.type === 'tv') && h.pageEs && !h.native && !spainTitles.has(h.ref)).slice(0, 60);
   await Promise.all(Array.from({ length: Math.ceil(need.length / 20) }, (_, i) => need.slice(i * 20, i * 20 + 20)).map(async part => { try {
     const { query } = await wiki(ESW, { action: 'query', titles: part.map(h => h.pageEs).join('|'), prop: 'extracts', exintro: 1, explaintext: 1, exlimit: 20 }, signal), now = Object.fromEntries((query.normalized || []).map(n => [n.from, n.to])), by = new Map(query.pages.map(p => [p.title, p.extract]));
     for (const h of part) { const t = by.get(now[h.pageEs] || h.pageEs); if (t !== undefined) spainTitles.set(h.ref, spainTitle(t, h.pageEs)); }
   } catch (e) { if (signal?.aborted) throw e; hits.partial = true; } }));
-  for (const h of hits) if (spainTitles.get(h.ref)) h.title = spainTitles.get(h.ref);
+  for (const h of hits) if (!h.native && spainTitles.get(h.ref)) h.title = spainTitles.get(h.ref);
   return hits;
 }
 const dress = (hits, signal) => Promise.all([addCovers(hits, signal), localTitles(hits, signal)]).then(() => hits); // carátula y título de aquí
@@ -893,8 +894,11 @@ function putMany(name, rows, gone = []) { return new Promise((ok, no) => { const
 const library = new Map(); // id -> ficha guardada
 const prefs = { type: 'all', tab: 'pending', sort: 'recent', view: 'grid', mode: 'screen', backup: 0, changes: 0, since: 0, recent: [] };
 const owned = ref => ref ? [...library.values()].find(i => i.ref === ref) : undefined;
+const DATA = 2; // sube cuando cambia cómo se leen los datos del catálogo: lo consultado antes caduca y se vuelve a pedir (sin conexión sigue sirviendo)
+const refreshCache = () => new Promise((ok, no) => { const t = base.transaction(['cache', 'kv'], 'readwrite'), r = t.objectStore('cache').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { c.update({ ...c.value, at: 0 }); c.continue(); } }; t.objectStore('kv').delete('titles'); t.objectStore('kv').put({ key: 'data', value: DATA }); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); });
 async function loadLibrary() { // devuelve cuántas fichas ha traído de la versión 1
   const saved = (await getRow('kv', 'prefs'))?.value; if (saved && typeof saved === 'object') for (const k in prefs) if (typeof saved[k] === typeof prefs[k]) prefs[k] = saved[k];
+  if ((await getRow('kv', 'data'))?.value !== DATA) await refreshCache().catch(() => {});
   for (const [k, v] of (await getRow('kv', 'titles'))?.value || []) spainTitles.set(k, v);
   for (const [k, p] of (await getRow('kv', 'paints'))?.value || []) if (p?.length > 11) paints.set(k, p);
   for (const x of await ask(table('items').getAll())) { const i = cleanItem(x); if (i) library.set(i.id, i); }
