@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="646f8a3e20">
+<meta name="version" content="5fc219627c">
 <title>Kineo</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -719,10 +719,10 @@ dialog > .group:last-child { margin-bottom: calc(22px + env(safe-area-inset-bott
 .dial .scale button { flex: 0 1 28px; min-width: 0; }
 
 /* Elegir varios */
-.tick { position: absolute; z-index: 2; top: 7px; right: 7px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgb(11 12 17 / .55); border: 2px solid rgb(255 255 255 / .85); color: transparent; scale: 0; transition: scale .24s var(--ease), background-color .15s; }
+.tick { position: absolute; z-index: 2; top: 7px; right: 7px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgb(11 12 17 / .55); border: 2px solid rgb(255 255 255 / .85); color: transparent; visibility: hidden; }
 .tick .i { width: 16px; height: 16px; stroke-width: 3; }
-.picking .tick { scale: 1; }
-.picking .cover { transition: scale .22s var(--ease), box-shadow .2s; }
+.picking .tick { visibility: visible; }
+.picking .sel .cover { transition: scale .2s var(--ease); }
 .picking .cover > .dot { display: none; }
 .picking .sel .cover { scale: .92; box-shadow: 0 0 0 3px #ff8250; }
 .picking .sel .cover img { filter: brightness(.72); }
@@ -751,6 +751,11 @@ dialog > .group:last-child { margin-bottom: calc(22px + env(safe-area-inset-bott
 .notes .pick { margin-inline: -14px; padding-inline: 14px; }
 .moods button { min-height: 36px; padding-inline: 13px; font-size: .875rem; }
 .do.calm { background: rgb(255 255 255 / .1); color: var(--text); }
+.now > .rest { width: 148px; }
+.rest a { display: grid; place-content: center; justify-items: center; gap: 8px; height: 100%; border-radius: 22px; background: rgb(255 255 255 / .06); font-weight: 650; }
+/* Listas largas: lo que no se ve no se pinta */
+.wall:not(.part, .years) > :is(.entry, .tile):nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto 118px auto 236px; }
+.wall.years > .tile:nth-child(n + 13) { content-visibility: auto; contain-intrinsic-size: auto 118px auto 222px; }
 </style>
 </head>
 <body>
@@ -870,7 +875,7 @@ async function namesOf(ids, signal) { // { Q1: { name, photo, fame } }
   for (const r of rows) out[r.x] ||= { name: /^Q\d+$/.test(r.xLabel || '') ? '' : realName(r.xLabel, r.own), photo: r.photo ? commonsPhoto(r.photo) : '', fame: +r.fame || 0 };
   return out;
 }
-const tidyText = t => t.replace(/\[\d+\]|[\u200b\u00ad\ufeff]/g, '').replace(/[ \t]{2,}/g, ' ');
+const tidyText = t => t.replace(/\[\d+\]|[\u200b\u00ad\ufeff]/g, '').replace(/\b(británic[oa]|mexican[oa]|cuban[oa]|australian[oa]|italian[oa]|canadiense|irland[eé]sa?|israelí|español[a]?|argentin[oa])(estadounidense|británic[oa]|canadiense|australian[oa]|irland[eé]sa?|francés|francesa|español[a]?)(?=s?\b)/gi, '$1-$2').replace(/[ \t]{2,}/g, ' ');
 const ABROAD = '(?:Hispanoam[ée]rica|Latinoam[ée]rica|(?:Sud|Sur|Centro)?am[ée]rica(?: Latina| del Sur| Central)?|Iberoam[ée]rica|M[ée]xico|Argentina|Chile|Venezuela|Colombia|Per[uú]|Uruguay|Paraguay|Ecuador|Bolivia|Cuba|Puerto Rico)', NOT_HERE = new RegExp(`\\ben (?:el resto de )?${ABROAD}(?:[^A-ZÁÉÍÓÚ¿¡«"]*${ABROAD})*[^A-ZÁÉÍÓÚ¿¡«"\\d]*`), IN_BRACKETS = new RegExp(`\\((en (?:España|${ABROAD}))\\)`, 'g');
 const LANDS_ES = '(?:la |el resto de |los? dem[aá]s pa[ií]ses de |algunos pa[ií]ses de |otros pa[ií]ses de |toda |parte de )?(?:España|M[eé](?:x|j)ico|Argentina|Chile|Colombia|Per[uú]|Uruguay|Venezuela|Ecuador|Bolivia|Paraguay|Cuba|Puerto Rico|Costa Rica|Centroam[eé]rica|Sudam[eé]rica|Suram[eé]rica|Hispanoam[eé]rica|Latinoam[eé]rica|Iberoam[eé]rica|Am[eé]rica Latina|los pa[ií]ses hispanohablantes)', PLACES = new RegExp(`\\b(?:tanto )?en ${LANDS_ES}(?:(?:,| y| e|,? y en|,? e en|,? como en|, en| and) ${LANDS_ES}(?![\\p{L}]))*`, 'giu');
 const LEAD = /^(?:[\s,:;.«"“'—–-]|(?:t[ií]tulo|titulad[ao]s?|conocid[ao]s?|llamad[ao]s?|traducid[ao]s?|estrenad[ao]s?|distribuid[ao]s?|doblad[ao]s?|emitid[ao]s?|lanzad[ao]s?|exhibid[ao]s?|difundid[ao]s?|comercializad[ao]s?|tambi[eé]n|simplemente|se titul[oó]|se estren[oó]|se llam[oó]|fue|es|en (?:idioma )?(?:español|castellano)|al (?:español|castellano)|en el doblaje|por|con|bajo|el nombre de|el t[ií]tulo(?: de)?|lit(?:eralmente|\.)|como|y|e|o|pero|mientras que)(?=[\s,:«"“]))+/iu;
@@ -1168,9 +1173,15 @@ const getRow = (name, key) => ask(table(name).get(key)), putRow = (name, row) =>
 const dropRow = (name, key) => new Promise((ok, no) => { const s = table(name, 'readwrite'); s.delete(key); s.transaction.oncomplete = () => ok(); s.transaction.onerror = s.transaction.onabort = () => no(s.transaction.error); });
 function putMany(name, rows, gone = []) { return new Promise((ok, no) => { const s = table(name, 'readwrite'); for (const r of rows) s.put(r); for (const k of gone) s.delete(k); s.transaction.oncomplete = () => ok(); s.transaction.onerror = s.transaction.onabort = () => no(s.transaction.error || new Error('No se ha guardado')); }); }
 
-const library = new Map(); // id -> ficha guardada
+const library = new class extends Map { // id -> ficha guardada, con un índice por obra: cada carátula pregunta si la tienes, y recorrer la lista entera cada vez se notaba
+  refs = new Map();
+  set(id, i) { const old = this.get(id); if (old?.ref && old.ref !== i.ref) this.drop(old); if (i.ref && !this.refs.has(i.ref)) this.refs.set(i.ref, id); return super.set(id, i); }
+  delete(id) { const old = this.get(id), done = super.delete(id); if (old?.ref) this.drop(old); return done; }
+  drop(old) { if (this.refs.get(old.ref) !== old.id) return; this.refs.delete(old.ref); for (const i of this.values()) if (i.ref === old.ref && i.id !== old.id) { this.refs.set(i.ref, i.id); break; } }
+  clear() { this.refs.clear(); super.clear(); }
+}();
 const prefs = { type: 'all', tab: 'pending', sort: 'recent', view: 'grid', group: '', mode: 'all', backup: 0, changes: 0, since: 0, recent: [] };
-const owned = ref => ref ? [...library.values()].find(i => i.ref === ref) : undefined;
+const owned = ref => ref ? library.get(library.refs.get(ref)) : undefined;
 const DATA = 5; // sube cuando cambia cómo se leen los datos del catálogo: lo consultado antes caduca y se vuelve a pedir (sin conexión sigue sirviendo)
 const refreshCache = () => new Promise((ok, no) => { const t = base.transaction(['cache', 'kv'], 'readwrite'), r = t.objectStore('cache').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { c.update({ ...c.value, at: 0 }); c.continue(); } }; t.objectStore('kv').delete('titles'); t.objectStore('kv').put({ key: 'data', value: DATA }); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); });
 async function loadLibrary() { // devuelve cuántas fichas ha traído de la versión 1
@@ -1339,8 +1350,9 @@ function lchToRgb(L, C, hue) { // si el color no existe en pantalla, baja la sat
 const hex = c => '#' + c.map(x => x.toString(16).padStart(2, '0')).join(''), lum = c => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
 const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
 const span = (x, a, b, c, d) => c + (d - c) * Math.min(1, Math.max(0, (x - a) / (b - a))), near = (hue, deg, width) => Math.max(0, 1 - Math.abs(((hue * 180 / Math.PI - deg + 540) % 360) - 180) / width);
+let swab; // un solo lienzo para todas
 function tones(img) { // dos tonos: el que más superficie ocupa en el cartel y el que más se le opone
-  const w = 40, t = 60, N = 36, c = Object.assign(document.createElement('canvas'), { width: w, height: t }), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, w, t);
+  const w = 40, t = 60, N = 36, x = swab ||= Object.assign(document.createElement('canvas'), { width: w, height: t }).getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, w, t); x.drawImage(img, 0, 0, w, t);
   const d = x.getImageData(0, 0, w, t).data, bins = Array.from({ length: N }, () => ({ p: 0, C: 0 })); let light = 0, clear = 0;
   for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 40) { clear++; continue; } const [L, a, b] = rgbToLab(d[i], d[i + 1], d[i + 2]), C = Math.hypot(a, b); light += L; if (C < 0.022 || L < 0.12) continue; const q = bins[Math.floor(((Math.atan2(b, a) / (2 * Math.PI) + 1) % 1) * N) % N], p = C ** 0.8; q.p += p; q.C += C * p; }
   light /= w * t - clear || 1; if (clear > 300) img.classList.add('logo'); const soft = bins.map((_, i) => [-2, -1, 0, 1, 2].reduce((s, j) => s + bins[(i + j + N) % N].p * [1, 0.8, 0.4][Math.abs(j)], 0)), far = (i, j) => Math.min((i - j + N) % N, (j - i + N) % N), peak = ok => soft.reduce((m, v, i) => ok(i) && (m < 0 || v > soft[m]) ? i : m, -1);
@@ -1377,12 +1389,14 @@ function cover(x, big) { // x: ficha, tarjeta u obra
   if (known) { const img = h('img.ok', { alt: '', decoding: 'sync', class: shapes.get(known) }); if (/^https/.test(known)) img.crossOrigin = 'anonymous'; img.src = known; img.onerror = () => { img.remove(); loaded.delete(keyOf(x)); watcher.observe(box); }; box.append(img); }
   if (!known || (big && !loaded.has(keyOf(x) + ':g'))) watcher.observe(box); return box;
 }
+const spares = []; let sparing = false; // los colores de las carátulas pequeñas se sacan en los ratos libres, nunca mientras deslizas
+function spare(fn) { spares.push(fn); if (sparing) return; sparing = true; const turn = d => { while (spares.length && (d.timeRemaining() > 6 || d.didTimeout)) { spares.shift()(); if (d.didTimeout) break; } spares.length ? requestIdleCallback(turn, { timeout: 3000 }) : sparing = false; }; requestIdleCallback(turn, { timeout: 3000 }); }
 async function savedCover(ref) { if (!ref) return ''; if (!shots.has(ref)) { const row = owned(ref) && await getRow('covers', ref).catch(() => null); if (row) shots.set(ref, URL.createObjectURL(row.blob)); } return shots.get(ref) || ''; }
 async function findCover(x, big) { // [imagen lista, dirección]; de paso, saca sus colores
   const key = keyOf(x), poster = () => x.type === 'tv' && x.tvmaze && cached('cartel:' + x.tvmaze, 90, s => posterOf(x.tvmaze, s)), tries = [() => savedCover(x.ref), ...(big ? [() => x.cover, () => x.thumb, poster] : [() => x.thumb, poster, () => x.cover]), () => x.coverBackup, () => x.ref && !x.thumb && !x.cover && getRow('cache', 'obra:' + x.ref).then(r => r?.value.cover)];
   for (const t of tries) try {
     const src = await t(); if (!src) continue; const img = new Image(); img.alt = ''; img.decoding = 'async'; if (/^https/.test(src)) img.crossOrigin = 'anonymous'; img.src = src; await img.decode(); if (img.naturalWidth > img.naturalHeight * 0.95) img.classList.add('wide');
-    try { const p = !guessed.has(key) && paints.get(key); if (p) p[12] && img.classList.add(p[12]); else { const q = palette(tones(img)); if (img.classList.contains('logo')) q.push('logo'); setPaint(key, q, true); } } catch {} if (img.className) shapes.set(src, img.className);
+    try { const p = !guessed.has(key) && paints.get(key); if (p) p[12] && img.classList.add(p[12]); else { const mix = () => { try { const q = palette(tones(img)); if (img.classList.contains('logo')) { q.push('logo'); shapes.set(src, img.className); } setPaint(key, q, true); } catch {} }; big || /\.(png|svg|webp|gif)/i.test(src) ? mix() : spare(mix); } } catch {} if (img.className) shapes.set(src, img.className);
     loaded.set(key + (/^blob:/.test(src) || src === x.cover ? ':g' : ''), src); /* una miniatura no cuenta como la grande */ if (!loaded.has(key)) loaded.set(key, src); return img;
   } catch {}
   if (!paints.has(key)) guessPaint(x); return null;
@@ -1601,7 +1615,7 @@ function scoresOf(w) { // la tuya primero, y luego las de fuera
 }
 /* Lo tuyo: comentarios, dónde la ves, cuándo la viste y si corre prisa */
 function mineBlock(item, work) {
-  const note = h('textarea.memo', { id: 'note', rows: 1, maxlength: 50000, placeholder: 'Tus anotaciones: dónde se ve, si es triste, con quién verla…', 'aria-label': 'Mis comentarios', value: item.note }); let timer;
+  const note = h('textarea.memo', { id: 'note', rows: 1, maxlength: 50000, placeholder: item.type === 'game' ? 'Tus anotaciones: por dónde vas, con quién juegas…' : 'Tus anotaciones: si es triste, con quién verla…', 'aria-label': 'Mis comentarios', value: item.note }); let timer;
   const grow = () => { note.style.height = 'auto'; note.style.height = note.scrollHeight + 2 + 'px'; }, keep = () => { clearTimeout(timer); if (library.has(item.id) && note.value.trim() !== library.get(item.id).note) patch(item, { note: note.value }); };
   note.oninput = () => { grow(); clearTimeout(timer); timer = setTimeout(keep, 500); }; note.onblur = keep; page.leave = [keep]; /* solo el cuadro que se ve: los de antes de repintar tienen texto viejo */ requestAnimationFrame(grow);
   const last = item.days.at(-1), when = item.status === 'done' || last ? h('button.tag', { onclick: () => pickDays(library.get(item.id)) }, icon('calendar'), last ? `${word(item.type, 'Terminado', item.type === 'tv' ? 'Terminada' : 'Vista')} ${whenText(last)}${item.days.length > 1 ? ` (${item.days.length} veces)` : ''}` : word(item.type, '¿Cuándo lo terminaste?', '¿Cuándo la viste?')) : item.status === 'doing' && item.start ? h('span.tag', null, icon('calendar'), 'Desde ' + (item.start === iso() ? 'hoy' : 'el ' + dayText(item.start, item.start.slice(0, 4) !== iso().slice(0, 4)))) : '';
@@ -1637,7 +1651,7 @@ function actionsOf(x, item, work) {
   if (unborn(item)) return bar(main('Se estrena', null, { sub: item.release ? whenText(item.release) : 'en ' + item.year, icon: 'calendar' }), side);
   if (item.type === 'tv') return bar(item.status === 'pending' ? main('Empezar a verla', () => setStatus(now(), 'doing'), { icon: 'play' }) : item.ref && (!work || work.partial && !show) ? main(lastSeen(item) ? `Vas por T${lastSeen(item).join(' E')}` : 'En marcha', null, { icon: 'play' }) /* sin sus capítulos delante no se puede dar por terminada */ : p?.soon ? main('Al día', null, { sub: 'El próximo, ' + whenText(p.soon.date), icon: 'check' }) : main('Marcar como vista', end, { ring: true }), side);
   if (item.type === 'game' && item.status === 'pending') return bar(main('Empezar a jugar', () => setStatus(now(), 'doing'), { icon: 'play' }), side);
-  return bar(main(word(item.type, 'Marcar como terminado', 'Marcar como vista'), end, { ring: true }), side);
+  return bar(main(word(item.type, 'Ya lo he terminado', 'Marcar como vista'), end, { ring: true }), side);
 }
 function rate(id) { page.rating = id; drawDock(); drawn = performance.now(); }
 function rateBar(item) {
@@ -1647,7 +1661,7 @@ function rateBar(item) {
 /* ---------- Hojas: estado, sitio y fechas ---------- */
 const MOODS = { game: ['Con amigos', 'Para ratos cortos', 'Historia', 'Difícil', 'Relajado', 'Esperar a que baje'], other: ['Triste', 'Para reír', 'De miedo', 'Para pensar', 'En pareja', 'En familia', 'Me la recomendaron'] };
 function noteField(value, type, change) { // anotaciones con atajos: tocar uno lo pone, y otro toque lo quita
-  const box = h('textarea.memo', { rows: 2, maxlength: 50000, placeholder: 'Se ve en Netflix, película triste…', 'aria-label': 'Anotaciones', value }), grow = () => { box.style.height = 'auto'; box.style.height = box.scrollHeight + 2 + 'px'; }, parts = () => box.value.split(',').map(x => x.trim()).filter(Boolean), chips = h('div.pick.moods', { role: 'group', 'aria-label': 'Atajos' }, (MOODS[type] || MOODS.other).map(t => h('button', { type: 'button', onclick: () => { const l = parts(), i = l.findIndex(x => norm(x) === norm(t)); i < 0 ? l.push(l.length ? t[0].toLowerCase() + t.slice(1) : t) : l.splice(i, 1); box.value = l.join(', '); mark(); change(box.value); } }, t)));
+  const box = h('textarea.memo', { rows: 2, maxlength: 50000, placeholder: type === 'game' ? 'Me quedé en el segundo jefe, difícil…' : 'Se ve en Netflix, película triste…', 'aria-label': 'Anotaciones', value }), grow = () => { box.style.height = 'auto'; box.style.height = box.scrollHeight + 2 + 'px'; }, parts = () => box.value.split(',').map(x => x.trim()).filter(Boolean), chips = h('div.pick.moods', { role: 'group', 'aria-label': 'Atajos' }, (MOODS[type] || MOODS.other).map(t => h('button', { type: 'button', onclick: () => { const l = parts(), i = l.findIndex(x => norm(x) === norm(t)); i < 0 ? l.push(l.length ? t[0].toLowerCase() + t.slice(1) : t) : l.splice(i, 1); box.value = l.join(', '); mark(); change(box.value); } }, t)));
   const mark = () => { grow(); const l = parts().map(norm); $$('button', chips).forEach(b => b.setAttribute('aria-pressed', String(l.includes(norm(b.textContent))))); }; box.oninput = () => { mark(); change(box.value); }; requestAnimationFrame(mark); return h('div.notes', null, box, chips);
 }
 function stateSheet(id, work) {
@@ -1728,7 +1742,8 @@ const GALAS = [ // main: la categoría que da nombre al año; page: su página e
   { id: 'berlin', name: 'Berlín', what: 'Oso de Oro', kinds: ['movie'], main: 'pelicula', hue: 235 }, { id: 'donostia', name: 'San Sebastián', what: 'Concha de Oro', kinds: ['movie'], main: 'pelicula', hue: 200 }
 ];
 const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), andList = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (/^(i|hi(?!e))/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1), many = x => x === undefined || x === -1 ? [] : [].concat(x);
-function thumbOf(code, width = 250) { // de qué almacén sale cada imagen: Wikipedia en inglés, Commons o Steam. width 0: el original
+const places = new Map(); function thumbOf(code, width = 250) { const k = width + code; if (!places.has(k)) places.set(k, whereIs(code, width)); return places.get(k); }
+function whereIs(code, width) { // de qué almacén sale cada imagen: Wikipedia en inglés, Commons o Steam. width 0: el original
   const kind = code[0], name = code.slice(1); if (kind === 's') return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${name}/library_600x900.jpg`; if (kind === 'c') return commonsPhoto(name, width); if (kind !== 'e' || !/\.(jpe?g|png|webp|gif)$/i.test(name)) return '';
   const hash = md5(name), safe = encodeURIComponent(name), at = `${hash[0]}/${hash.slice(0, 2)}/${safe}`; return width ? `https://thumb.wikimedia.org/wikipedia/en/thumb/${at}/${width}px-${safe}` : `https://upload.wikimedia.org/wikipedia/en/${at}`;
 }
@@ -1780,6 +1795,9 @@ function entrant(d, e, kind, { win, lead = '', name, year } = {}) { // name: la 
   return h('div.entry', { class: win ? 'win' : '' }, h(link ? 'a' : 'span', link || null, h('span.shot', null, pic, y ? h('time', { 'aria-hidden': 'true' }, h('b', null, y), month ? month.slice(0, 3) : '') : '', win ? h('i.cup', { role: 'img', 'aria-label': 'Ganador' }, icon('trophy')) : ''), h('span.cap', null, h('b', null, name || winner(r)), sub || year ? h('span.s', null, year ? h('span.sr', null, sub ? year + ' · ' : year) : '', sub) : '')), p && w?.ref ? h('a.mini', { ...toWork(w), 'aria-label': w.title }, tracked(w)) : '');
 }
 const contest = (d, boards, kind) => boards.map(b => [b[0] ? h('h3.in', null, b[0]) : '', h('ul.strip.entries', null, b.slice(2).map((e, i) => h('li', null, entrant(d, e, kind, { win: i < b[1] }))))]);
+function later(sec, make, first) { // el apartado ya ocupa su sitio con su título, y se llena al acercarte
+  if (first) { sec.append(...[make()].flat(9).filter(Boolean)); return sec; } const eye = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { eye.disconnect(); sec.append(...[make()].flat(9).filter(Boolean)); } }, { rootMargin: '1100px 0px' }); eye.observe(sec); page.signal.addEventListener('abort', () => eye.disconnect(), { once: true }); return sec;
+}
 const winnersOf = boards => boards.flatMap(b => b.slice(2, 2 + b[1]).map(e => [e, b[0] === 'Premio único' ? '' : b[0]])), glow = (view, p) => { view.classList.add('lit'); view.style.setProperty('--lit', `oklch(.5 .11 ${p.hue})`); view.style.setProperty('--field', `oklch(.36 .07 ${p.hue})`); };
 const shortName = c => capital(c[1].replace(/^.+ al? (?:la )?(?=mejor )/i, '')); // «Oso de Plata a la mejor dirección», bajo una portada, es «Mejor dirección»
 const prizeCards = list => h('ul.strip.trophies', null, list.map(p => h('li', null, h('a', { href: '#/premio/' + p.id, style: `--h:${p.hue}` }, icon('trophy'), h('b', null, p.name), h('span.s', null, p.what)))));
@@ -1813,7 +1831,7 @@ function gala(p, d, part) { // un año: todas las categorías, con quien ganó d
   const g = d.galas.find(x => x[0] === +part) || d.galas[0], at = d.galas.indexOf(g), [n, date, res] = g, cats = d.cats.filter(c => res[c[0]]), { films, row } = standouts(d, g), open = !cats.some(c => winnersOf(res[c[0]]).length), alone = cats.filter(c => res[c[0]].every(b => b.length - 2 <= b[1])), flat = alone.length * 2 > cats.length; page.title = `${p.name} ${d.label(n)}`; // alone: de estas solo se sabe quién ganó
   const toYear = (x, ...kids) => h('a', { href: `#/premio/${p.id}/${x[0]}`, 'aria-current': x === g && 'true', onclick: e => { e.preventDefault(); location.replace(e.currentTarget.href); } }, kids.length ? kids : d.label(x[0])), years = h('div.pick.years', { role: 'group', 'aria-label': 'Año' }, d.galas.map(x => toYear(x))), newer = d.galas[at - 1], older = d.galas[at + 1];
   const seen = live(() => { const k = films.filter(i => owned(d.obras[i][0])?.status === 'done').length; return films.length > 3 ? [h('p.left', null, `Has ${word(d.work(films[0]).type, 'jugado', 'visto')} ${k} de ${films.length}`), h('div.bar', null, h('i', { style: `width:${k / films.length * 100}%` }))] : ''; });
-  const full = c => h('section.sec.cat', null, h('h3.in', null, h('a', { href: `#/premio/${p.id}/${c[0]}` }, c[1], icon('next'))), contest(d, res[c[0]], c[3]));
+  const full = c => later(h('section.sec.cat', null, h('h3.in', null, h('a', { href: `#/premio/${p.id}/${c[0]}` }, c[1], icon('next')))), () => contest(d, res[c[0]], c[3]), cats.indexOf(c) < 4);
   requestAnimationFrame(() => center(years)); return [h('header.plain-head.prize', null, title(`${p.name} ${d.label(n)}`), h('p.s', null, [p.page && n < 1000 ? `${n}.ª gala` : '', date.length > 4 ? open && date > iso() ? 'se entregan el ' + dayText(date) : dayText(date) : ''].filter(Boolean).join(' · '))), years, seen,
     row ? section(open ? 'Con más nominaciones' : 'Lo más premiado', row) : '',
     flat ? [section('Palmarés', h('div.wall', null, alone.flatMap(c => res[c[0]].flatMap(b => b.slice(2).map(e => entrant(d, e, c[3], /^(gran|premio(?! único)|palma|concha|mejor)/i.test(b[0]) ? { name: b[0] } : { name: shortName(c), lead: b[0] === 'Premio único' ? '' : b[0] })))))), cats.filter(c => !alone.includes(c)).map(full)] : byGroup(cats, leadOf(d)).map(([group, l]) => [h('h2.group-name.in', null, group), l.map(full)]), // en los festivales, todo junto: una fila para cada premio quedaba vacía
@@ -1821,7 +1839,7 @@ function gala(p, d, part) { // un año: todas las categorías, con quien ganó d
 }
 function category(p, d, key) { // una categoría: todos sus años
   const c = d.cats.find(x => x[0] === key); if (!c) return h('p.none.big', null, 'Esa categoría no existe'); const some = d.galas.filter(g => g[2][key]), rivals = some.some(g => g[2][key].some(b => b.length - 2 > b[1])), she = /^mejor (pel[ií]cula|serie|miniserie|comedia|actriz)/i.test(c[1]), m = page.memory[p.id + key] ||= { all: 0, from: 0 }, body = h('div'); page.title = `${c[1]} · ${p.name}`;
-  const draw = () => { const l = some.filter(g => !m.from || eraOf(g) === m.from); fill(body, m.all ? l.map(g => h('section.sec.cat', null, h('h3.in', null, h('a', { href: `#/premio/${p.id}/${g[0]}` }, d.label(g[0]), icon('next'))), contest(d, g[2][key], c[3]))) : h('div.wall', null, l.flatMap(g => winnersOf(g[2][key]).map(([e, extra]) => entrant(d, e, c[3], { year: d.label(g[0]), lead: extra }))))); };
+  const draw = () => { const l = some.filter(g => !m.from || eraOf(g) === m.from); fill(body, m.all ? l.map((g, n) => later(h('section.sec.cat', null, h('h3.in', null, h('a', { href: `#/premio/${p.id}/${g[0]}` }, d.label(g[0]), icon('next')))), () => contest(d, g[2][key], c[3]), n < 4)) : h('div.wall', null, l.flatMap(g => winnersOf(g[2][key]).map(([e, extra]) => entrant(d, e, c[3], { year: d.label(g[0]), lead: extra }))))); };
   const tops = [...new Set(some.flatMap(g => winnersOf(g[2][key]).flatMap(([e]) => many(e[0]))))].filter(i => d.obras[i][0]), seen = c[3] === 'obra' && tops.length ? live(() => { const k = tops.filter(i => owned(d.obras[i][0])?.status === 'done').length; return [h('p.left', null, `Has ${word(d.work(tops[0]).type, 'jugado', 'visto')} ${k} de ${tops.length}`), h('div.bar', null, h('i', { style: `width:${k / tops.length * 100}%` }))]; }) : '';
   draw(); return [h('header.plain-head.prize', null, h('p.s', null, p.name), title(c[1])), seen, rivals ? picks('Qué enseñar', [[0, she ? 'Ganadoras' : 'Ganadores'], [1, she ? 'Con nominadas' : 'Con nominados']], m.all, v => { m.all = v; draw(); }, 'seg') : '', byEra(some, m, draw), body];
 }
@@ -1874,7 +1892,7 @@ async function viewHome(view, [text]) {
   const line = i => { const n = stateOf(i)?.next; return n ? [`T${n.s} E${n.e}`, n.title].filter(Boolean).join(' · ') : i.type === 'tv' ? lastSeen(i) ? `Vas por T${lastSeen(i).join(' E')}` : i.place || 'Viendo' : capital([i.place && inPlace(i.place), i.start && playing(i.start)].filter(Boolean).join(', ')) || 'Jugando'; };
   const card = i => { const p = stateOf(i), art = arts.get(i.ref), pic = () => { const c = cover(i, true); c.classList.add('crop'); return c; }; return h('li', null, dye(h('article.go', null, h('a', { ...toWork(i), 'aria-label': `${i.title}. ${line(i)}` }, art ? held(i.id + art, () => h('img.wide', { alt: '', onload: e => e.target.classList.add('ok'), onerror: () => { arts.delete(i.ref); drawNow(); }, src: art })) : pic(), back(i) ? h('span.flag', null, 'Nuevos episodios') : '', h('span.go-text', null, h('b', null, i.title), h('span.s', null, line(i))), p?.out ? h('span.bar', null, h('i', { style: `width:${p.seen / p.out * 100}%` })) : ''),
     h('button.mark', { 'aria-label': p?.next ? `Marcar visto T${p.next.s} E${p.next.e} de ${i.title}` : blind(i) ? `Ver la ficha de ${i.title}` : `Marcar ${i.title} como ${word(i.type, 'terminado', 'vista')}`, onclick: e => act(i.id, e.currentTarget, tick(i)) }, ring())), i)); };
-  const drawNow = () => { const list = current(), x = now.querySelector('.strip')?.scrollLeft || 0; order = [...order, ...list.map(i => i.id).filter(id => !order.includes(id))]; /* lo que sale guarda su sitio, por si lo deshaces */ const items = order.map(id => list.find(i => i.id === id)).filter(Boolean); fill(now, items.length ? section('Sigue con', h('ul.strip.now', { class: items.length === 1 ? 'one' : '' }, items.map(card))) : ''); const s = now.querySelector('.strip'); if (s && x) s.scrollLeft = x; }; // mover la tira a donde ya está también obligaba a colocar la pantalla
+  const drawNow = () => { const list = current(), x = now.querySelector('.strip')?.scrollLeft || 0; order = [...order, ...list.map(i => i.id).filter(id => !order.includes(id))]; /* lo que sale guarda su sitio, por si lo deshaces */ const items = order.map(id => list.find(i => i.id === id)).filter(Boolean); fill(now, items.length ? section('Sigue con', h('ul.strip.now', { class: items.length === 1 ? 'one' : '' }, items.slice(0, 20).map(card), items.length > 20 ? h('li.rest', null, h('a', { href: '#/lista', onclick: () => { prefs.tab = 'doing'; prefs.type = prefs.mode; savePrefs(); } }, icon('next'), 'Ver las ' + items.length)) : '')) : ''); const s = now.querySelector('.strip'); if (s && x) s.scrollLeft = x; }; // mover la tira a donde ya está también obligaba a colocar la pantalla
   const drawSoon = () => { const rows = []; for (const i of all()) { if (i.status === 'dropped' || (i.status === 'done' && i.type !== 'tv')) continue; if (i.release > iso()) rows.push([i.release, i, `Estreno, ${whenText(i.release)}`]); else { const e = i.type === 'tv' && i.status !== 'pending' && stateOf(i)?.soon; if (e) rows.push([e.date, i, `${e.e === 1 ? `Temporada ${e.s}` : `T${e.s} E${e.e}`}, ${whenText(e.date)}`]); } } fill(soon, rows.length ? section('Próximamente, de tu lista', dates(rows.sort((a, b) => a[0].localeCompare(b[0])).slice(0, 7).map(([d, i, t]) => [d, i, [t, i.place].filter(Boolean).join(' · ')]))) : ''); };
   const drawNotice = () => fill(notice, needsBackup() ? h('div.group.notice', null, jump('Guardar una copia', askBackup, 'save', `Llevas ${plural(prefs.changes, 'cambio', 'cambios')} ${prefs.backup ? 'desde la última' : 'y ninguna guardada'}`)) : '');
   const draw = () => { // todo lo de debajo del buscador, según el filtro
