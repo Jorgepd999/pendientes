@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="aa8cf14c1f">
-<title>Pendientes</title>
+<meta name="version" content="1907e83c0c">
+<title>Kineo</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0c11">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="kineo-192.png">
+<link rel="apple-touch-icon" href="kineo-192.png">
 <style>
 :root {
   color-scheme: dark;
@@ -655,6 +655,15 @@ article.hero::after { content: ""; position: absolute; inset: 0; border-radius: 
 ::view-transition-new(dock) { animation: fade .22s both; height: 100%; object-fit: none; object-position: 50% 100%; }
 @keyframes fade { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+
+.brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 34px 0 10px; font-size: 1.375rem; font-weight: 700; letter-spacing: -.045em; }
+.brand img { border-radius: 9px; }
+
+/* Pantalla limpia al bajar */
+.finder, .list-head, .topbar, .dock { transition: transform .3s var(--ease), opacity .22s; }
+.away :is(.finder, .list-head, .topbar) { transform: translateY(calc(-100% - 20px)); opacity: 0; pointer-events: none; }
+.away :is(.finder, .list-head, .topbar) *, .away .dock:has(.nav) * { pointer-events: none; }
+.away .dock:has(.nav) { transform: translateY(100%); opacity: 0; }
 </style>
 </head>
 <body>
@@ -1136,8 +1145,8 @@ function withEpisodes(item, eps, on) { // copia de la ficha con esos episodios m
 /* ---------- Copias de seguridad e importación ---------- */
 const backupText = () => JSON.stringify({ app: 'pendientes', version: 2, saved: new Date().toISOString(), items: [...library.values()] });
 async function restore(text, force) { // une la copia con lo que hay: gana la versión más reciente de cada ficha, salvo que se pida la de la copia
-  let data; try { data = JSON.parse(text.replace(/^\ufeff/, '')); } catch { throw new Error('Ese archivo no es una copia de Pendientes'); }
-  const incoming = (Array.isArray(data?.items) ? data.items : []).map(x => cleanItem({ updated: 1, ...x, checked: 0 })).filter(Boolean); if (!incoming.length) throw new Error('Ese archivo no es una copia de Pendientes');
+  let data; try { data = JSON.parse(text.replace(/^\ufeff/, '')); } catch { throw new Error('Ese archivo no es una copia de Kineo'); }
+  const incoming = (Array.isArray(data?.items) ? data.items : []).map(x => cleanItem({ updated: 1, ...x, checked: 0 })).filter(Boolean); if (!incoming.length) throw new Error('Ese archivo no es una copia de Kineo');
   const before = new Map(library), fresh = incoming.filter(i => { const mine = library.get(i.id) || owned(i.ref); if (mine && mine.id !== i.id) i.id = mine.id; return !mine || (force ? mine.updated !== i.updated : mine.updated < i.updated); }), newer = incoming.filter(i => library.get(i.id)?.updated > i.updated).length;
   await putMany('items', fresh); for (const i of fresh) library.set(i.id, i); talk?.postMessage(fresh.map(i => i.id));
   return { newer: force ? 0 : newer, added: fresh.filter(i => !before.has(i.id)).length, updated: fresh.filter(i => before.has(i.id)).length, undo: async () => { await putMany('items', fresh.map(i => before.get(i.id)).filter(Boolean), fresh.map(i => i.id).filter(id => !before.has(id))); library.clear(); before.forEach((v, k) => library.set(k, v)); talk?.postMessage(fresh.map(i => i.id)); } };
@@ -1391,11 +1400,11 @@ async function deleteItem(item) { const saving = removeItem(item.id); refresh();
 async function patch(item, changes) { if (!library.has(item.id)) return; try { return await saveItem({ ...library.get(item.id), ...changes }); } catch (e) { refresh(); fail(e); } } // cambios pequeños que ya se ven: nota, comentario…
 /* Copias */
 function saveBackup() {
-  if (!library.size) return toast('Todavía no hay nada que guardar'); const a = h('a', { href: URL.createObjectURL(new Blob([backupText()], { type: 'application/json' })), download: `pendientes-${iso()}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); backedUp('Copia guardada en Descargas');
+  if (!library.size) return toast('Todavía no hay nada que guardar'); const a = h('a', { href: URL.createObjectURL(new Blob([backupText()], { type: 'application/json' })), download: `kineo-${iso()}.json` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); backedUp('Copia guardada en Descargas');
 }
 function backedUp(text) { prefs.backup = Date.now(); prefs.changes = 0; savePrefs(); refresh(); toast(text); }
 async function shareBackup() { // a Drive, al correo o a donde quieras; los móviles solo dejan compartir ciertos tipos de archivo, de ahí el .txt
-  const file = new File([backupText()], `pendientes-${iso()}.txt`, { type: 'text/plain' }); if (!navigator.canShare?.({ files: [file] })) return saveBackup(); try { await navigator.share({ files: [file], title: 'Copia de Pendientes' }); backedUp('Copia enviada'); } catch (e) { if (e.name !== 'AbortError') saveBackup(); }
+  const file = new File([backupText()], `kineo-${iso()}.txt`, { type: 'text/plain' }); if (!navigator.canShare?.({ files: [file] })) return saveBackup(); try { await navigator.share({ files: [file], title: 'Copia de Kineo' }); backedUp('Copia enviada'); } catch (e) { if (e.name !== 'AbortError') saveBackup(); }
 }
 const pickFile = (accept, fn) => { const i = h('input', { type: 'file', accept }); i.onchange = () => i.files[0] && fn(i.files[0]); i.click(); };
 const openBackup = () => pickFile('.json,.txt,application/json,text/plain', async f => useBackup(await f.text()));
@@ -1891,7 +1900,7 @@ function viewMe(view) {
   }; page.parts.push(draw); draw();
 }
 const dataBlock = () => [section('Tus datos', h('div.group', null, jump('Guardar una copia', askBackup, 'save', prefs.backup ? `La última, ${whenText(iso(-Math.round((Date.now() - prefs.backup) / 864e5)))}` : 'Aún no has guardado ninguna'), jump('Recuperar una copia', openBackup, 'load'), jump('Traer mi lista o mis notas de IMDb', askImdb, 'in'), jump('Ver siempre la nota de IMDb', askRatings, 'star', ratings ? `Tienes las del ${dayText(iso(-Math.round((Date.now() - ratings.at) / 864e5)))}` : ''))),
-  h('p.note', null, 'Tus listas, notas y comentarios están solo en este dispositivo. Al catálogo se le pregunta por el título que buscas, y nada más. Datos de ', link('https://www.wikidata.org', 'Wikidata'), ', textos y portadas de ', link('https://es.wikipedia.org', 'Wikipedia'), ', series y episodios de ', link('https://www.tvmaze.com', 'TVmaze'), ' (CC BY-SA). El Top 10 es lo que más se consulta esta semana en Wikipedia, sobre todo desde España, y los premios salen de la página de cada gala.')];
+  h('p.note', null, 'Tus listas, notas y comentarios están solo en este dispositivo. Al catálogo se le pregunta por el título que buscas, y nada más. Datos de ', link('https://www.wikidata.org', 'Wikidata'), ', textos y portadas de ', link('https://es.wikipedia.org', 'Wikipedia'), ', series y episodios de ', link('https://www.tvmaze.com', 'TVmaze'), ' (CC BY-SA). El Top 10 es lo que más se consulta esta semana en Wikipedia, sobre todo desde España, y los premios salen de la página de cada gala.'), h('p.brand', null, h('img', { alt: '', width: 34, height: 34, src: 'kineo-192.png' }), 'kineo')];
 function askBackup() { const can = navigator.canShare?.({ files: [new File(['x'], 'x.txt', { type: 'text/plain' })] }), close = sheet('Guardar una copia', h('div.group', null, can ? jump('Enviarla', () => { close(); shareBackup(); }, 'share', 'A Drive, al correo o a WhatsApp') : '', jump('Guardarla en Descargas', () => { close(); saveBackup(); }, 'save')), null, false); }
 const steps = (...l) => h('ol.steps', null, l.map(s => h('li', null, h('span', null, s))));
 function askImdb() { const say = h('p.s.in', { role: 'status' }), close = sheet('Traer de IMDb', [steps(['En IMDb, con tu cuenta, abre tu ', link('https://www.imdb.com/list/watchlist', 'lista de seguimiento'), ' o ', link('https://www.imdb.com/list/ratings', 'tus notas'), ' y pulsa Exportar.'], 'Descarga el archivo .csv que te prepara.', 'Elígelo aquí.'), say, foot(h('button.do', { onclick: () => pickFile('.csv,text/csv', async f => { say.textContent = 'Leyendo…'; try { const r = await importImdb(await f.text(), (n, t) => { say.textContent = `Buscando tus títulos: ${n} de ${t}`; }); close(); redraw(); toast(`${plural(r.added, 'título nuevo', 'títulos nuevos')} en tu lista`); completeAll(); } catch (e) { say.textContent = e.message || 'No se ha podido leer el archivo.'; } }) }, 'Elegir archivo'))], null, false); }
@@ -1904,6 +1913,15 @@ function navBar(current) { // siempre la misma, para que la marca se deslice de 
   for (const a of $$('a', nav)) a.dataset.view === current ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); return nav;
 }
 const roll = () => { const n = nav ? $$('a', nav).findIndex(a => a.hasAttribute('aria-current')) : -1; if (n >= 0) nav.firstChild.style.translate = n * 100 + '% 0'; }; // sin medir: preguntar dónde está obligaba a colocar la pantalla entera antes de tiempo
+/* Al bajar, las barras se apartan y queda solo el contenido; en cuanto subes un poco, vuelven */
+let bars = { y: 0, from: 0, down: false, hand: -1e9 }; const root = document.documentElement, showBars = () => { root.classList.remove('away'); bars.from = bars.y = scrollY; };
+for (const t of ['touchstart', 'touchmove', 'wheel', 'keydown', 'pointerdown']) addEventListener(t, () => { bars.hand = performance.now(); }, { passive: true, capture: true });
+function moveBars() {
+  const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight)), down = y > bars.y; if (y === bars.y) return; if (down !== bars.down) { bars.down = down; bars.from = bars.y; } bars.y = y;
+  if (y < 90) return root.classList.remove('away'); if (bars.hand < drawn && performance.now() - drawn < 1800) { bars.from = y; return; } // al volver a una pantalla se recoloca sola: eso no es bajar
+  if (!down && bars.from - y > 24) root.classList.remove('away'); else if (down && y - bars.from > 40 && y > 160 && !$$('#view :is(.finder, .list-head) input').includes(document.activeElement)) root.classList.add('away');
+}
+addEventListener('focusin', e => { if (e.target.closest?.('.finder, .list-head, .topbar, .nav')) showBars(); }); // quien va con teclado no puede perderse en una barra escondida
 function drawDock() { // si no cambia nada, no toca nada
   const box = $('dock'), next = [page.dock?.() || []].flat(9).filter(Boolean); if (next.length !== box.childNodes.length || next.some((n, i) => n !== box.childNodes[i])) box.replaceChildren(...next); roll();
 }
@@ -1929,8 +1947,8 @@ function render() {
   if (old.n >= 0) { spots.set(left, spotNow()); rails.set(left, new Map($$('#view .strip').map(s => [railOf(s), s.checkVisibility({ contentVisibilityAuto: true }) ? s.scrollLeft : s.at || 0]))); } old.leave.forEach(f => f()); control.abort(); control = new AbortController(); if (!memories.has(known)) memories.set(known, {});
   page = { ...emptyPage(), signal: control.signal, memory: memories.get(known), n }; here = path; $$('dialog[open]').forEach(d => d.close());
   const paint = async () => {
-    const view = h('div.view', { class: 'v-' + known }), mine = page, base = MAIN.some(m => m[0] === path), saved = back || base ? spots.get(spot) : null; $('view').replaceChildren(view); const ready = VIEWS[known](view, args); drawDock(); drawn = performance.now(); scrollTo(0, 0); if (old.n >= 0) $('view').focus({ preventScroll: true });
-    await Promise.race([Promise.resolve(ready).catch(e => console.error(e)), nap(170)]); if (page !== mine) return; document.title = page.title && page.title !== 'Inicio' ? page.title + ' · Pendientes' : 'Pendientes'; settle(saved, back || base ? rails.get(spot) : null); themeColor();
+    const view = h('div.view', { class: 'v-' + known }), mine = page, base = MAIN.some(m => m[0] === path), saved = back || base ? spots.get(spot) : null; $('view').replaceChildren(view); const ready = VIEWS[known](view, args); drawDock(); drawn = performance.now(); scrollTo(0, 0); showBars(); if (old.n >= 0) $('view').focus({ preventScroll: true });
+    await Promise.race([Promise.resolve(ready).catch(e => console.error(e)), nap(170)]); if (page !== mine) return; document.title = page.title && page.title !== 'Inicio' ? page.title + ' · Kineo' : 'Kineo'; settle(saved, back || base ? rails.get(spot) : null); themeColor();
   };
   if (!document.startViewTransition || calm() || document.hidden || old.n < 0) { paint(); return; }
   // La portada viaja: al abrir una ficha sale de donde has tocado, y al volver regresa ahí
@@ -1946,7 +1964,7 @@ let tap = { t: -1e9 }; addEventListener('click', e => { const on = e.target.clos
 /* ---------- Arranque ---------- */
 async function start() {
   history.scrollRestoration = 'manual'; // si no, al volver, Chrome mueve la pantalla de la que sales y se guarda una altura falsa
-  new ResizeObserver(() => document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px')).observe($('dock')); addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 24), { passive: true });
+  new ResizeObserver(() => document.documentElement.style.setProperty('--dock', $('dock').offsetHeight + 'px')).observe($('dock')); addEventListener('scroll', () => document.documentElement.classList.toggle('scrolled', scrollY > 24), { passive: true }); addEventListener('scroll', moveBars, { passive: true });
   try { await openStore(); const moved = await loadLibrary(); if (!prefs.since) { prefs.since = Date.now(); savePrefs(); } if (library.size) navigator.storage?.persist?.().catch(() => {}); if (moved) setTimeout(() => toast(`${plural(moved, 'ficha traída', 'fichas traídas')} de la versión anterior`), 600); }
   catch (e) { console.error(e); fill($('view'), h('div.none', null, h('p.big', null, 'No se ha podido abrir tu lista'), h('p.s', null, 'Cierra la app del todo y vuelve a abrirla. ' + String(e?.message || e)), h('button.pill', { onclick: () => location.reload() }, 'Reintentar'))); return; }
   addEventListener('hashchange', render); const q = new URLSearchParams(location.search), shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join(' '), open = q.get('abrir');
