@@ -1,5 +1,5 @@
 // Guarda la app en el móvil para que abra sin conexión. construir.js pone la versión: si cambia algo, el móvil se actualiza solo.
-const VER = '7939c24ebf', CACHE = 'pendientes-' + VER, FILES = ['./', 'index.html', 'manifest.webmanifest', 'kineo-192.png', 'kineo-512.png', 'kineo-mono.png'];
+const VER = '646f8a3e20', CACHE = 'pendientes-' + VER, FILES = ['./', 'index.html', 'manifest.webmanifest', 'kineo-192.png', 'kineo-512.png', 'kineo-mono.png'];
 const PRIZES = {"premio-bafta.json":"84c5d3cb4a","premio-baftajuegos.json":"91321e687f","premio-berlin.json":"b48543e47a","premio-cannes.json":"f71bc9ec96","premio-donostia.json":"59bc8895b7","premio-emmy.json":"8963616c00","premio-globos.json":"df3a752c28","premio-goya.json":"94bce70a32","premio-oscar.json":"1004e76b61","premio-tga.json":"15994d9cda","premio-venecia.json":"fa93d7c83b"}, STORE = 'pendientes-premios'; // cada archivo de premios, con la huella de lo que lleva dentro: solo se vuelve a bajar el que haya cambiado
 self.addEventListener('install', e => e.waitUntil((async () => {
   const c = await caches.open(CACHE); await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));

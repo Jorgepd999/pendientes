@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="7939c24ebf">
+<meta name="version" content="646f8a3e20">
 <title>Kineo</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -652,11 +652,10 @@ article.hero::after { content: ""; position: absolute; inset: 0; border-radius: 
 .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 34px 0 10px; font-size: 1.375rem; font-weight: 700; letter-spacing: -.045em; }
 .brand img { border-radius: 9px; }
 
-/* Pantalla limpia al bajar */
-.finder, .list-head, .topbar, .dock { transition: transform .3s var(--ease), opacity .22s; }
-.away :is(.finder, .list-head, .topbar) { transform: translateY(calc(-100% - 20px)); opacity: 0; pointer-events: none; }
+/* Barras pegadas al dedo */
+.finder, .list-head, .topbar { will-change: transform; }
+.gliding :is(.finder, .list-head, .topbar, .dock) { transition: transform .26s var(--ease); }
 .away :is(.finder, .list-head, .topbar) *, .away .dock:has(.nav) * { pointer-events: none; }
-.away .dock:has(.nav) { transform: translateY(100%); opacity: 0; }
 
 /* Quietas al deslizar */
 a, img, .cover { -webkit-user-drag: none; -webkit-touch-callout: none; }
@@ -705,11 +704,11 @@ h3.with button { min-height: 40px; margin-block: -10px; padding-left: 16px; font
 .actions > .side { background: rgb(255 255 255 / .09); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
 .do, .pill, .hero-do .pill, .tonight-do .pill, .best-do .pill { border-radius: 17px; }
 .pill { min-height: 46px; }
-.states.choices { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; grid-auto-flow: column; gap: 4px; margin: 6px var(--m) 0; padding: 5px; border-radius: 22px; background: rgb(255 255 255 / .06); }
-.states .choice { flex-direction: column; justify-content: center; gap: 6px; min-height: 70px !important; padding: 8px 2px; border-radius: 17px; background: none; font-size: min(.8125rem, 3.5vw) !important; text-align: center; color: rgb(244 245 248 / .8); }
-.states .choice .i { width: 22px; height: 22px; }
-.states .choice[aria-pressed="true"] { background: var(--pop); color: var(--on-pop); box-shadow: 0 4px 14px rgb(0 0 0 / .28); }
-.states .choice:active:not([aria-pressed="true"]) { background: rgb(255 255 255 / .1); }
+.trio.choices { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; grid-auto-flow: column; gap: 4px; margin: 6px var(--m) 0; padding: 5px; border-radius: 22px; background: rgb(255 255 255 / .06); }
+.trio .choice { flex-direction: column; justify-content: center; gap: 6px; min-height: 70px !important; padding: 8px 2px; border-radius: 17px; background: none; font-size: min(.8125rem, 3.5vw) !important; text-align: center; color: rgb(244 245 248 / .8); }
+.trio .choice .i { width: 22px; height: 22px; }
+.trio .choice[aria-pressed="true"] { background: var(--pop); color: var(--on-pop); box-shadow: 0 4px 14px rgb(0 0 0 / .28); }
+.trio .choice:active:not([aria-pressed="true"]) { background: rgb(255 255 255 / .1); }
 .sheet-top > .cover { width: 38px; flex: none; border-radius: 9px; }
 .sheet-top > .cover > b { display: none; }
 .sheet-top h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
@@ -718,6 +717,40 @@ h3.with button { min-height: 40px; margin-block: -10px; padding-left: 16px; font
 dialog > .group:last-child { margin-bottom: calc(22px + env(safe-area-inset-bottom)); padding-bottom: 0 !important; }
 .dial { grid-template-columns: minmax(0, 1fr); }
 .dial .scale button { flex: 0 1 28px; min-width: 0; }
+
+/* Elegir varios */
+.tick { position: absolute; z-index: 2; top: 7px; right: 7px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgb(11 12 17 / .55); border: 2px solid rgb(255 255 255 / .85); color: transparent; scale: 0; transition: scale .24s var(--ease), background-color .15s; }
+.tick .i { width: 16px; height: 16px; stroke-width: 3; }
+.picking .tick { scale: 1; }
+.picking .cover { transition: scale .22s var(--ease), box-shadow .2s; }
+.picking .cover > .dot { display: none; }
+.picking .sel .cover { scale: .92; box-shadow: 0 0 0 3px #ff8250; }
+.picking .sel .cover img { filter: brightness(.72); }
+.picking .sel .tick { background: #ff8250; border-color: #ff8250; color: #1d0a02; }
+.compact .tick { top: 50%; right: 50%; translate: 50% -50%; }
+.picked { display: grid; gap: 4px; padding: 8px; border-radius: 26px; background: #1a1d26; border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 16px 44px rgb(0 0 0 / .55); }
+.picked-top { display: flex; align-items: center; gap: 10px; }
+.picked-top b { flex: 1; font-size: 1rem; }
+.picked-top .all { min-height: 44px; padding: 0 14px; font-size: .9375rem; font-weight: 650; color: #ff9468; }
+.picked-top .round { background: rgb(255 255 255 / .08); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.picked-do { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.picked-do button { display: grid; justify-items: center; align-content: center; gap: 5px; min-height: 60px; border-radius: 18px; font-size: .8125rem; font-weight: 600; text-align: center; transition: background-color .2s, opacity .2s; }
+.picked-do button:active { background: rgb(255 255 255 / .1); }
+.picked-do button:disabled { opacity: .35; }
+.picked-do .i { width: 22px; height: 22px; }
+.choice:disabled { opacity: .3; }
+/* Grupos y anotaciones */
+.bunch { display: flex; align-items: baseline; gap: 7px; min-height: 40px; padding: 26px var(--m) 0; font-size: 1.1875rem; }
+.bunch sup { font-size: .8125rem; font-weight: 600; vertical-align: 0; color: var(--dim); }
+.bunch button { margin-left: auto; min-height: 40px; margin-block: -10px; font-size: .9375rem; font-weight: 650; color: #ff9468; }
+.bunched .part:first-of-type { margin-top: 12px; }
+.memo1 { -webkit-line-clamp: 1; font-style: italic; color: rgb(244 245 248 / .72) !important; }
+.compact .memo1 { -webkit-line-clamp: 2; }
+.notes { margin-inline: var(--m); padding: 4px 14px 12px; border-radius: 22px; background: rgb(255 255 255 / .055); }
+.notes .memo { max-height: 32dvh; }
+.notes .pick { margin-inline: -14px; padding-inline: 14px; }
+.moods button { min-height: 36px; padding-inline: 13px; font-size: .875rem; }
+.do.calm { background: rgb(255 255 255 / .1); color: var(--text); }
 </style>
 </head>
 <body>
@@ -1136,7 +1169,7 @@ const dropRow = (name, key) => new Promise((ok, no) => { const s = table(name, '
 function putMany(name, rows, gone = []) { return new Promise((ok, no) => { const s = table(name, 'readwrite'); for (const r of rows) s.put(r); for (const k of gone) s.delete(k); s.transaction.oncomplete = () => ok(); s.transaction.onerror = s.transaction.onabort = () => no(s.transaction.error || new Error('No se ha guardado')); }); }
 
 const library = new Map(); // id -> ficha guardada
-const prefs = { type: 'all', tab: 'pending', sort: 'recent', view: 'grid', mode: 'all', backup: 0, changes: 0, since: 0, recent: [] };
+const prefs = { type: 'all', tab: 'pending', sort: 'recent', view: 'grid', group: '', mode: 'all', backup: 0, changes: 0, since: 0, recent: [] };
 const owned = ref => ref ? [...library.values()].find(i => i.ref === ref) : undefined;
 const DATA = 5; // sube cuando cambia cómo se leen los datos del catálogo: lo consultado antes caduca y se vuelve a pedir (sin conexión sigue sirviendo)
 const refreshCache = () => new Promise((ok, no) => { const t = base.transaction(['cache', 'kv'], 'readwrite'), r = t.objectStore('cache').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { c.update({ ...c.value, at: 0 }); c.continue(); } }; t.objectStore('kv').delete('titles'); t.objectStore('kv').put({ key: 'data', value: DATA }); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); });
@@ -1163,6 +1196,11 @@ async function keepItem(i) { // primero en memoria y luego en el disco: así dos
 }
 async function saveItem(item) { const i = await keepItem(cleanItem({ ...item, updated: Date.now() })); prefs.changes++; savePrefs(); return i; }
 async function removeItem(id) { const before = library.get(id); library.delete(id); try { await dropRow('items', id); } catch (e) { if (before) library.set(id, before); throw e; } talk?.postMessage(id); prefs.changes++; savePrefs(); }
+async function saveAll(items) { // varias de golpe: o se guardan todas, o ninguna
+  const next = items.map(i => cleanItem({ ...i, updated: Date.now() })).filter(Boolean), before = next.map(i => [i.id, library.get(i.id)]); for (const i of next) library.set(i.id, i);
+  try { await putMany('items', next); } catch (e) { for (const [id, i] of before) i ? library.set(id, i) : library.delete(id); throw e; } talk?.postMessage(next.map(i => i.id)); prefs.changes += next.length; savePrefs();
+}
+async function removeAll(items) { for (const i of items) library.delete(i.id); try { await putMany('items', [], items.map(i => i.id)); } catch (e) { for (const i of items) library.set(i.id, i); throw e; } talk?.postMessage(items.map(i => i.id)); prefs.changes += items.length; savePrefs(); }
 
 /* Lo ya consultado se guarda: se ve sin conexión y no se vuelve a pedir */
 async function cached(key, days, make, signal) { // si está caducado se renueva; si la red falla, o se hace esperar, sirve lo guardado
@@ -1264,7 +1302,7 @@ const fill = (box, ...kids) => { box.replaceChildren(...kids.flat(9).filter(x =>
 const $ = id => document.getElementById(id), $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const ICONS = {
   home: 'M4 10.600 12 4l8 6.600V19a1.500 1.500 0 0 1-1.500 1.500H15v-5a1.500 1.500 0 0 0-1.500-1.500h-3A1.500 1.500 0 0 0 9 15.500v5H5.500A1.500 1.500 0 0 1 4 19z', compass: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM15.700 8.300l-2.100 5.300-5.300 2.100 2.100-5.300z', bookmark: 'M7 3.500h10A1.500 1.500 0 0 1 18.500 5v15.500L12 16.200l-6.500 4.300V5A1.500 1.500 0 0 1 7 3.500z', user: 'M12 12.200a4.200 4.200 0 1 0 0-8.400 4.200 4.200 0 0 0 0 8.400zM4.200 20.300c.9-3.500 3.900-5.300 7.800-5.300s6.900 1.800 7.800 5.300',
-  search: 'M10.800 4a6.800 6.800 0 1 0 0 13.600 6.800 6.800 0 0 0 0-13.600zM15.700 15.700l4.500 4.500', close: 'M6 6l12 12M18 6 6 18', check: 'm5 12.600 4.600 4.600L19 7.600', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', play: 'M8 5.300c0-.8.9-1.300 1.600-.9l10.200 6.700c.6.400.6 1.400 0 1.800L9.600 19.600c-.7.4-1.600-.1-1.600-.9z', back: 'M14.500 5.500 8 12l6.500 6.500', next: 'm9.500 5.500 6.500 6.500-6.500 6.500', down: 'm5.500 9 6.500 6.500L18.500 9',
+  search: 'M10.800 4a6.800 6.800 0 1 0 0 13.600 6.800 6.800 0 0 0 0-13.600zM15.700 15.700l4.500 4.500', close: 'M6 6l12 12M18 6 6 18', check: 'm5 12.600 4.600 4.600L19 7.600', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', select: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM8.200 12.300l2.700 2.700 5-5.400', play: 'M8 5.300c0-.8.9-1.300 1.600-.9l10.200 6.700c.6.400.6 1.400 0 1.800L9.600 19.600c-.7.4-1.600-.1-1.600-.9z', back: 'M14.500 5.500 8 12l6.500 6.500', next: 'm9.500 5.500 6.500 6.500-6.500 6.500', down: 'm5.500 9 6.500 6.500L18.500 9',
   again: 'M4 7.200h2.600c4.800 0 5.600 9.600 10.400 9.600h3M4 16.800h2.600c1.600 0 2.700-1.100 3.600-2.600M13.500 9.800c.9-1.500 2-2.600 3.500-2.600h3M17.600 4.800 20 7.200l-2.400 2.400M17.600 14.400l2.400 2.400-2.400 2.400', tune: 'M4 7.500h8M17.500 7.500H20M4 16.500h2.500M12 16.500h8M14.700 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM9.300 14a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', out: 'M13.500 5H19v5.500M19 5l-8 8M16.500 14v4a1.500 1.500 0 0 1-1.500 1.500H6A1.500 1.500 0 0 1 4.500 18V9A1.500 1.500 0 0 1 6 7.500h4', share: 'M12 15V4M8 7.500 12 3.700l4 3.800M7 11H6a1.500 1.500 0 0 0-1.500 1.500V19A1.500 1.500 0 0 0 6 20.500h12a1.500 1.500 0 0 0 1.500-1.500v-6.500A1.500 1.500 0 0 0 18 11h-1',
   save: 'M12 4v11M7.500 10.800 12 15.300l4.500-4.500M5 19.500h14', load: 'M12 15.500v-11M7.500 8.800 12 4.300l4.500 4.500M5 19.500h14', in: 'M4 12h11M10.500 7.500 15 12l-4.500 4.500M19.500 5v14', star: 'M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700L12 16.800l-5.100 2.700 1-5.700-4.100-4 5.700-.8z', flag: 'M6 21V4.500h11.500l-2.300 3.800 2.300 3.800H6', calendar: 'M6 5.500h12A1.500 1.500 0 0 1 19.500 7v11.500A1.500 1.500 0 0 1 18 20H6a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 6 5.500zM4.500 10h15M8.500 3.500v4M15.500 3.500v4', clock: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 7.500V12l3 2', trophy: 'M8 4.500h8V11a4 4 0 0 1-8 0zM8 6.500H4.800c0 2.900 1.100 4.300 3.400 4.500M16 6.500h3.200c0 2.900-1.100 4.300-3.400 4.500M12 15v3.500M8.500 20h7', trash: 'M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7', edit: 'M5 19l1-4L16 5l3 3L9 18z',
   tv: 'M5.500 6.500h13A1.500 1.500 0 0 1 20 8v8.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 16.500V8a1.500 1.500 0 0 1 1.500-1.500zM9 21h6', pin: 'M12 21s6.500-5.600 6.500-10.800a6.500 6.500 0 1 0-13 0C5.500 15.400 12 21 12 21zM12 12.500a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z', retry: 'M19.500 4.500V9H15M19 14.500a7.500 7.500 0 1 1-1.700-7.800L19.500 9'
@@ -1374,7 +1412,7 @@ function toast(text, action, fn) {
 const fail = e => { console.error(e); toast('No se ha podido guardar. Comprueba si queda espacio libre.'); };
 const foot = button => h('div.sheet-do', null, button); // el botón principal, siempre a la vista al pie de la hoja
 function sheet(title, body, x, done = 'Hecho') { // devuelve una función para cerrarla; Atrás, tocar fuera y arrastrarla hacia abajo también la cierran. done: false si trae su propio botón
-  const close = () => d.open && d.close(), typed = () => $$('input:not([type=date])', d).map(i => i.value).join('\n'), d = h('dialog', { 'aria-label': title }, h('header.sheet-top', null, h('i.grab'), x?.title ? cover(x) : '', h('h2', null, title), h('button.round', { type: 'button', 'aria-label': 'Cerrar', onclick: () => close() }, icon('close'))), body, done ? foot(h('button.do', { type: 'button', onclick: () => close() }, done)) : '');
+  const close = () => d.open && d.close(), typed = () => $$('input:not([type=date])', d).map(i => i.value).join('\n'), d = h('dialog', { 'aria-label': title }, h('header.sheet-top', null, h('i.grab'), x?.title ? cover(x) : '', h('h2', null, title), h('button.round', { type: 'button', 'aria-label': 'Cerrar', onclick: () => close() }, icon('close'))), body, done ? foot(h('button.do', { type: 'button', class: done === 'Cancelar' ? 'calm' : '', onclick: () => close() }, done)) : '');
   if (x) dye(d, x); document.body.append(d); d.showModal(); d.scrollTop = 0; const was = typed(); // si has escrito algo, tocar fuera no lo tira
   d.onclick = e => { const r = d.getBoundingClientRect(); if (e.target === d && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) && typed() === was) close(); };
   d.onclose = () => { if ($('toast').parentElement === d) document.body.append($('toast')); setTimeout(() => d.remove(), 400); };
@@ -1563,7 +1601,7 @@ function scoresOf(w) { // la tuya primero, y luego las de fuera
 }
 /* Lo tuyo: comentarios, dónde la ves, cuándo la viste y si corre prisa */
 function mineBlock(item, work) {
-  const note = h('textarea.memo', { id: 'note', rows: 1, maxlength: 50000, placeholder: 'Escribe tus comentarios', 'aria-label': 'Mis comentarios', value: item.note }); let timer;
+  const note = h('textarea.memo', { id: 'note', rows: 1, maxlength: 50000, placeholder: 'Tus anotaciones: dónde se ve, si es triste, con quién verla…', 'aria-label': 'Mis comentarios', value: item.note }); let timer;
   const grow = () => { note.style.height = 'auto'; note.style.height = note.scrollHeight + 2 + 'px'; }, keep = () => { clearTimeout(timer); if (library.has(item.id) && note.value.trim() !== library.get(item.id).note) patch(item, { note: note.value }); };
   note.oninput = () => { grow(); clearTimeout(timer); timer = setTimeout(keep, 500); }; note.onblur = keep; page.leave = [keep]; /* solo el cuadro que se ve: los de antes de repintar tienen texto viejo */ requestAnimationFrame(grow);
   const last = item.days.at(-1), when = item.status === 'done' || last ? h('button.tag', { onclick: () => pickDays(library.get(item.id)) }, icon('calendar'), last ? `${word(item.type, 'Terminado', item.type === 'tv' ? 'Terminada' : 'Vista')} ${whenText(last)}${item.days.length > 1 ? ` (${item.days.length} veces)` : ''}` : word(item.type, '¿Cuándo lo terminaste?', '¿Cuándo la viste?')) : item.status === 'doing' && item.start ? h('span.tag', null, icon('calendar'), 'Desde ' + (item.start === iso() ? 'hoy' : 'el ' + dayText(item.start, item.start.slice(0, 4) !== iso().slice(0, 4)))) : '';
@@ -1607,19 +1645,24 @@ function rateBar(item) {
   let v = old; const ok = h('button.do', { type: 'button', disabled: !old, onclick: () => v === old ? end() : set(v) }, 'Guardar nota'); return dye(h('div.rate', null, h('p', null, old ? 'Cambiar tu nota' : '¿Qué nota le pones?', h('span', null, old ? h('button', { onclick: () => set(null) }, 'Quitarla') : '', h('button', { onclick: end }, old ? 'Cerrar' : 'Ahora no'))), dial(old, n => { v = n; ok.disabled = false; }), ok), item);
 }
 /* ---------- Hojas: estado, sitio y fechas ---------- */
+const MOODS = { game: ['Con amigos', 'Para ratos cortos', 'Historia', 'Difícil', 'Relajado', 'Esperar a que baje'], other: ['Triste', 'Para reír', 'De miedo', 'Para pensar', 'En pareja', 'En familia', 'Me la recomendaron'] };
+function noteField(value, type, change) { // anotaciones con atajos: tocar uno lo pone, y otro toque lo quita
+  const box = h('textarea.memo', { rows: 2, maxlength: 50000, placeholder: 'Se ve en Netflix, película triste…', 'aria-label': 'Anotaciones', value }), grow = () => { box.style.height = 'auto'; box.style.height = box.scrollHeight + 2 + 'px'; }, parts = () => box.value.split(',').map(x => x.trim()).filter(Boolean), chips = h('div.pick.moods', { role: 'group', 'aria-label': 'Atajos' }, (MOODS[type] || MOODS.other).map(t => h('button', { type: 'button', onclick: () => { const l = parts(), i = l.findIndex(x => norm(x) === norm(t)); i < 0 ? l.push(l.length ? t[0].toLowerCase() + t.slice(1) : t) : l.splice(i, 1); box.value = l.join(', '); mark(); change(box.value); } }, t)));
+  const mark = () => { grow(); const l = parts().map(norm); $$('button', chips).forEach(b => b.setAttribute('aria-pressed', String(l.includes(norm(b.textContent))))); }; box.oninput = () => { mark(); change(box.value); }; requestAnimationFrame(mark); return h('div.notes', null, box, chips);
+}
 function stateSheet(id, work) {
-  const box = h('div'), first = library.get(id), mark = dial(first.score, null, n => { patch(library.get(id), { score: n }); refresh(); clear.hidden = !n; }), clear = h('button', { type: 'button', hidden: !first.score, onclick: () => mark.set(null, true) }, 'Quitarla'), noteHead = h('h3.with', null, 'Mi nota', clear), back = () => saveItem({ ...library.get(id), ...trailOf(first) }).then(refresh, fail); let close = () => {}; // back: como estaba al abrir la hoja, con sus episodios y sus fechas
+  const box = h('div'), first = library.get(id), mark = dial(first.score, null, n => { patch(library.get(id), { score: n }); refresh(); clear.hidden = !n; }), clear = h('button', { type: 'button', hidden: !first.score, onclick: () => mark.set(null, true) }, 'Quitarla'), noteHead = h('h3.with', null, 'Mi nota', clear), later = { t: 0, v: null }, flush = () => { clearTimeout(later.t); if (later.v !== null && library.has(id)) { patch(library.get(id), { note: later.v }).then(refresh); later.v = null; } }, words = noteField(first.note, first.type, v => { later.v = v; clearTimeout(later.t); later.t = setTimeout(flush, 500); }), back = () => saveItem({ ...library.get(id), ...trailOf(first) }).then(refresh, fail); let close = () => {}; // back: como estaba al abrir la hoja, con sus episodios y sus fechas
   const draw = () => { const i = library.get(id); if (!i) return close(); const t = TYPES[i.type];
-    fill(box, h('div.choices.states', null, Object.entries(t.states).map(([k, name]) => h('button.choice', { 'aria-pressed': String(i.status === k), onclick: async () => { const saving = k === first.status ? back() : setStatus(library.get(id), k, true); draw(); await saving; draw(); } }, icon({ pending: 'bookmark', doing: 'play', done: 'check', dropped: 'close' }[k]), name))),
-      noteHead, mark,
+    fill(box, h('div.choices.trio', null, Object.entries(t.states).map(([k, name]) => h('button.choice', { 'aria-pressed': String(i.status === k), onclick: async () => { const saving = k === first.status ? back() : setStatus(library.get(id), k, true); draw(); await saving; draw(); } }, icon({ pending: 'bookmark', doing: 'play', done: 'check', dropped: 'close' }[k]), name))),
+      noteHead, mark, h('h3', null, 'Mis anotaciones'), words,
       h('div.group', null, jump(i.place ? inPlace(i.place) : word(i.type, 'Dónde lo juegas', 'Dónde la ves'), () => { close(); pickPlace(library.get(id), work); }, 'pin'), i.status === 'done' || i.days.length ? jump(word(i.type, 'Cuándo lo terminaste', 'Cuándo la viste'), () => { close(); pickDays(library.get(id)); }, 'calendar', i.days.length ? i.days.slice(-3).map(d => dayText(d)).join(', ') : 'Sin fecha') : '',
         i.ref ? jump(word(i.type, 'No es este juego', i.type === 'tv' ? 'No es esta serie' : 'No es esta película'), () => { close(); pickMatch(library.get(id)); }, 'search', 'Elegir otra ficha sin perder lo tuyo') : '', jump('Quitar de mi lista', () => { close(); deleteItem(library.get(id)); }, 'trash'))); };
   draw(); close = sheet(first.title, box, first);
-  box.parentElement.addEventListener('close', () => { const i = library.get(id); if (i && i.status !== first.status && !$$('dialog[open]').length) toast(`${i.title}: ${TYPES[i.type].states[i.status].toLowerCase()}`, 'Deshacer', back); });
+  box.parentElement.addEventListener('close', () => { flush(); const i = library.get(id); if (i && i.status !== first.status && !$$('dialog[open]').length) toast(`${i.title}: ${TYPES[i.type].states[i.status].toLowerCase()}`, 'Deshacer', back); });
 }
 function quickSheet(x) { // manteniendo pulsada una carátula: apuntarla sin salir de donde estás
   const mine = mineOf(x); if (mine) return stateSheet(mine.id); const t = TYPES[x.type], put = async k => { close(); const i = await addWork(x, k); if (i && k === 'done') stateSheet(i.id); };
-  const close = sheet(x.title, [h('p.say', null, [capital(t.one), x.year].filter(Boolean).join(' · ')), h('div.choices.states', null, Object.entries(t.states).filter(([k]) => k !== 'dropped').map(([k, name]) => h('button.choice', { type: 'button', onclick: () => put(k) }, icon({ pending: 'bookmark', doing: 'play', done: 'check' }[k]), name))), h('div.group', null, jump('Ver la ficha', () => { close(); go(pathOf(x), x); }, 'search'))], x, false);
+  const close = sheet(x.title, [h('p.say', null, [capital(t.one), x.year].filter(Boolean).join(' · ')), h('div.choices.trio', null, Object.entries(t.states).filter(([k]) => k !== 'dropped').map(([k, name]) => h('button.choice', { type: 'button', onclick: () => put(k) }, icon({ pending: 'bookmark', doing: 'play', done: 'check' }[k]), name))), h('div.group', null, jump('Ver la ficha', () => { close(); go(pathOf(x), x); }, 'search'))], x, false);
 }
 function pickPlace(item, work) {
   const mine = [...library.values()].filter(i => (i.type === 'game') === (item.type === 'game') && i.place).map(i => i.place), usual = item.type === 'game' ? [...(work?.platforms || item.platforms), 'PC', 'PS5', 'PS4', 'Xbox', 'Switch', 'Switch 2', 'Steam Deck', 'Móvil'] : [...(work?.networks || []).map(c => firstMatch(CHANNELS, c)).filter(Boolean), 'Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'Filmin', 'Movistar Plus+', 'Apple TV', 'SkyShowtime', 'Cine'], box = h('input', { id: 'place', maxlength: 60, value: item.place, placeholder: 'Otro sitio', enterkeyhint: 'done', 'aria-label': 'Otro sitio' });
@@ -1897,13 +1940,36 @@ const TABS = { pending: 'Pendientes', doing: 'En marcha', done: 'Terminados', dr
 const lastDay = i => i.days.at(-1) || '', SORTS = { recent: ['Lo último', (a, b) => b.fav - a.fav || lastDay(b).localeCompare(lastDay(a)) || b.created - a.created], short: ['Lo más corto', (a, b) => (a.runtime || 9e4) - (b.runtime || 9e4)], score: ['Mejor nota', (a, b) => (b.score || 0) - (a.score || 0) || b.updated - a.updated], year: ['Lo más nuevo', (a, b) => (b.year || 0) - (a.year || 0)], title: ['A-Z', (a, b) => a.title.localeCompare(b.title, 'es', { numeric: true })] };
 const noFilters = () => ({ genre: '', place: '', decade: '', length: '' }), decadeName = d => 'Años ' + (d >= 2000 ? d : String(d).slice(2));
 const fitsIn = (i, f) => (!f.genre || i.genres.includes(f.genre)) && (!f.place || i.place === f.place || (i.type === 'game' && i.platforms.includes(f.place))) && (!f.decade || Math.floor(i.year / 10) * 10 == f.decade) && (!f.length || (i.type !== 'game' && i.runtime > 0 && (f.length === 'long' ? i.runtime > 130 : i.runtime <= +f.length)));
+const BUNCH = { '': ['Sin agrupar'], type: ['Tipo', i => TYPES[i.type].heading], place: ['Dónde', i => i.place || 'Sin sitio puesto'], genre: ['Género', i => i.genres[0] || 'Sin género'], decade: ['Época', i => i.year ? decadeName(Math.floor(i.year / 10) * 10) : 'Sin año'], score: ['Nota', i => i.score ? 'Un ' + Math.floor(i.score) : 'Sin nota'] };
+function bunches(items, by) { // [[nombre, fichas]], en el orden que toca
+  const m = new Map(), of = BUNCH[by][1]; for (const i of items) { const k = of(i); m.has(k) ? m.get(k).push(i) : m.set(k, [i]); } const last = k => /^Sin /.test(k), rank = { decade: l => -l[0].year, score: l => -(l[0].score || 0), type: l => KINDS.indexOf(l[0].type) }[by] || (l => -l.length); return [...m].sort((a, b) => last(a[0]) - last(b[0]) || rank(a[1]) - rank(b[1]));
+}
+/* Varios a la vez */
+async function bulk(was, next, text) { try { await saveAll(next); } catch (e) { refresh(); return fail(e); } refresh(); toast(text, 'Deshacer', async () => { try { await saveAll(was); } catch (e) { fail(e); } refresh(); }); }
+function bulkState(items, end) {
+  const kinds = [...new Set(items.map(i => i.type))], names = kinds.length === 1 ? TYPES[kinds[0]].states : { pending: 'Pendiente', doing: 'En marcha', done: 'Terminado', dropped: 'Abandonado' };
+  const put = async k => { close(); const some = items.filter(i => k in TYPES[i.type].states && i.status !== k), next = []; for (const i of some) { const show = k === 'done' && i.type === 'tv' ? await showSaved(i.ref) : null, n = { ...i, status: k, start: k === 'doing' ? i.start || iso() : i.start }; next.push(show ? withEpisodes(n, allEpisodes(show).filter(e => aired(e)), true) : n); } end(); if (next.length) bulk(some, next, `${plural(next.length, 'título', 'títulos')}: ${names[k].toLowerCase()}`); };
+  const close = sheet(`Mover ${plural(items.length, 'título', 'títulos')} a…`, [h('div.choices.trio', null, Object.entries(names).map(([k, name]) => h('button.choice', { type: 'button', disabled: !items.some(i => k in TYPES[i.type].states), onclick: () => put(k) }, icon({ pending: 'bookmark', doing: 'play', done: 'check', dropped: 'close' }[k]), name))), h('p.say.s', null, 'Lo que pases a terminado entra sin fecha, para no falsear tu diario.')], null, 'Cancelar');
+}
+function bulkNote(items, end) {
+  let v = ''; const close = sheet(`Anotar en ${plural(items.length, 'título', 'títulos')}`, [noteField('', items.every(i => i.type === 'game') ? 'game' : '', x => { v = x.trim(); }), h('p.say.s', null, 'Se añade a lo que ya tengas escrito en cada uno.'), foot(h('button.do', { type: 'button', onclick: () => { close(); if (!v) return; end(); bulk(items, items.map(i => ({ ...i, note: i.note ? i.note + (/\n/.test(i.note) ? '\n' : ', ') + v : v })), 'Anotado en ' + plural(items.length, 'título', 'títulos')); } }, 'Añadir anotación'))], null, false);
+}
+function bulkPlace(items, end) {
+  const games = items.every(i => i.type === 'game'), usual = games ? ['PC', 'PS5', 'PS4', 'Xbox', 'Switch', 'Switch 2', 'Steam Deck', 'Móvil'] : ['Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'Filmin', 'Movistar Plus+', 'Apple TV', 'SkyShowtime', 'Cine'], mine = [...new Set([...library.values()].filter(i => i.place && (i.type === 'game') === games).map(i => i.place))], put = v => { close(); end(); bulk(items, items.map(i => ({ ...i, place: v })), v ? `${plural(items.length, 'título', 'títulos')}: ${inPlace(v).toLowerCase().startsWith('en ') ? 'en ' + v : v}` : 'Sitio quitado'); };
+  const close = sheet(games ? '¿Dónde los juegas?' : '¿Dónde los ves?', [h('div.pick.many', null, [...new Set([...mine, ...usual])].slice(0, 16).map(p => h('button', { type: 'button', onclick: () => put(p) }, p))), h('button.more', { type: 'button', onclick: () => put('') }, 'Quitar el sitio')], null, 'Cancelar');
+}
 function viewList(view) {
-  const m = page.memory, f = m.f ||= noFilters(), out = h('div'), tabs = h('div.states', { role: 'tablist', 'aria-label': 'Estado' }), head = h('header.list-head'), input = h('input', { type: 'search', id: 'mine', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', 'aria-label': 'Buscar en mi lista', placeholder: 'En toda tu lista', value: m.q || '' }); page.title = 'Mi lista'; page.dock = () => navBar('lista');
+  const m = page.memory, f = m.f ||= noFilters(), out = h('div'), tabs = h('div.states', { role: 'tablist', 'aria-label': 'Estado' }), head = h('header.list-head'), input = h('input', { type: 'search', id: 'mine', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', 'aria-label': 'Buscar en mi lista', placeholder: 'En toda tu lista', value: m.q || '' }); page.title = 'Mi lista'; page.dock = () => m.sel ? picked() : navBar('lista');
   const set = (k, v) => { prefs[k] = v; savePrefs(); draw(true, 0); scrollTo(0, 0); }, search = on => { m.finding = on; if (!on) m.q = input.value = ''; draw(true, 0); if (on) input.focus(); }, dot = () => Object.values(f).some(Boolean) || prefs.sort !== 'recent';
   const kinds = picks('Tipo', WHAT, prefs.type, k => { Object.assign(f, noFilters()); set('type', k); }), find = h('form.search', { role: 'search', onsubmit: e => { e.preventDefault(); input.blur(); } }, icon('search'), input, h('button.wipe', { type: 'button', 'aria-label': 'Dejar de buscar', onclick: () => search(false) }, icon('close')));
-  const drawHead = () => fill(head, m.finding ? [h('h1.sr', null, 'Buscar en mi lista'), find] : [h('div.list-title', null, title('Mi lista'), h('button.round', { 'aria-label': 'Buscar en mi lista', onclick: () => search(true) }, icon('search')), h('button.round.tool', { 'aria-label': 'Filtrar y ordenar', onclick: () => filters(f, () => { draw(true, 0); scrollTo(0, 0); }) }, icon('tune'), dot() ? h('i.dot') : '')), kinds, tabs]);
+  const drawHead = () => fill(head, m.finding ? [h('h1.sr', null, 'Buscar en mi lista'), find] : [h('div.list-title', null, title('Mi lista'), h('button.round', { 'aria-label': 'Buscar en mi lista', onclick: () => search(true) }, icon('search')), h('button.round', { 'aria-label': 'Elegir varios', onclick: () => m.sel ? stop() : choose() }, icon('select')), h('button.round.tool', { 'aria-label': 'Filtrar y ordenar', onclick: () => filters(f, () => { draw(true, 0); scrollTo(0, 0); }) }, icon('tune'), dot() ? h('i.dot') : '')), kinds, tabs]);
   const note = i => i.status === 'done' ? i.year : unborn(i) ? i.release ? shortDay(i.release, i.release.slice(0, 4) !== iso().slice(0, 4)) : i.year : i.status === 'doing' && i.type === 'tv' && lastSeen(i) ? `Vas por T${lastSeen(i).join(' E')}` : i.place || (i.type === 'movie' && timeText(i.runtime)) || i.genres[0] || i.year;
-  const one = i => { const row = prefs.view === 'rows' || m.finding, t = tile(i, row ? [[capital(TYPES[i.type].one), i.year].filter(Boolean).join(' · '), m.finding ? TYPES[i.type].states[i.status] : note(i) !== i.year && note(i)].filter(Boolean).join(' · ') : note(i), true); if (i.score) t.firstChild.append(h('i.vote', { role: 'img', 'aria-label': `Tu nota: ${noteText(i.score)}` }, noteText(i.score))); if (i.fav && i.status === 'pending') t.firstChild.append(h('i.dot', { role: 'img', 'aria-label': word(i.type, 'Prioritario', 'Prioritaria') })); if (i.note && row) t.lastChild.append(h('span.s.clip', null, i.note)); return t; };
+  const one = i => { const row = prefs.view === 'rows' || m.finding, t = tile(i, row ? [[capital(TYPES[i.type].one), i.year].filter(Boolean).join(' · '), m.finding ? TYPES[i.type].states[i.status] : note(i) !== i.year && note(i)].filter(Boolean).join(' · ') : note(i), true); if (i.score) t.firstChild.append(h('i.vote', { role: 'img', 'aria-label': `Tu nota: ${noteText(i.score)}` }, noteText(i.score))); if (i.fav && i.status === 'pending') t.firstChild.append(h('i.dot', { role: 'img', 'aria-label': word(i.type, 'Prioritario', 'Prioritaria') })); if (i.note) t.lastChild.append(h('span.s.clip.memo1', null, i.note)); t.firstChild.append(h('i.tick', { 'aria-hidden': 'true' }, icon('check'))); t.dataset.id = i.id; if (m.sel) mark(t); return t; };
+  /* Elegir varios: se entra manteniendo pulsado uno, o con el botón */
+  let off; const mark = t => { const on = !!m.sel?.has(t.dataset.id); t.classList.toggle('sel', on); m.sel ? t.setAttribute('aria-pressed', String(on)) : t.removeAttribute('aria-pressed'); }, paintSel = () => { out.classList.toggle('picking', !!m.sel); $$('.tile', out).forEach(mark); $$('.bunch button', out).forEach(b => { b.hidden = !m.sel; }); drawDock(); };
+  const choose = id => { m.sel = new Set(id ? [id] : []); off ||= onBack(() => { off = null; stop(); }); paintSel(); }, stop = () => { m.sel = null; const f = off; off = null; f?.(); paintSel(); }, flip = id => { m.sel.has(id) ? m.sel.delete(id) : m.sel.add(id); const t = $$('.tile', out).find(t => t.dataset.id === id); if (t) mark(t); navigator.vibrate?.(6); drawDock(); };
+  page.hold = w => m.sel ? flip(w.id) : choose(w.id); page.leave.push(() => { m.sel = null; }); out.addEventListener('click', e => { const t = m.sel && e.target.closest('.tile'); if (t) { e.preventDefault(); e.stopPropagation(); flip(t.dataset.id); } }, true); let shownNow = [];
+  const picked = () => { const l = [...m.sel].map(id => library.get(id)).filter(Boolean), n = l.length, every = n && n === shownNow.length, act = (name, text, fn) => h('button', { type: 'button', disabled: !n, onclick: () => fn(l, stop) }, icon(name), h('span', null, text)); return h('div.picked', null, h('div.picked-top', null, h('button.round', { 'aria-label': 'Dejar de elegir', onclick: stop }, icon('close')), h('b', { role: 'status' }, n ? `${n} ${n === 1 ? 'elegido' : 'elegidos'}` : 'Toca los que quieras'), h('button.all', { type: 'button', onclick: () => { m.sel = new Set(every ? [] : shownNow.map(i => i.id)); paintSel(); } }, every ? 'Ninguno' : 'Todos')), h('div.picked-do', null, act('bookmark', 'Mover a', bulkState), act('edit', 'Anotar', bulkNote), act('pin', 'Dónde', bulkPlace), act('trash', 'Quitar', async (l, end) => { end(); try { await removeAll(l); } catch (e) { refresh(); return fail(e); } refresh(); toast(`${plural(l.length, 'título', 'títulos')} fuera de tu lista`, 'Deshacer', async () => { try { await saveAll(l); } catch (e) { fail(e); } refresh(); }); }))); };
   const tall = m.tall ||= new Map(), measure = () => { for (const w of $$('.part', out)) tall.set(w.dataset.part, w.offsetHeight); }; let first = true; page.leave.push(measure);
   const batch = (items, cls, y) => { // por tandas: cada una se crea al acercarte, y la que no se ve no cuesta nada. Con su altura apuntada, al volver caes en el mismo sitio sin rehacer la lista entera
     const eye = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { eye.unobserve(e.target); e.target.build(); } }, { rootMargin: '1500px' }), parts = []; let top = 0;
@@ -1917,10 +1983,11 @@ function viewList(view) {
     first = false; measure();
     const type = prefs.type, all = [...library.values()].filter(i => type === 'all' || i.type === type), names = Object.keys(TABS).filter(s => type === 'all' || TYPES[type].states[s]), tab = names.includes(prefs.tab) ? prefs.tab : 'pending', q = norm(m.q || ''); if (full && !(m.finding && find.isConnected)) drawHead(); if (m.finding) exit ||= onBack(() => search(false)); else exit = exit?.(); // mientras buscas, el cuadro no se toca: perdería el teclado
     if (m.finding) { const items = q ? [...library.values()].filter(i => norm([i.title, i.original, i.note, i.place, ...i.genres, ...i.makers, ...i.stars].join(' ')).includes(q)).sort((a, b) => norm(b.title).includes(q) - norm(a.title).includes(q) || b.updated - a.updated) : [];
-      return fill(out, items.length ? batch(items, 'compact', y) : h('div.none', null, h('p.big', null, q ? `No tienes nada con «${m.q.trim()}»` : 'Busca en toda tu lista'), q ? h('button.pill', { onclick: () => { prefs.mode = 'all'; savePrefs(); go('buscar/' + encodeURIComponent(m.q.trim())); } }, icon('search'), 'Buscarlo fuera') : h('p.s', null, 'Mira en los títulos, en tus comentarios, en el reparto y en los géneros.'))); }
+      shownNow = items; return fill(out, items.length ? batch(items, 'compact', y) : h('div.none', null, h('p.big', null, q ? `No tienes nada con «${m.q.trim()}»` : 'Busca en toda tu lista'), q ? h('button.pill', { onclick: () => { prefs.mode = 'all'; savePrefs(); go('buscar/' + encodeURIComponent(m.q.trim())); } }, icon('search'), 'Buscarlo fuera') : h('p.s', null, 'Mira en los títulos, en tus comentarios, en el reparto y en los géneros.'))); }
     const fit = all.filter(i => fitsIn(i, f)), items = fit.filter(i => i.status === tab).sort((SORTS[prefs.sort] || SORTS.recent)[1]), filtered = Object.values(f).some(Boolean);
     fill(tabs, names.map(s => h('button', { role: 'tab', 'aria-selected': String(s === tab), onclick: () => set('tab', s) }, tabName(type, s), h('sup', null, String(fit.filter(i => i.status === s).length))))); center(tabs);
-    fill(out, items.length ? batch(items, prefs.view === 'rows' ? 'compact' : '', y) : h('div.none', null, h('p.big', null, filtered ? 'Aquí no hay nada con esos filtros' : all.length ? { pending: `¡Todo ${word(type, 'jugado', 'visto')}! Toca buscar algo nuevo`, doing: 'No tienes nada a medias', done: 'Aquí irá lo que vayas terminando', dropped: 'No has abandonado nada' }[tab] : `Aún no tienes ${type === 'all' ? 'nada' : TYPES[type].many}`),
+    shownNow = items; const cls = prefs.view === 'rows' ? 'compact' : '', by = prefs.group in BUNCH && prefs.group; let past = 0;
+    fill(out, items.length ? by ? bunches(items, by).map(([name, l]) => { const parts = batch(l, cls, y - past); past += 60 + (cls ? l.length * 98 : Math.ceil(l.length / 3) * 240); return h('section.bunched', null, h('h2.bunch', null, name, h('sup', null, String(l.length)), h('button', { type: 'button', hidden: !m.sel, onclick: () => { const all = l.every(i => m.sel.has(i.id)); for (const i of l) all ? m.sel.delete(i.id) : m.sel.add(i.id); paintSel(); } }, 'Elegir')), parts); }) : batch(items, cls, y) : h('div.none', null, h('p.big', null, filtered ? 'Aquí no hay nada con esos filtros' : all.length ? { pending: `¡Todo ${word(type, 'jugado', 'visto')}! Toca buscar algo nuevo`, doing: 'No tienes nada a medias', done: 'Aquí irá lo que vayas terminando', dropped: 'No has abandonado nada' }[tab] : `Aún no tienes ${type === 'all' ? 'nada' : TYPES[type].many}`),
       filtered ? h('button.pill', { onclick: () => { Object.assign(f, noFilters()); draw(true); } }, 'Quitar filtros') : tab === 'pending' || !all.length ? h('button.pill', { onclick: () => { prefs.mode = type; savePrefs(); spots.delete('inicio?'); go('inicio'); } }, icon('search'), 'Buscar algo') : ''));
   };
   view.append(head, out); input.oninput = () => { m.q = input.value; draw(false, 0); scrollTo(0, 0); }; page.reset = () => m.finding && (search(false), scrollTo(0, 0), true); page.parts.push(() => draw(true)); draw(true);
@@ -1929,7 +1996,7 @@ function filters(f, done) {
   const type = prefs.type, all = [...library.values()].filter(i => type === 'all' || i.type === type), body = h('div'), top = (pick, n) => { const c = new Map(); for (const i of all) for (const v of pick(i)) if (v) c.set(v, (c.get(v) || 0) + 1); return [...c].sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]); }, names = Object.keys(TABS).filter(s => type === 'all' || TYPES[type].states[s]);
   const group = (name, key, options) => options.length ? [h('h3', null, name), h('div.pick.many', { role: 'group', 'aria-label': name }, options.map(([v, text]) => h('button', { 'aria-pressed': String(f[key] === String(v)), onclick: () => { f[key] = f[key] === String(v) ? '' : String(v); draw(); done(); } }, text)))] : '';
   const draw = () => { const n = all.filter(i => fitsIn(i, f) && i.status === (names.includes(prefs.tab) ? prefs.tab : 'pending')).length;
-    fill(body, h('h3', null, 'Orden'), picks('Orden', Object.entries(SORTS).map(([k, [name]]) => [k, name]), prefs.sort, k => { prefs.sort = k; savePrefs(); done(); }, 'many'), h('h3', null, 'Verlo como'), picks('Verlo como', [['grid', 'Portadas'], ['rows', 'Lista']], prefs.view, v => { prefs.view = v; savePrefs(); done(); }, 'many'), group(type === 'game' ? 'Plataforma' : 'Dónde', 'place', top(i => type === 'game' ? [...new Set([i.place, ...i.platforms])] : [i.place], 14).map(v => [v, v])), group('Género', 'genre', top(i => i.genres, 18).map(v => [v, v])), type !== 'game' ? group('Duración', 'length', [['60', 'Hasta 1 h'], ['100', 'Hasta 1 h 40'], ['130', 'Hasta 2 h 10'], ['long', 'Más larga']]) : '', group('Década', 'decade', top(i => [i.year && Math.floor(i.year / 10) * 10], 12).sort((a, b) => b - a).map(v => [v, decadeName(v)])),
+    fill(body, h('h3', null, 'Orden'), picks('Orden', Object.entries(SORTS).map(([k, [name]]) => [k, name]), prefs.sort, k => { prefs.sort = k; savePrefs(); done(); }, 'many'), h('h3', null, 'Verlo como'), picks('Verlo como', [['grid', 'Portadas'], ['rows', 'Lista']], prefs.view, v => { prefs.view = v; savePrefs(); done(); }, 'many'), h('h3', null, 'Agrupar por'), picks('Agrupar por', Object.entries(BUNCH).filter(([k]) => k !== 'type' || type === 'all').map(([k, [name]]) => [k, name]), prefs.group, v => { prefs.group = v; savePrefs(); done(); }, 'many'), group(type === 'game' ? 'Plataforma' : 'Dónde', 'place', top(i => type === 'game' ? [...new Set([i.place, ...i.platforms])] : [i.place], 14).map(v => [v, v])), group('Género', 'genre', top(i => i.genres, 18).map(v => [v, v])), type !== 'game' ? group('Duración', 'length', [['60', 'Hasta 1 h'], ['100', 'Hasta 1 h 40'], ['130', 'Hasta 2 h 10'], ['long', 'Más larga']]) : '', group('Década', 'decade', top(i => [i.year && Math.floor(i.year / 10) * 10], 12).sort((a, b) => b - a).map(v => [v, decadeName(v)])),
       Object.values(f).some(Boolean) ? h('button.more', { onclick: () => { Object.assign(f, noFilters()); draw(); done(); } }, 'Quitar filtros') : '', foot(h('button.do', { onclick: () => close() }, `Ver ${n}`))); };
   draw(); const close = sheet('Filtrar y ordenar', body, null, false);
 }
@@ -1978,21 +2045,27 @@ function navBar(current) { // siempre la misma, para que la marca se deslice de 
   for (const a of $$('a', nav)) a.dataset.view === current ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); return nav;
 }
 const roll = () => { const n = nav ? $$('a', nav).findIndex(a => a.hasAttribute('aria-current')) : -1; if (n >= 0) nav.firstChild.style.translate = n * 100 + '% 0'; }; // sin medir: preguntar dónde está obligaba a colocar la pantalla entera antes de tiempo
-/* Al bajar, las barras se apartan y queda solo el contenido; en cuanto subes un poco, vuelven */
-let bars = { y: 0, from: 0, down: false, hand: -1e9 }; const root = document.documentElement, showBars = () => { root.classList.remove('away'); bars.from = bars.y = scrollY; };
+/* Las barras van pegadas al dedo: se van tanto como bajas y vuelven tanto como subes; al soltar, terminan de irse o de salir */
+let bars = { y: 0, off: 0, high: 0, up: false, hand: -1e9 }; const root = document.documentElement;
+function slideBars(off, soft) {
+  if (off === bars.off && !soft) return; if (!bars.off || !bars.high) bars.high = Math.max(60, ...$$('#view :is(.finder, .list-head, .topbar)').map(b => b.offsetHeight + 26)); off = Math.min(off, bars.high); bars.off = off; const part = off / bars.high;
+  root.classList.toggle('gliding', !!soft); root.classList.toggle('away', part === 1); for (const b of $$('#view :is(.finder, .list-head, .topbar)')) b.style.transform = off ? `translate3d(0, ${-off}px, 0)` : ''; const dock = $('dock'); dock.style.transform = off && dock.querySelector('.nav') ? `translate3d(0, ${part * 110}%, 0)` : '';
+}
+const showBars = soft => { bars.y = scrollY; slideBars(0, soft); };
 for (const t of ['touchstart', 'touchmove', 'wheel', 'keydown', 'pointerdown']) addEventListener(t, () => { bars.hand = performance.now(); }, { passive: true, capture: true });
 function moveBars() {
-  const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight)), down = y > bars.y; if (y === bars.y) return; if (down !== bars.down) { bars.down = down; bars.from = bars.y; } bars.y = y;
-  if (y < 90) return root.classList.remove('away'); if (bars.hand < drawn && performance.now() - drawn < 1800) { bars.from = y; return; } // al volver a una pantalla se recoloca sola: eso no es bajar
-  if (!down && bars.from - y > 24) root.classList.remove('away'); else if (down && y - bars.from > 40 && y > 160 && !$$('#view :is(.finder, .list-head) input').includes(document.activeElement)) root.classList.add('away');
+  const y = Math.max(0, Math.min(scrollY, root.scrollHeight - innerHeight)), by = y - bars.y; bars.y = y; if (!by) return; bars.up = by < 0;
+  if (bars.hand < drawn && performance.now() - drawn < 1800) return; // al volver a una pantalla se recoloca sola: eso no es bajar
+  if ($$('#view :is(.finder, .list-head) input').includes(document.activeElement)) return slideBars(0); slideBars(Math.max(0, Math.min(bars.off + by, bars.high || 160, y)));
 }
-addEventListener('focusin', e => { if (e.target.closest?.('.finder, .list-head, .topbar, .nav')) showBars(); }); // quien va con teclado no puede perderse en una barra escondida
+addEventListener('scrollend', () => { if (bars.off && bars.off < bars.high) slideBars(scrollY > bars.high && bars.off > bars.high * (bars.up ? 0.75 : 0.3) ? bars.high : 0, true); });
+addEventListener('focusin', e => { if (e.target.closest?.('.finder, .list-head, .topbar, .nav')) showBars(true); }); // quien va con teclado no puede perderse en una barra escondida
 function drawDock() { // si no cambia nada, no toca nada
   const box = $('dock'), next = [page.dock?.() || []].flat(9).filter(Boolean); if (next.length !== box.childNodes.length || next.some((n, i) => n !== box.childNodes[i])) box.replaceChildren(...next); roll();
 }
 /* ---------- Rutas ---------- */
 const VIEWS = { inicio: viewHome, buscar: viewHome, lista: viewList, yo: viewMe, obra: viewWork, propia: viewOwn, persona: viewPerson, premio: viewPrize, mejores: viewBest };
-const emptyPage = () => ({ signal: new AbortController().signal, parts: [], leave: [], memory: {}, title: '', key: '', n: -1, dock: null, rating: null, reset: null });
+const emptyPage = () => ({ signal: new AbortController().signal, parts: [], leave: [], memory: {}, title: '', key: '', n: -1, dock: null, rating: null, reset: null, hold: null });
 let page = emptyPage(), control = new AbortController(), here = '', drawn = 0, origin = null; // drawn: cuándo cambió la pantalla por última vez
 const memories = new Map(), spots = new Map(), rails = new Map(), headOf = s => s?.querySelector('h2, h3')?.textContent || '', railOf = s => { const box = s.closest('section'); return headOf(box) + '|' + (box ? $$('.strip', box).indexOf(s) : 0); }; // lo escrito, la altura y por dónde iba cada tira, para volver donde estabas
 addEventListener('scroll', e => { if (e.target.classList?.contains('strip')) e.target.at = e.target.scrollLeft; }, { capture: true, passive: true }); // apuntado según se mueve: preguntárselo al salir a las que no se ven obligaría a colocarlas todas
@@ -2012,7 +2085,7 @@ function render() {
   if (old.n >= 0) { spots.set(left, spotNow()); rails.set(left, new Map($$('#view .strip').map(s => [railOf(s), s.checkVisibility({ contentVisibilityAuto: true }) ? s.scrollLeft : s.at || 0]))); } old.leave.forEach(f => f()); control.abort(); control = new AbortController(); if (!memories.has(known)) memories.set(known, {});
   page = { ...emptyPage(), signal: control.signal, memory: memories.get(known), n }; here = path; $$('dialog[open]').forEach(d => d.close());
   const paint = async () => {
-    const view = h('div.view', { class: 'v-' + known }), mine = page, base = MAIN.some(m => m[0] === path), saved = back || base ? spots.get(spot) : null; $('view').replaceChildren(view); const ready = VIEWS[known](view, args); drawDock(); drawn = performance.now(); scrollTo(0, 0); showBars(); if (old.n >= 0) $('view').focus({ preventScroll: true });
+    const view = h('div.view', { class: 'v-' + known }), mine = page, base = MAIN.some(m => m[0] === path), saved = back || base ? spots.get(spot) : null; $('view').replaceChildren(view); const ready = VIEWS[known](view, args); drawDock(); drawn = performance.now(); scrollTo(0, 0); bars.high = 0; showBars(); if (old.n >= 0) $('view').focus({ preventScroll: true });
     await Promise.race([Promise.resolve(ready).catch(e => console.error(e)), nap(170)]); if (page !== mine) return; document.title = page.title && page.title !== 'Inicio' ? page.title + ' · Kineo' : 'Kineo'; settle(saved, back || base ? rails.get(spot) : null); themeColor();
   };
   if (!document.startViewTransition || calm() || document.hidden || old.n < 0) { paint(); return; }
@@ -2026,7 +2099,7 @@ addEventListener('click', e => { origin = e.target.closest?.('a[data-from]') || 
 /* Nada se arrastra ni se selecciona al deslizar; y mantener pulsada una carátula abre sus opciones en vez del menú de Chrome */
 addEventListener('dragstart', e => { if (e.target.closest?.('a, img')) e.preventDefault(); });
 let finger = false, held1 = -1e9; addEventListener('pointerdown', e => { finger = e.pointerType !== 'mouse'; }, true);
-addEventListener('contextmenu', e => { const a = finger && e.target.closest?.('#view a, #view button, .cover'); if (!a || a.target === '_blank') return; e.preventDefault(); const work = a.matches?.('[data-from]') && a.querySelector('.cover')?.work; if (work?.type in TYPES && !$$('dialog[open]').length) { held1 = performance.now(); navigator.vibrate?.(12); quickSheet(work); } });
+addEventListener('contextmenu', e => { const a = finger && e.target.closest?.('#view a, #view button, .cover'); if (!a || a.target === '_blank') return; e.preventDefault(); const work = a.matches?.('[data-from]') && a.querySelector('.cover')?.work; if (work?.type in TYPES && !$$('dialog[open]').length) { held1 = performance.now(); navigator.vibrate?.(12); page.hold ? page.hold(work) : quickSheet(work); } });
 addEventListener('click', e => { if (performance.now() - held1 < 700 && e.target.closest?.('#view a')) { e.preventDefault(); e.stopPropagation(); } }, true);
 let moving; addEventListener('pointerdown', () => moving?.skipTransition(), true); // mientras dura la animación Chrome no deja tocar nada: al poner el dedo, se termina y el toque llega a su sitio
 /* Un doble toque no puede pulsar dos cosas distintas, ni lo que acaba de aparecer bajo el dedo */
