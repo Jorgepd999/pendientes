@@ -1,11 +1,20 @@
 // Guarda la app en el móvil para que abra sin conexión. construir.js pone la versión: si cambia algo, el móvil se actualiza solo.
-const VER = '5fc219627c', CACHE = 'pendientes-' + VER, FILES = ['./', 'index.html', 'manifest.webmanifest', 'kineo-192.png', 'kineo-512.png', 'kineo-mono.png'];
+const VER = '214ab401ef', CACHE = 'pendientes-' + VER, FILES = ['./', 'index.html', 'manifest.webmanifest', 'kineo-192.png', 'kineo-512.png', 'kineo-mono.png'];
 const PRIZES = {"premio-bafta.json":"84c5d3cb4a","premio-baftajuegos.json":"91321e687f","premio-berlin.json":"b48543e47a","premio-cannes.json":"f71bc9ec96","premio-donostia.json":"59bc8895b7","premio-emmy.json":"8963616c00","premio-globos.json":"df3a752c28","premio-goya.json":"94bce70a32","premio-oscar.json":"1004e76b61","premio-tga.json":"15994d9cda","premio-venecia.json":"fa93d7c83b"}, STORE = 'pendientes-premios'; // cada archivo de premios, con la huella de lo que lleva dentro: solo se vuelve a bajar el que haya cambiado
-self.addEventListener('install', e => e.waitUntil((async () => {
+self.addEventListener('install', e => {
+  const home = new URL('./', location).pathname, from = pathname => ({ condition: { urlPattern: new URLPattern({ pathname, search: '' }) }, source: { cacheName: CACHE } }); // al abrir la app, Chrome saca la página y el código de la copia sin tener que despertar antes a este programa
+  try { e.addRoutes?.([from(home), from(home + 'app-' + VER + '.js')])?.catch?.(() => {}); } catch {} e.waitUntil(install());
+});
+async function install() {
   const c = await caches.open(CACHE); await c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })));
-  for (const f of ['./', 'index.html']) if (!(await (await c.match(f)).text()).includes(VER)) throw new Error('a medias'); // GitHub puede dar durante unos minutos este archivo nuevo con la página vieja: se deja para la próxima visita
+  for (const f of ['./', 'index.html']) {
+    const page = await (await c.match(f)).text(), i = page.lastIndexOf('<script id="app">'), j = page.lastIndexOf('</script>'), put = (name, text, type) => c.put(name, new Response(text, { headers: { 'Content-Type': type + '; charset=utf-8' } }));
+    if (!page.includes(VER)) throw new Error('a medias'); // GitHub puede dar durante unos minutos este archivo nuevo con la página vieja: se deja para la próxima visita
+    if (i < 0 || j < i) continue; await put('app-' + VER + '.js', page.slice(i + 17, j), 'text/javascript'); // el código, en su propio archivo: Chrome lo guarda ya compilado y no tiene que volver a hacerlo cada vez que abres la app
+    await put(f, page.slice(0, i) + `<script src="app-${VER}.js" onerror="if(!sessionStorage.k){sessionStorage.k=1;caches.delete('${CACHE}').then(()=>location.reload())}"></script>` + page.slice(j + 9), 'text/html');
+  }
   await self.skipWaiting();
-})()));
+}
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('pendientes-') && k !== CACHE && k !== STORE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; // el catálogo, siempre por la red
