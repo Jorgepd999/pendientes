@@ -45,8 +45,16 @@
       "url": "./?abrir=buscar",
       "icons": [
         {
-          "src": "kineo-192.png",
-          "sizes": "192x192"
+          "src": "atajo-buscar.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        },
+        {
+          "src": "atajo-buscar.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "maskable"
         }
       ]
     },
@@ -56,8 +64,16 @@
       "url": "./#/lista",
       "icons": [
         {
-          "src": "kineo-192.png",
-          "sizes": "192x192"
+          "src": "atajo-lista.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "any"
+        },
+        {
+          "src": "atajo-lista.png",
+          "sizes": "192x192",
+          "type": "image/png",
+          "purpose": "maskable"
         }
       ]
     }
