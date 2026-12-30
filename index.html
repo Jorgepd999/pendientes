@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="1907e83c0c">
+<meta name="version" content="7939c24ebf">
 <title>Kineo</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -107,7 +107,6 @@ h2 > small { display: block; margin-bottom: 3px; font-size: .8438rem; font-weigh
 .pick + .pick, .pick + .wall { margin-top: 10px; }
 .pick button, .pick a { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: .9063rem; font-weight: 600; white-space: nowrap; color: var(--dim); background: rgb(255 255 255 / .07); transition: background-color .2s, color .2s, scale .2s var(--ease); }
 :is(.finder, .list-head) .pick:not(.recent) button { padding-inline: min(16px, 3.6vw); } /* las cuatro, a la vista también en 320 px o con la letra grande */
-.pick button:active, .pick a:active { scale: .95; }
 .pick .i { width: 16px; height: 16px; }
 .pick :is(button, a), .tag, .toast button { position: relative; }
 .pick :is(button, a)::after, .tag::after, .toast button::after { content: ""; position: absolute; inset: -2px; } /* se ven de 40 px, pero el dedo tiene 44 */
@@ -125,7 +124,6 @@ h2 > small { display: block; margin-bottom: 3px; font-size: .8438rem; font-weigh
 .cover > b { position: absolute; inset: auto 9cqi 9cqi; font-weight: 700; display: none; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; hyphens: auto; font-size: max(10cqi, min(17cqi, 108cqi / var(--n, 8))); line-height: 1.08; padding-bottom: .1em; letter-spacing: -.02em; }
 .cover.bare { background: linear-gradient(160deg, var(--field), var(--deep)); container-type: inline-size; }
 .cover.bare > b { display: -webkit-box; }
-a:active > .cover { scale: .965; }
 .own, .vote, .cover > .dot { position: absolute; z-index: 1; display: grid; place-items: center; }
 .own { top: 7px; right: 7px; width: 28px; height: 28px; border-radius: 50%; background: rgb(11 12 17 / .8); font-size: min(.8125rem, 16px); font-weight: 700; }
 .own .i { width: 15px; height: 15px; stroke-width: 2.4; }
@@ -427,10 +425,6 @@ div.main small { -webkit-line-clamp: 2; } /* «Al día. El próximo, el 3 de ene
 @keyframes rise { from { opacity: 0; translate: 0 24px; } }
 .rate p { display: flex; justify-content: space-between; align-items: center; font-size: 1.0625rem; font-weight: 700; }
 .rate p button { min-height: 44px; padding-left: 14px; font-size: .9375rem; font-weight: 600; color: var(--dim); }
-.rate div, .ten { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 8px; }
-.rate div button, .ten button { min-height: 48px; border-radius: 16px; text-align: center; font-size: 1.125rem; font-weight: 700; background: rgb(255 255 255 / .09); transition: scale .2s var(--ease), background-color .15s; }
-.rate div button:active, .ten button:active { scale: .92; }
-.rate div [aria-pressed="true"], .ten [aria-pressed="true"], .rate div button:active { background: var(--pop); color: var(--on-pop); }
 .toast { position: fixed; z-index: 8; left: 14px; right: 14px; bottom: max(12px, var(--dock) - 14px); max-width: 480px; margin-inline: auto; min-height: 54px; padding: 6px 6px 6px 20px; border-radius: 28px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; background: rgb(46 50 62 / .84); color: var(--text); border: 1px solid rgb(255 255 255 / .16); -webkit-backdrop-filter: blur(26px) saturate(1.8); backdrop-filter: blur(26px) saturate(1.8); font-size: .9375rem; font-weight: 600; line-height: 1.3; box-shadow: 0 14px 38px rgb(0 0 0 / .45); opacity: 0; visibility: hidden; translate: 0 16px; transition: opacity .2s, translate .3s var(--ease), visibility 0s .3s; }
 .toast.show { opacity: 1; visibility: visible; translate: 0 0; transition: opacity .2s, translate .35s var(--ease); }
 .toast span { flex: 1 1 9rem; overflow-wrap: anywhere; }
@@ -463,7 +457,6 @@ dialog > :last-child:not(.sheet-do, form, :has(.sheet-do)) { padding-bottom: cal
 .choices:has(> :last-child:nth-child(3)) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.8rem), 1fr)); }
 .choices > :first-child:nth-last-child(3), .choices > :first-child:nth-last-child(3) ~ * { flex-direction: column; justify-content: center; gap: 6px; min-height: 76px; padding: 8px 4px; font-size: .9063rem; }
 .choice[aria-pressed="true"] { background: var(--pop); color: var(--on-pop); }
-.ten { padding-inline: var(--m); margin-top: 0; }
 .say { padding: 4px var(--m) 0; line-height: 1.55; color: rgb(244 245 248 / .86); }
 .field { display: grid; gap: 6px; padding: 8px var(--m); }
 .pick + .field { padding-top: 18px; }
@@ -637,7 +630,7 @@ article.hero::after { content: ""; position: absolute; inset: 0; border-radius: 
   .art { height: 380px; --fade: linear-gradient(rgb(0 0 0 / .42), transparent 90%); }
   .lead, .lead.tall { grid-template-columns: 132px minmax(0, 1fr); gap: 22px; padding-top: calc(66px + env(safe-area-inset-top)); }
   .title { --fs: 2.25rem; } .title.l { --fs: 1.9rem; } .title.xl { --fs: 1.5rem; }
-  .dock > .rate { max-width: 660px; } .rate div { grid-template-columns: repeat(10, 1fr); }
+  .dock > .rate { max-width: 480px; }
 }
 
 /* De una pantalla a otra */
@@ -664,6 +657,67 @@ article.hero::after { content: ""; position: absolute; inset: 0; border-radius: 
 .away :is(.finder, .list-head, .topbar) { transform: translateY(calc(-100% - 20px)); opacity: 0; pointer-events: none; }
 .away :is(.finder, .list-head, .topbar) *, .away .dock:has(.nav) * { pointer-events: none; }
 .away .dock:has(.nav) { transform: translateY(100%); opacity: 0; }
+
+/* Quietas al deslizar */
+a, img, .cover { -webkit-user-drag: none; -webkit-touch-callout: none; }
+.cover img { pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { a > .cover { transition: scale .25s var(--ease), filter .25s; } a:hover > .cover { filter: brightness(1.08); } a:active > .cover { scale: .975; } }
+
+/* Tiras a medida: siempre dos carátulas y media, o dos y pico del Top 10, para que se vea que siguen */
+.strip { --w: clamp(108px, calc((100vw - var(--m) - 24px) / 2.55), 170px); padding-bottom: 2px; }
+.strip.small { --w: clamp(92px, calc((100vw - var(--m) - 36px) / 3.3), 132px); }
+.strip.entries { --w: clamp(108px, calc((100vw - var(--m) - 24px) / 2.65), 160px); }
+.strip.ranked { --rk: clamp(132px, calc((100vw - var(--m) - 8px) / 2.24), 218px); gap: 4px; }
+.ranked > * { width: var(--rk); }
+.ranked li:nth-child(10) { width: calc(var(--rk) * 1.2); }
+.ranked .cover { width: calc(var(--rk) * .73); }
+.ranked .n { font-size: calc(var(--rk) * .72); bottom: calc(var(--rk) * -.055); }
+
+/* Nota */
+.dial { --track: rgb(255 255 255 / .14); display: grid; gap: 6px; }
+.dial .now { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.dial .big { display: grid; justify-items: center; gap: 1px; }
+.dial .big b { font-size: 3.25rem; font-weight: 750; line-height: 1; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.dial .big span { font-size: .875rem; font-weight: 550; color: rgb(244 245 248 / .72); }
+.dial .step { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: rgb(255 255 255 / .09); transition: scale .2s var(--ease), background-color .2s; }
+.dial .step:active { scale: .9; background: rgb(255 255 255 / .18); }
+.dial .step .i { width: 20px; height: 20px; stroke-width: 2.4; }
+.dial input { -webkit-appearance: none; appearance: none; width: 100%; height: 44px; margin: 4px 0 -6px; background: none; touch-action: pan-y; cursor: pointer; }
+.dial input::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--pop) calc(14px + (100% - 28px) * var(--at)), var(--track) 0); }
+.dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; margin-top: -10px; border-radius: 50%; background: #fff; border: 0; box-shadow: 0 2px 10px rgb(0 0 0 / .45); transition: box-shadow .2s; }
+.dial input:active::-webkit-slider-thumb { box-shadow: 0 0 0 9px color-mix(in oklab, var(--pop) 28%, transparent), 0 2px 10px rgb(0 0 0 / .45); }
+.dial.empty input::-webkit-slider-runnable-track { background: var(--track); }
+.dial.empty input::-webkit-slider-thumb { opacity: .55; }
+.dial .scale { display: flex; justify-content: space-between; }
+.dial .scale button { width: 28px; height: 40px; text-align: center; font-size: .9375rem; font-weight: 600; color: rgb(244 245 248 / .6); font-variant-numeric: tabular-nums; transition: color .15s; }
+.dial .scale .past { color: rgb(244 245 248 / .85); }
+.dial .scale [aria-pressed="true"] { color: var(--pop); font-weight: 800; }
+dialog .dial { margin-inline: var(--m); padding: 16px 14px 6px; border-radius: 22px; background: rgb(255 255 255 / .055); }
+.rate { padding: 14px 18px 18px; border-radius: 28px; background: color-mix(in oklab, var(--field) 16%, #171a22); }
+.rate .do { width: 100%; min-height: 52px; margin-top: 10px; border-radius: 18px; }
+.do:disabled { opacity: .4; pointer-events: none; }
+h3.with { display: flex; align-items: center; justify-content: space-between; }
+h3.with button { min-height: 40px; margin-block: -10px; padding-left: 16px; font-size: .9375rem; font-weight: 600; color: var(--dim); }
+
+/* Añadir, estados y acciones */
+.dock > .actions { gap: 7px; padding: 7px; border-radius: 26px; background: rgb(24 26 34 / .95); border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 14px 38px rgb(0 0 0 / .48); }
+.actions > * { min-height: 54px; border-radius: 19px; box-shadow: none; }
+.actions > .side { background: rgb(255 255 255 / .09); border: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.do, .pill, .hero-do .pill, .tonight-do .pill, .best-do .pill { border-radius: 17px; }
+.pill { min-height: 46px; }
+.states.choices { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)) !important; grid-auto-flow: column; gap: 4px; margin: 6px var(--m) 0; padding: 5px; border-radius: 22px; background: rgb(255 255 255 / .06); }
+.states .choice { flex-direction: column; justify-content: center; gap: 6px; min-height: 70px !important; padding: 8px 2px; border-radius: 17px; background: none; font-size: min(.8125rem, 3.5vw) !important; text-align: center; color: rgb(244 245 248 / .8); }
+.states .choice .i { width: 22px; height: 22px; }
+.states .choice[aria-pressed="true"] { background: var(--pop); color: var(--on-pop); box-shadow: 0 4px 14px rgb(0 0 0 / .28); }
+.states .choice:active:not([aria-pressed="true"]) { background: rgb(255 255 255 / .1); }
+.sheet-top > .cover { width: 38px; flex: none; border-radius: 9px; }
+.sheet-top > .cover > b { display: none; }
+.sheet-top h2 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; line-height: 1.2; }
+.toast { min-height: 52px; border-radius: 20px; padding-left: 18px; } .toast button { border-radius: 14px; }
+.own { width: auto; min-width: 28px; padding-inline: 5px; border-radius: 14px; font-variant-numeric: tabular-nums; }
+dialog > .group:last-child { margin-bottom: calc(22px + env(safe-area-inset-bottom)); padding-bottom: 0 !important; }
+.dial { grid-template-columns: minmax(0, 1fr); }
+.dial .scale button { flex: 0 1 28px; min-width: 0; }
 </style>
 </head>
 <body>
@@ -1061,7 +1115,7 @@ function cleanItem(x) { // da forma a cualquier ficha guardada, también a las d
   const now = Date.now(), days = [...new Set((Array.isArray(x.days) ? x.days : [x.finished || x.date]).filter(isDay))].sort().slice(-50), v1 = typeof x.genre === 'string';
   return {
     id: clamp(x.id, 80) || newId(), ref: /^Q\d+$/.test(x.ref) ? x.ref : '', type: x.type, title: clamp(x.title, 300), original: clamp(x.original, 300), info: clamp(x.info, 400),
-    status: x.status in TYPES[x.type].states ? x.status : 'pending', score: Number.isInteger(x.score) && x.score >= 1 && x.score <= 10 ? x.score : null, note: clamp(x.note, 50000), fav: x.fav === true, place: clamp(x.place, 60),
+    status: x.status in TYPES[x.type].states ? x.status : 'pending', score: typeof x.score === 'number' && x.score >= 1 && x.score <= 10 ? Math.round(x.score * 10) / 10 : null, note: clamp(x.note, 50000), fav: x.fav === true, place: clamp(x.place, 60),
     year: /^\d{4}$/.test(x.year) ? String(x.year) : '', release: isDay(x.release) ? x.release : '', runtime: Math.max(0, Math.min(6000, Math.round(+x.runtime) || 0)), episodes: Math.max(0, Math.min(20000, Math.round(+x.episodes) || 0)),
     genres: v1 ? list(x.genre.split(','), 4) : list(x.genres, 4), platforms: list(x.platforms, 20), makers: list(x.makers, 6, 100), stars: list(x.stars, 12, 100),
     seen, log, days, start: isDay(x.start) ? x.start : '', created: +x.created || now, updated: +x.updated || now, checked: +x.checked || 0
@@ -1197,7 +1251,7 @@ function statsOf(year) { // year: '2026' o '' para siempre
   const minutes = year ? sum(now) : items.reduce((n, i) => n + (i.type === 'movie' ? i.status === 'done' ? i.runtime * Math.max(1, i.days.length) : 0 : i.type === 'tv' ? seenAll(i) * i.runtime : 0), 0);
   const count = t => year ? new Set(now.filter(e => e.item.type === t).map(e => e.item.id)).size : done.filter(i => i.type === t).length; // si la has devuelto a pendientes para volver a verla, este año la viste igual
   return { movies: count('movie'), games: count('game'), episodes: year ? now.reduce((n, e) => n + e.episodes, 0) : items.reduce((n, i) => n + (i.type === 'tv' ? seenAll(i) : 0), 0), hours: Math.round(minutes / 60), before: Math.round(before / 60), months, genres: top(genres, 6, 60), makers: top(folk('makers'), 5, 2), stars: top(folk('stars'), 5, 2),
-    marks: Array.from({ length: 10 }, (_, k) => scored.filter(i => i.score === k + 1).length), average: scored.length ? scored.reduce((n, i) => n + i.score, 0) / scored.length : 0, best: [...scored].sort((a, b) => b.score - a.score || b.updated - a.updated).slice(0, 8), diary: now.sort((a, b) => b.day.localeCompare(a.day) || b.item.updated - a.item.updated), years: [...new Set([iso().slice(0, 4), ...entries.map(e => e.day.slice(0, 4))])].sort().reverse() };
+    marks: Array.from({ length: 10 }, (_, k) => scored.filter(i => Math.floor(i.score) === k + 1).length), average: scored.length ? scored.reduce((n, i) => n + i.score, 0) / scored.length : 0, best: [...scored].sort((a, b) => b.score - a.score || b.updated - a.updated).slice(0, 8), diary: now.sort((a, b) => b.day.localeCompare(a.day) || b.item.updated - a.item.updated), years: [...new Set([iso().slice(0, 4), ...entries.map(e => e.day.slice(0, 4))])].sort().reverse() };
 }
 
 /* ---------- Piezas de la interfaz ---------- */
@@ -1210,7 +1264,7 @@ const fill = (box, ...kids) => { box.replaceChildren(...kids.flat(9).filter(x =>
 const $ = id => document.getElementById(id), $$ = (s, root = document) => [...root.querySelectorAll(s)];
 const ICONS = {
   home: 'M4 10.600 12 4l8 6.600V19a1.500 1.500 0 0 1-1.500 1.500H15v-5a1.500 1.500 0 0 0-1.500-1.500h-3A1.500 1.500 0 0 0 9 15.500v5H5.500A1.500 1.500 0 0 1 4 19z', compass: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM15.700 8.300l-2.100 5.300-5.300 2.100 2.100-5.300z', bookmark: 'M7 3.500h10A1.500 1.500 0 0 1 18.500 5v15.500L12 16.200l-6.500 4.300V5A1.500 1.500 0 0 1 7 3.500z', user: 'M12 12.200a4.200 4.200 0 1 0 0-8.400 4.200 4.200 0 0 0 0 8.400zM4.200 20.300c.9-3.500 3.900-5.300 7.800-5.300s6.900 1.800 7.800 5.300',
-  search: 'M10.800 4a6.800 6.800 0 1 0 0 13.600 6.800 6.800 0 0 0 0-13.600zM15.700 15.700l4.500 4.500', close: 'M6 6l12 12M18 6 6 18', check: 'm5 12.600 4.600 4.600L19 7.600', plus: 'M12 5v14M5 12h14', play: 'M8 5.300c0-.8.9-1.300 1.600-.9l10.200 6.700c.6.400.6 1.400 0 1.800L9.600 19.600c-.7.4-1.600-.1-1.600-.9z', back: 'M14.500 5.500 8 12l6.500 6.500', next: 'm9.500 5.500 6.500 6.500-6.500 6.500', down: 'm5.500 9 6.500 6.500L18.500 9',
+  search: 'M10.800 4a6.800 6.800 0 1 0 0 13.600 6.800 6.800 0 0 0 0-13.600zM15.700 15.700l4.500 4.500', close: 'M6 6l12 12M18 6 6 18', check: 'm5 12.600 4.600 4.600L19 7.600', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', play: 'M8 5.300c0-.8.9-1.300 1.600-.9l10.200 6.700c.6.400.6 1.400 0 1.800L9.600 19.600c-.7.4-1.600-.1-1.600-.9z', back: 'M14.500 5.500 8 12l6.500 6.500', next: 'm9.500 5.500 6.500 6.500-6.500 6.500', down: 'm5.500 9 6.500 6.500L18.500 9',
   again: 'M4 7.200h2.600c4.800 0 5.600 9.600 10.400 9.600h3M4 16.800h2.600c1.600 0 2.700-1.100 3.600-2.600M13.500 9.800c.9-1.500 2-2.600 3.500-2.600h3M17.600 4.800 20 7.200l-2.400 2.400M17.600 14.400l2.400 2.400-2.400 2.400', tune: 'M4 7.500h8M17.500 7.500H20M4 16.500h2.500M12 16.500h8M14.700 5a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5zM9.300 14a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5z', out: 'M13.500 5H19v5.500M19 5l-8 8M16.500 14v4a1.500 1.500 0 0 1-1.500 1.500H6A1.500 1.500 0 0 1 4.500 18V9A1.500 1.500 0 0 1 6 7.500h4', share: 'M12 15V4M8 7.500 12 3.700l4 3.800M7 11H6a1.500 1.500 0 0 0-1.500 1.500V19A1.500 1.500 0 0 0 6 20.500h12a1.500 1.500 0 0 0 1.500-1.500v-6.500A1.500 1.500 0 0 0 18 11h-1',
   save: 'M12 4v11M7.500 10.800 12 15.300l4.500-4.500M5 19.500h14', load: 'M12 15.500v-11M7.500 8.800 12 4.300l4.500 4.500M5 19.500h14', in: 'M4 12h11M10.500 7.500 15 12l-4.500 4.500M19.500 5v14', star: 'M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700L12 16.800l-5.100 2.700 1-5.700-4.100-4 5.700-.8z', flag: 'M6 21V4.500h11.500l-2.300 3.800 2.300 3.800H6', calendar: 'M6 5.500h12A1.500 1.500 0 0 1 19.500 7v11.500A1.500 1.500 0 0 1 18 20H6a1.500 1.500 0 0 1-1.500-1.500V7A1.500 1.500 0 0 1 6 5.500zM4.500 10h15M8.500 3.500v4M15.500 3.500v4', clock: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 7.500V12l3 2', trophy: 'M8 4.500h8V11a4 4 0 0 1-8 0zM8 6.500H4.800c0 2.900 1.100 4.300 3.400 4.500M16 6.500h3.200c0 2.900-1.100 4.300-3.400 4.500M12 15v3.500M8.500 20h7', trash: 'M5 7h14M10 7V4.500h4V7M7 7l.8 12.500h8.400L17 7', edit: 'M5 19l1-4L16 5l3 3L9 18z',
   tv: 'M5.500 6.500h13A1.500 1.500 0 0 1 20 8v8.500a1.500 1.500 0 0 1-1.500 1.500h-13A1.500 1.500 0 0 1 4 16.500V8a1.500 1.500 0 0 1 1.500-1.500zM9 21h6', pin: 'M12 21s6.500-5.600 6.500-10.800a6.500 6.500 0 1 0-13 0C5.500 15.400 12 21 12 21zM12 12.500a2.300 2.300 0 1 0 0-4.600 2.300 2.300 0 0 0 0 4.600z', retry: 'M19.500 4.500V9H15M19 14.500a7.500 7.500 0 1 1-1.700-7.800L19.500 9'
@@ -1320,7 +1374,7 @@ function toast(text, action, fn) {
 const fail = e => { console.error(e); toast('No se ha podido guardar. Comprueba si queda espacio libre.'); };
 const foot = button => h('div.sheet-do', null, button); // el botón principal, siempre a la vista al pie de la hoja
 function sheet(title, body, x, done = 'Hecho') { // devuelve una función para cerrarla; Atrás, tocar fuera y arrastrarla hacia abajo también la cierran. done: false si trae su propio botón
-  const close = () => d.open && d.close(), typed = () => $$('input:not([type=date])', d).map(i => i.value).join('\n'), d = h('dialog', { 'aria-label': title }, h('header.sheet-top', null, h('i.grab'), h('h2', null, title), h('button.round', { type: 'button', 'aria-label': 'Cerrar', onclick: () => close() }, icon('close'))), body, done ? foot(h('button.do', { type: 'button', onclick: () => close() }, done)) : '');
+  const close = () => d.open && d.close(), typed = () => $$('input:not([type=date])', d).map(i => i.value).join('\n'), d = h('dialog', { 'aria-label': title }, h('header.sheet-top', null, h('i.grab'), x?.title ? cover(x) : '', h('h2', null, title), h('button.round', { type: 'button', 'aria-label': 'Cerrar', onclick: () => close() }, icon('close'))), body, done ? foot(h('button.do', { type: 'button', onclick: () => close() }, done)) : '');
   if (x) dye(d, x); document.body.append(d); d.showModal(); d.scrollTop = 0; const was = typed(); // si has escrito algo, tocar fuera no lo tira
   d.onclick = e => { const r = d.getBoundingClientRect(); if (e.target === d && (e.clientY < r.top || e.clientX < r.left || e.clientX > r.right) && typed() === was) close(); };
   d.onclose = () => { if ($('toast').parentElement === d) document.body.append($('toast')); setTimeout(() => d.remove(), 400); };
@@ -1429,7 +1483,14 @@ async function readShared(text, signal) { // { ref } si es una obra o una person
 const passing = new Map(), pathOf = x => x.ref ? `obra/${x.type}/${x.ref}` : `propia/${x.id}`; // passing: lo que ya sabemos, para pintar al instante
 const go = (path, x) => { if (x) passing.set(path, x); location.hash = '#/' + path; };
 const toWork = x => ({ href: '#/' + pathOf(x), 'data-from': keyOf(x), onclick: () => { passing.set(pathOf(x), x); } }), mineOf = x => x.id && library.get(x.id) || owned(x.ref);
-function markOf(x) { const i = mineOf(x); return i ? h('i.own', { class: i.status, role: 'img', 'aria-label': i.score ? `Tu nota: ${i.score}` : TYPES[i.type].states[i.status] }, i.status === 'done' && i.score ? String(i.score) : icon({ pending: 'bookmark', doing: 'play', done: 'check', dropped: 'close' }[i.status])) : ''; }
+const noteText = n => String(n).replace('.', ','), WORDS = ['Un desastre', 'Muy mal', 'Mal', 'Le falta algo', 'Pasable', 'Está bien', 'Notable', 'Me encantó', 'Imprescindible', 'Obra maestra'];
+function dial(value, change, settle) { // la nota: el número grande, la regla para arrastrar, los enteros de un toque y ± para la décima. change: mientras se mueve; settle: al soltar
+  let v = value; const big = h('output.big', { 'aria-live': 'polite' }), range = h('input', { type: 'range', min: 1, max: 10, step: 0.1, 'aria-label': 'Nota' }), keys = h('div.scale', { role: 'group', 'aria-label': 'Nota entera' }, WORDS.map((_, n) => h('button', { type: 'button', onclick: () => set(n + 1, true) }, String(n + 1)))), step = (d, name, text) => h('button.step', { type: 'button', 'aria-label': text, onclick: () => set((v || 7) + (v ? d : 0), true) }, icon(name)), box = h('div.dial', null, h('div.now', null, step(-0.1, 'minus', 'Bajar una décima'), big, step(0.1, 'plus', 'Subir una décima')), range, keys);
+  const paint = () => { fill(big, h('b', null, v ? noteText(v) : '–'), h('span', null, v ? WORDS[Math.floor(v) - 1] : 'Desliza o toca un número')); range.value = v || 5.5; range.setAttribute('aria-valuetext', v ? noteText(v) : 'Sin nota'); box.style.setProperty('--at', v ? (v - 1) / 9 : 0); box.classList.toggle('empty', !v); $$('button', keys).forEach((b, n) => { b.setAttribute('aria-pressed', String(v === n + 1)); b.classList.toggle('past', v > n + 1); }); };
+  const set = (n, end) => { n = n && Math.round(Math.min(10, Math.max(1, n)) * 10) / 10; if (n !== v) { if (n && Math.floor(n) !== Math.floor(v || 0)) navigator.vibrate?.(6); v = n; paint(); change?.(v); } if (end) settle?.(v); };
+  range.oninput = () => set(+range.value); range.onchange = () => set(+range.value, true); box.set = set; paint(); return box;
+}
+function markOf(x) { const i = mineOf(x); return i ? h('i.own', { class: i.status, role: 'img', 'aria-label': i.score ? `Tu nota: ${noteText(i.score)}` : TYPES[i.type].states[i.status] }, i.status === 'done' && i.score ? noteText(i.score) : icon({ pending: 'bookmark', doing: 'play', done: 'check', dropped: 'close' }[i.status])) : ''; }
 const tracked = x => { const c = cover(x), m = markOf(x); c.classList.add('tracks'); if (m) c.append(m); return c; }; // portada que dice si ya la tienes
 const remark = () => $$('#view .tracks').forEach(c => { c.querySelector('.own')?.remove(); const m = markOf(c.work); if (m) c.append(m); });
 const caption = (x, sub) => h('span.cap', null, h('b', null, x.title), h('span.s', null, sub ?? x.year));
@@ -1497,7 +1558,7 @@ function bodyOf(w, following) {
 }
 function scoresOf(w) { // la tuya primero, y luego las de fuera
   let outside = [...w.scores]; if (w.type === 'tv' && w.show?.rating && !outside.some(s => s.source === 'IMDb')) outside.push({ source: 'TVmaze', value: String(w.show.rating).replace('.', ',') }); const short = { 'Rotten Tomatoes': 'Rotten T.' };
-  const box = live(() => { const i = owned(w.ref), l = [i?.score ? h('button.score.yours', { onclick: () => rate(i.id) }, h('b', null, String(i.score)), h('span', null, 'Tu nota')) : '', ...outside.slice(0, 4).map(s => h('div.score', { class: s.source.split(' ')[0].toLowerCase() }, h('b', null, s.value), h('span', { 'aria-label': s.source }, short[s.source] || s.source)))].filter(Boolean); return l.length ? h('div.scores', null, l) : ''; });
+  const box = live(() => { const i = owned(w.ref), l = [i?.score ? h('button.score.yours', { onclick: () => rate(i.id) }, h('b', null, noteText(i.score)), h('span', null, 'Tu nota')) : '', ...outside.slice(0, 4).map(s => h('div.score', { class: s.source.split(' ')[0].toLowerCase() }, h('b', null, s.value), h('span', { 'aria-label': s.source }, short[s.source] || s.source)))].filter(Boolean); return l.length ? h('div.scores', null, l) : ''; });
   imdbScore(w.ids.imdb).then(v => { if (v) { outside = [{ source: 'IMDb', value: v }, ...outside.filter(s => s.source !== 'IMDb' && s.source !== 'TVmaze')]; box.draw(); } }).catch(() => {}); return box;
 }
 /* Lo tuyo: comentarios, dónde la ves, cuándo la viste y si corre prisa */
@@ -1531,7 +1592,7 @@ function actionsOf(x, item, work) {
   if (item && page.rating === item.id) return held('nota' + item.id + item.score, () => rateBar(item)); const t = TYPES[x.type], bar = (...kids) => dye(h('div.actions', null, kids), x);
   const main = (text, fn, o = {}) => h(fn ? 'button.main' : 'div.main', fn ? { onclick: e => o.ring ? act(keyOf(x), e.currentTarget, fn) : fn() } : null, o.ring ? ring() : o.icon ? icon(o.icon) : '', h('span', null, text, o.sub ? h('small', { lang: o.lang }, o.sub) : ''));
   if (!item) return bar(main('Añadir a pendientes', () => addWork(work || x), { icon: 'plus' }), h('button.side', { onclick: async () => { const i = await addWork(work || x, 'done'); if (i) rate(i.id); } }, icon('check'), h('span', null, word(x.type, 'Ya jugado', 'Ya vista'))));
-  const side = h('button.side', { 'aria-label': `${t.states[item.status]}${item.score ? ', nota ' + item.score : ''}. Cambiar`, onclick: () => stateSheet(item.id, work) }, item.score && item.status === 'done' ? h('b', null, String(item.score)) : icon('down'), h('span', null, t.states[item.status])), show = work?.show, p = show && progressOf(item, show), now = () => library.get(item.id), end = async () => { await setStatus(now(), 'done'); rate(item.id); };
+  const side = h('button.side', { 'aria-label': `${t.states[item.status]}${item.score ? ', nota ' + noteText(item.score) : ''}. Cambiar`, onclick: () => stateSheet(item.id, work) }, item.score && item.status === 'done' ? h('b', null, noteText(item.score)) : icon('down'), h('span', null, t.states[item.status])), show = work?.show, p = show && progressOf(item, show), now = () => library.get(item.id), end = async () => { await setStatus(now(), 'done'); rate(item.id); };
   if (item.status === 'dropped') return bar(main('Volver a pendientes', () => setStatus(now(), 'pending')), side);
   if (p?.next && (item.status !== 'done' || Object.keys(item.seen).length)) return bar(main(`Visto el ${p.next.e}${item.status !== 'doing' && p.next.s > 1 || show.seasons.length > 1 && p.next.e === 1 ? ` de la T${p.next.s}` : ''}`, async () => { delete openSeason[x.ref]; await tickEpisodes(now(), [p.next], true, show); if (now()?.status === 'done') rate(item.id); }, { ring: true, sub: p.next.title, lang: 'en' }), side);
   if (item.status === 'done') return bar(main(item.score ? 'Cambiar mi nota' : 'Ponerle nota', () => rate(item.id), { icon: 'star' }), side);
@@ -1542,19 +1603,23 @@ function actionsOf(x, item, work) {
 }
 function rate(id) { page.rating = id; drawDock(); drawn = performance.now(); }
 function rateBar(item) {
-  const old = item.score, end = () => { page.rating = null; drawDock(); }, set = n => { patch(item, { score: n }); navigator.vibrate?.(8); page.rating = null; refresh(); toast(n ? 'Tu nota: ' + n : 'Nota quitada', old && old !== n ? 'Deshacer' : '', async () => { await patch(item, { score: old }); refresh(); }); };
-  return dye(h('div.rate', null, h('p', null, old ? 'Cambiar tu nota' : '¿Qué nota le pones?', h('span', null, old ? h('button', { onclick: () => set(null) }, 'Quitarla') : '', h('button', { onclick: end }, old ? 'Cerrar' : 'Ahora no'))), h('div', { role: 'group', 'aria-label': 'Nota' }, Array.from({ length: 10 }, (_, i) => h('button', { 'aria-pressed': String(old === i + 1), onclick: () => set(i + 1) }, String(i + 1))))), item);
+  const old = item.score, end = () => { page.rating = null; drawDock(); }, set = n => { patch(item, { score: n }); navigator.vibrate?.(8); page.rating = null; refresh(); toast(n ? 'Tu nota: ' + noteText(n) : 'Nota quitada', old && old !== n ? 'Deshacer' : '', async () => { await patch(item, { score: old }); refresh(); }); };
+  let v = old; const ok = h('button.do', { type: 'button', disabled: !old, onclick: () => v === old ? end() : set(v) }, 'Guardar nota'); return dye(h('div.rate', null, h('p', null, old ? 'Cambiar tu nota' : '¿Qué nota le pones?', h('span', null, old ? h('button', { onclick: () => set(null) }, 'Quitarla') : '', h('button', { onclick: end }, old ? 'Cerrar' : 'Ahora no'))), dial(old, n => { v = n; ok.disabled = false; }), ok), item);
 }
 /* ---------- Hojas: estado, sitio y fechas ---------- */
 function stateSheet(id, work) {
-  const box = h('div'), first = library.get(id), back = () => saveItem({ ...library.get(id), ...trailOf(first) }).then(refresh, fail); let close = () => {}; // back: como estaba al abrir la hoja, con sus episodios y sus fechas
+  const box = h('div'), first = library.get(id), mark = dial(first.score, null, n => { patch(library.get(id), { score: n }); refresh(); clear.hidden = !n; }), clear = h('button', { type: 'button', hidden: !first.score, onclick: () => mark.set(null, true) }, 'Quitarla'), noteHead = h('h3.with', null, 'Mi nota', clear), back = () => saveItem({ ...library.get(id), ...trailOf(first) }).then(refresh, fail); let close = () => {}; // back: como estaba al abrir la hoja, con sus episodios y sus fechas
   const draw = () => { const i = library.get(id); if (!i) return close(); const t = TYPES[i.type];
-    fill(box, h('div.choices', null, Object.entries(t.states).map(([k, name]) => h('button.choice', { 'aria-pressed': String(i.status === k), onclick: async () => { const saving = k === first.status ? back() : setStatus(library.get(id), k, true); draw(); await saving; draw(); } }, icon({ pending: 'bookmark', doing: 'play', done: 'check', dropped: 'close' }[k]), name))),
-      h('h3', null, 'Mi nota'), h('div.ten', { role: 'group', 'aria-label': 'Mi nota' }, Array.from({ length: 10 }, (_, n) => h('button', { 'aria-pressed': String(i.score === n + 1), onclick: () => { patch(i, { score: library.get(id).score === n + 1 ? null : n + 1 }); refresh(); draw(); } }, String(n + 1)))),
+    fill(box, h('div.choices.states', null, Object.entries(t.states).map(([k, name]) => h('button.choice', { 'aria-pressed': String(i.status === k), onclick: async () => { const saving = k === first.status ? back() : setStatus(library.get(id), k, true); draw(); await saving; draw(); } }, icon({ pending: 'bookmark', doing: 'play', done: 'check', dropped: 'close' }[k]), name))),
+      noteHead, mark,
       h('div.group', null, jump(i.place ? inPlace(i.place) : word(i.type, 'Dónde lo juegas', 'Dónde la ves'), () => { close(); pickPlace(library.get(id), work); }, 'pin'), i.status === 'done' || i.days.length ? jump(word(i.type, 'Cuándo lo terminaste', 'Cuándo la viste'), () => { close(); pickDays(library.get(id)); }, 'calendar', i.days.length ? i.days.slice(-3).map(d => dayText(d)).join(', ') : 'Sin fecha') : '',
         i.ref ? jump(word(i.type, 'No es este juego', i.type === 'tv' ? 'No es esta serie' : 'No es esta película'), () => { close(); pickMatch(library.get(id)); }, 'search', 'Elegir otra ficha sin perder lo tuyo') : '', jump('Quitar de mi lista', () => { close(); deleteItem(library.get(id)); }, 'trash'))); };
   draw(); close = sheet(first.title, box, first);
   box.parentElement.addEventListener('close', () => { const i = library.get(id); if (i && i.status !== first.status && !$$('dialog[open]').length) toast(`${i.title}: ${TYPES[i.type].states[i.status].toLowerCase()}`, 'Deshacer', back); });
+}
+function quickSheet(x) { // manteniendo pulsada una carátula: apuntarla sin salir de donde estás
+  const mine = mineOf(x); if (mine) return stateSheet(mine.id); const t = TYPES[x.type], put = async k => { close(); const i = await addWork(x, k); if (i && k === 'done') stateSheet(i.id); };
+  const close = sheet(x.title, [h('p.say', null, [capital(t.one), x.year].filter(Boolean).join(' · ')), h('div.choices.states', null, Object.entries(t.states).filter(([k]) => k !== 'dropped').map(([k, name]) => h('button.choice', { type: 'button', onclick: () => put(k) }, icon({ pending: 'bookmark', doing: 'play', done: 'check' }[k]), name))), h('div.group', null, jump('Ver la ficha', () => { close(); go(pathOf(x), x); }, 'search'))], x, false);
 }
 function pickPlace(item, work) {
   const mine = [...library.values()].filter(i => (i.type === 'game') === (item.type === 'game') && i.place).map(i => i.place), usual = item.type === 'game' ? [...(work?.platforms || item.platforms), 'PC', 'PS5', 'PS4', 'Xbox', 'Switch', 'Switch 2', 'Steam Deck', 'Móvil'] : [...(work?.networks || []).map(c => firstMatch(CHANNELS, c)).filter(Boolean), 'Netflix', 'Prime Video', 'Disney+', 'HBO Max', 'Filmin', 'Movistar Plus+', 'Apple TV', 'SkyShowtime', 'Cine'], box = h('input', { id: 'place', maxlength: 60, value: item.place, placeholder: 'Otro sitio', enterkeyhint: 'done', 'aria-label': 'Otro sitio' });
@@ -1838,7 +1903,7 @@ function viewList(view) {
   const kinds = picks('Tipo', WHAT, prefs.type, k => { Object.assign(f, noFilters()); set('type', k); }), find = h('form.search', { role: 'search', onsubmit: e => { e.preventDefault(); input.blur(); } }, icon('search'), input, h('button.wipe', { type: 'button', 'aria-label': 'Dejar de buscar', onclick: () => search(false) }, icon('close')));
   const drawHead = () => fill(head, m.finding ? [h('h1.sr', null, 'Buscar en mi lista'), find] : [h('div.list-title', null, title('Mi lista'), h('button.round', { 'aria-label': 'Buscar en mi lista', onclick: () => search(true) }, icon('search')), h('button.round.tool', { 'aria-label': 'Filtrar y ordenar', onclick: () => filters(f, () => { draw(true, 0); scrollTo(0, 0); }) }, icon('tune'), dot() ? h('i.dot') : '')), kinds, tabs]);
   const note = i => i.status === 'done' ? i.year : unborn(i) ? i.release ? shortDay(i.release, i.release.slice(0, 4) !== iso().slice(0, 4)) : i.year : i.status === 'doing' && i.type === 'tv' && lastSeen(i) ? `Vas por T${lastSeen(i).join(' E')}` : i.place || (i.type === 'movie' && timeText(i.runtime)) || i.genres[0] || i.year;
-  const one = i => { const row = prefs.view === 'rows' || m.finding, t = tile(i, row ? [[capital(TYPES[i.type].one), i.year].filter(Boolean).join(' · '), m.finding ? TYPES[i.type].states[i.status] : note(i) !== i.year && note(i)].filter(Boolean).join(' · ') : note(i), true); if (i.score) t.firstChild.append(h('i.vote', { role: 'img', 'aria-label': `Tu nota: ${i.score}` }, String(i.score))); if (i.fav && i.status === 'pending') t.firstChild.append(h('i.dot', { role: 'img', 'aria-label': word(i.type, 'Prioritario', 'Prioritaria') })); if (i.note && row) t.lastChild.append(h('span.s.clip', null, i.note)); return t; };
+  const one = i => { const row = prefs.view === 'rows' || m.finding, t = tile(i, row ? [[capital(TYPES[i.type].one), i.year].filter(Boolean).join(' · '), m.finding ? TYPES[i.type].states[i.status] : note(i) !== i.year && note(i)].filter(Boolean).join(' · ') : note(i), true); if (i.score) t.firstChild.append(h('i.vote', { role: 'img', 'aria-label': `Tu nota: ${noteText(i.score)}` }, noteText(i.score))); if (i.fav && i.status === 'pending') t.firstChild.append(h('i.dot', { role: 'img', 'aria-label': word(i.type, 'Prioritario', 'Prioritaria') })); if (i.note && row) t.lastChild.append(h('span.s.clip', null, i.note)); return t; };
   const tall = m.tall ||= new Map(), measure = () => { for (const w of $$('.part', out)) tall.set(w.dataset.part, w.offsetHeight); }; let first = true; page.leave.push(measure);
   const batch = (items, cls, y) => { // por tandas: cada una se crea al acercarte, y la que no se ve no cuesta nada. Con su altura apuntada, al volver caes en el mismo sitio sin rehacer la lista entera
     const eye = new IntersectionObserver(l => { for (const e of l) if (e.isIntersecting) { eye.unobserve(e.target); e.target.build(); } }, { rootMargin: '1500px' }), parts = []; let top = 0;
@@ -1893,10 +1958,10 @@ function viewMe(view) {
     const most = Math.max(1, ...s.marks), meter = s.genres[0]?.[1], diary = []; for (const e of s.diary) { const x = diary.at(-1); if (x && x.day === e.day && x.item.id === e.item.id) x.episodes += e.episodes; else diary.push({ ...e }); }
     const when = d => Date.parse(iso()) - Date.parse(d) < 7 * 864e5 ? capital(['hoy', 'ayer'].includes(whenText(d)) ? whenText(d) : new Date(d + 'T12:00').toLocaleDateString('es', { weekday: 'long' })) : shortDay(d, !year);
     fill(top, h('header.plain-head', null, title(year ? `Tu ${year}` : 'Desde siempre')), s.years.length > 1 ? picks('Año', [...s.years.map(y => [y, y]), ['', 'Siempre']], year, y => { year = y; month = -1; draw(); scrollTo(0, 0); }) : '', grid, !s.diary.length && !s.movies && !s.games ? h('p.s.in', null, 'Marca algo como visto y aquí verás tus números.') : '',
-      year && s.diary.length ? section('Mes a mes', h('div.card.chart', null, bars), detail) : '', s.best.length > 1 ? section('Lo que más te ha gustado', h('ul.strip', null, s.best.map(i => h('li', null, h('a', toWork(i), (c => { c.append(h('i.vote', null, String(i.score))); return c; })(cover(i)), caption(i, i.year)))))) : '',
+      year && s.diary.length ? section('Mes a mes', h('div.card.chart', null, bars), detail) : '', s.best.length > 1 ? section('Lo que más te ha gustado', h('ul.strip', null, s.best.map(i => h('li', null, h('a', toWork(i), (c => { c.append(h('i.vote', null, noteText(i.score))); return c; })(cover(i)), caption(i, i.year)))))) : '',
       meter ? section('Lo que más ves', h('ul.meter.card', null, s.genres.map(([g, n]) => h('li', null, h('span', null, g, h('span.s', null, Math.round(n / 60) + ' h')), h('i.bar', null, h('i', { style: `width:${n / meter * 100}%` })))))) : '', s.average ? section('Cómo puntúas', h('div.card.chart', null, h('div.months.marks', { role: 'img', 'aria-label': s.marks.map((n, i) => `${i + 1}: ${n}`).join(', ') }, s.marks.map((n, i) => h('div', null, h('i', { style: `height:${n ? Math.max(8, n / most * 100) : 2}%` }), h('span', null, String(i + 1))))))) : '',
       s.makers.length + s.stars.length ? section('Quién más se repite', h('ul.rank.card', null, [...s.makers, ...s.stars].sort((a, b) => b[1] - a[1]).slice(0, 7).map(([name, n]) => h('li', null, h('b', null, name), h('span.s', null, plural(n, 'título', 'títulos')))))) : '',
-      diary.length ? section('Diario', h('ul.diary.card', null, diary.slice(0, long ? 400 : 10).map(e => h('li', null, h('a', toWork(e.item), cover(e.item), h('span.txt', null, h('b', null, e.item.title), h('span.s', null, [when(e.day), e.episodes ? plural(e.episodes, 'episodio', 'episodios') : ''].filter(Boolean).join(' · '))), !e.episodes && e.item.score ? h('i.vote', null, String(e.item.score)) : ''))), diary.length > 10 && !long ? h('li', null, h('button.more', { onclick: () => { page.memory.long = long = true; draw(); } }, 'Ver el diario entero')) : '')) : ''); themeColor();
+      diary.length ? section('Diario', h('ul.diary.card', null, diary.slice(0, long ? 400 : 10).map(e => h('li', null, h('a', toWork(e.item), cover(e.item), h('span.txt', null, h('b', null, e.item.title), h('span.s', null, [when(e.day), e.episodes ? plural(e.episodes, 'episodio', 'episodios') : ''].filter(Boolean).join(' · '))), !e.episodes && e.item.score ? h('i.vote', null, noteText(e.item.score)) : ''))), diary.length > 10 && !long ? h('li', null, h('button.more', { onclick: () => { page.memory.long = long = true; draw(); } }, 'Ver el diario entero')) : '')) : ''); themeColor();
   }; page.parts.push(draw); draw();
 }
 const dataBlock = () => [section('Tus datos', h('div.group', null, jump('Guardar una copia', askBackup, 'save', prefs.backup ? `La última, ${whenText(iso(-Math.round((Date.now() - prefs.backup) / 864e5)))}` : 'Aún no has guardado ninguna'), jump('Recuperar una copia', openBackup, 'load'), jump('Traer mi lista o mis notas de IMDb', askImdb, 'in'), jump('Ver siempre la nota de IMDb', askRatings, 'star', ratings ? `Tienes las del ${dayText(iso(-Math.round((Date.now() - ratings.at) / 864e5)))}` : ''))),
@@ -1958,6 +2023,11 @@ function render() {
   moving = t; for (const p of [t.ready, t.finished]) p.catch(() => {}); t.updateCallbackDone.catch(e => console.error(e)); t.finished.finally(() => { named.forEach(e => { e.style.viewTransitionName = ''; }); if (document.documentElement.dataset.go === go) delete document.documentElement.dataset.go; }).catch(() => {});
 }
 addEventListener('click', e => { origin = e.target.closest?.('a[data-from]') || null; }, true);
+/* Nada se arrastra ni se selecciona al deslizar; y mantener pulsada una carátula abre sus opciones en vez del menú de Chrome */
+addEventListener('dragstart', e => { if (e.target.closest?.('a, img')) e.preventDefault(); });
+let finger = false, held1 = -1e9; addEventListener('pointerdown', e => { finger = e.pointerType !== 'mouse'; }, true);
+addEventListener('contextmenu', e => { const a = finger && e.target.closest?.('#view a, #view button, .cover'); if (!a || a.target === '_blank') return; e.preventDefault(); const work = a.matches?.('[data-from]') && a.querySelector('.cover')?.work; if (work?.type in TYPES && !$$('dialog[open]').length) { held1 = performance.now(); navigator.vibrate?.(12); quickSheet(work); } });
+addEventListener('click', e => { if (performance.now() - held1 < 700 && e.target.closest?.('#view a')) { e.preventDefault(); e.stopPropagation(); } }, true);
 let moving; addEventListener('pointerdown', () => moving?.skipTransition(), true); // mientras dura la animación Chrome no deja tocar nada: al poner el dedo, se termina y el toque llega a su sitio
 /* Un doble toque no puede pulsar dos cosas distintas, ni lo que acaba de aparecer bajo el dedo */
 let tap = { t: -1e9 }; addEventListener('click', e => { const on = e.target.closest?.('a, button'); if (!e.isTrusted || !on) return; if (e.timeStamp - tap.t < 380 && (on !== tap.on || on.matches('[aria-pressed], .toast button')) && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 30 || e.detail && performance.now() - drawn < 250 && on.closest('#view, #dock .actions, #dock .rate')) { e.preventDefault(); e.stopPropagation(); return; } tap = { t: e.timeStamp, x: e.clientX, y: e.clientY, on }; }, true);
