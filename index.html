@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="c01653afe1">
+<meta name="version" content="73bb2f512a">
 <title>Kineo</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -961,7 +961,7 @@ dialog::backdrop { opacity: 0; transition: opacity .22s, overlay .22s allow-disc
 .toast { transition: opacity .18s, translate .22s var(--ease), visibility 0s .22s; } .toast.show { transition: opacity .18s, translate .3s var(--ease); }
 .rate { animation-duration: .3s; } .bar i { transition-duration: .3s; }
 .ring::before { transition: scale .3s var(--spring); }
-.ring::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid currentColor; opacity: 0; pointer-events: none; } .on > .ring::after { animation: burst .3s var(--ease); } @keyframes burst { from { opacity: .7; scale: 1; } to { opacity: 0; scale: 2; } }
+.on > .ring::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid currentColor; opacity: 0; pointer-events: none; animation: burst .3s var(--ease); } @keyframes burst { from { opacity: .7; scale: 1; } to { opacity: 0; scale: 2; } }
 /* La carátula que tocas se aclara mientras la tocas, sin moverse */
 :is(.tile, .strip a, .row a, .dates a):active .cover::after { background-color: rgb(255 255 255 / .12); }
 
@@ -1446,6 +1446,10 @@ dialog:has(> .cap-sheet) > .sheet-top .round { position: absolute; top: 14px; ri
 
 /* Los resultados de la búsqueda anterior, mientras llega la nueva, se ven pero no se tocan */
 .results.stale > :not(.finds) { pointer-events: none; }
+/* Cada fila y cada apartado, por su cuenta: al llegar una carátula o montarse unas filas, Chrome repinta solo ese trozo y no la pantalla entera */
+.sec { isolation: isolate; } .slot, .diary li, .ep { contain: layout style paint; } .ep { overflow-clip-margin: 24px; }
+/* La barra de episodios crece deslizándose: cambiar su ancho obligaba a recolocar la ficha en cada cuadro */
+.bar.flow i { width: 100%; transition: translate .3s var(--ease); }
 </style>
 </head>
 <body>
@@ -2316,11 +2320,11 @@ function face(p, sub) {
 const faces = (people, sub) => h('ul.strip.faces', null, people.map(p => h('li', null, face(p, sub?.(p)))));
 const nameLinks = people => people.flatMap((p, i) => [i ? (i === people.length - 1 ? ' y ' : ', ') : '', /^Q\d/.test(p.ref || '') ? h('a', { href: '#/persona/' + p.ref, onclick: () => { passing.set('persona/' + p.ref, p); } }, p.name) : p.name || p]);
 function live(make, cls = '') { // trozo que se repinta solo cuando cambia tu lista, salvo mientras escribes en él
-  const box = h('div', { class: cls }), draw = () => { if (box.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return; fill(box, make()); }; box.draw = draw; draw(); page.parts.push(draw); return box;
+  const box = h('div', { class: cls }), draw = () => { if (box.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return; const kids = [make()].flat(9).filter(x => x != null && x !== false && x !== ''); if (kids.length && kids.length === box.childNodes.length && kids.every((k, n) => k === box.childNodes[n])) return; fill(box, kids); }; box.draw = draw; draw(); page.parts.push(draw); return box;
 }
 function topBar(right) { // al bajar, cuando el título de la página se esconde, pasa a la barra
   const name = h('b', { 'aria-hidden': 'true' }), bar = h('div.topbar', null, h('button.round.back', { 'aria-label': 'Volver', onclick: () => goBack() }, icon('back')), name, right || '');
-  addEventListener('scroll', () => { const t = $('view').querySelector('h1'), gone = !!t && t.getBoundingClientRect().bottom < 60; if (gone) name.textContent = page.title; bar.classList.toggle('named', gone); }, { passive: true, signal: page.signal }); return bar;
+  let foot = 0, asked = -1e9, was = false; addEventListener('scroll', () => { const now = performance.now(), y = scrollY; if (now - asked > 400) { const t = $('view').querySelector('h1'); asked = now; foot = t ? t.getBoundingClientRect().bottom + y : 0; } const gone = foot > 0 && foot - y < 60; if (gone === was && (!gone || name.textContent === page.title)) return; was = gone; if (gone) name.textContent = page.title; bar.classList.toggle('named', gone); }, { passive: true, signal: page.signal }); return bar; // dónde acaba el título se mira dos veces por segundo: en cada cuadro obligaba a colocar la pantalla mientras deslizas
 }
 /* ---------- Ficha: leerla entera y luego decidir ---------- */
 function viewWork(view, [type, ref]) {
@@ -2386,17 +2390,21 @@ function mineBlock(item, work) {
 async function jot(item, v) { drafts.set(item.id, v); const ok = await patch(item, { note: v }); if (ok && drafts.get(item.id) === v) drafts.delete(item.id); return ok; }
 /* ---------- Episodios ---------- */
 const openSeason = {}, unfolded = new Set();
-function episodesOf(w) {
+function episodesOf(w) { // cada trozo se queda como está mientras no cambie lo que dice: al marcar uno solo se tocan su fila, la siguiente y la barra
+  const box = page.epsBox?.w === w ? page.epsBox : page.epsBox = { w, el: h('section.sec'), bits: new Map(), list: h('ol.eps') }, bit = (name, seal, make) => { const o = box.bits.get(name); if (o?.seal === seal) return o.el; const el = make(); box.bits.set(name, { seal, el }); return el; };
   const show = w.show, item = owned(w.ref), at = item || { seen: {} }, p = progressOf(at, show), now = p.next?.s ?? p.soon?.s ?? show.seasons.at(-1).n, n = show.seasons.some(s => s.n === openSeason[w.ref]) ? openSeason[w.ref] : now, season = show.seasons.find(s => s.n === n), eps = season.episodes, out = eps.filter(e => aired(e)), full = item && out.length > 0 && out.every(e => isSeen(item, e.s, e.e));
   const rest = allEpisodes(show).filter(e => aired(e) && !isSeen(at, e.s, e.e)), minutes = rest.reduce((t, e) => t + (e.runtime || w.runtime), 0), called = s => s.n > 1900 ? String(s.n) : 'Temporada ' + s.n, seenIn = s => s.episodes.filter(e => isSeen(at, e.s, e.e)).length;
   const tick = async (list, on, old) => { const had = owned(w.ref), mine = had || await addWork(w, 'doing'); if (mine && !had) byTick.add(mine.id); if (mine) tickEpisodes(library.get(mine.id), list, on, show, old); }, pick = s => { openSeason[w.ref] = s; refresh(); };
   const head = item && p.seen ? rest.length ? `Te ${rest.length === 1 ? 'queda' : 'quedan'} ${plural(rest.length, 'episodio', 'episodios')}${minutes ? ', ' + (minutes < 100 ? timeText(minutes) : Math.round(minutes / 60) + ' h') : ''}` : p.soon ? `Al día. El próximo llega ${whenText(p.soon.date)}` : item.status === 'done' ? capTimes(item) ? `Vista ${capTimes(item) + 1} veces` : 'Vista entera' : 'Al día' : p.soon && !rest.length ? `Se estrena ${whenText(p.soon.date)}` : `${plural(p.total, 'episodio', 'episodios')}${minutes ? ', ' + Math.max(1, Math.round(minutes / 60)) + ' h' : ''}`;
   const cut = page.cut ||= {}, key = w.ref + n; if (!(key in cut)) cut[key] = item && p.next?.s === n ? p.next.e : 0; // lo plegado se decide al abrir la temporada: mientras marcas, ninguna fila se mueve bajo el dedo
   const hid = prefs.veil ? capHides(item, p) : () => false, before = eps.filter(e => isSeen(at, e.s, e.e) && e.e < cut[key]), fold = before.length > 3 && !unfolded.has(key);
-  const row = e => { const on = isSeen(at, e.s, e.e), can = aired(e); return h('li.ep', { class: `${on ? 'seen' : ''} ${item && e === p.next ? 'next' : ''}` }, h('button.cap-open', { type: 'button', 'aria-label': `Episodio ${e.e}, ${e.title || 'sin título'}`, onclick: () => capSheet(w, e, tick) }, h('span.still', null, h('span', { 'aria-hidden': 'true' }, String(e.e)), e.still ? capFrame(key + '.' + e.e, e, hid(e)) : ''), h('span.txt', null, h('b', { lang: 'en' }, `${e.e}. ${e.title || 'Episodio ' + e.e}`), h('span.s', null, can ? [[shortDay(e.date, true), timeText(e.runtime)].filter(Boolean).join(' · '), item && item.status !== 'dropped' && e === p.next ? endsNext(e.runtime || w.runtime) : ''] : e.date ? 'Se estrena ' + whenText(e.date) : 'Sin fecha'))), can ? h('button.mark', { 'aria-pressed': String(on), 'aria-label': `Episodio ${e.e}, visto`, onclick: () => tick([e], !on) }, ring()) : ''); };
-  return h('section.sec', null, capHead(w, item, p), h('p.left', null, head), item && p.out ? h('div.bar', { role: 'progressbar', 'aria-valuenow': p.seen, 'aria-valuemax': p.out, 'aria-label': 'Episodios vistos' }, h('i', { style: `width:${p.seen / p.out * 100}%` })) : '',
-    item?.status === 'done' ? h('div.in', null, h('button.pill.cap-again', { type: 'button', onclick: () => capRestart(item.id) }, icon('retry'), 'Volver a verla')) : '', show.seasons.length > 1 ? center(h('div.pick.seasons', { role: 'tablist', 'aria-label': 'Temporadas' }, show.seasons.map(s => { const k = seenIn(s), all = k && k === s.episodes.length; return h('button', { role: 'tab', 'aria-selected': String(s.n === n), 'aria-label': `${called(s)}${all ? ', vista' : ''}`, onclick: () => pick(s.n) }, s.n > 1900 ? String(s.n) : show.seasons.length > 4 ? 'T' + s.n : called(s), all ? icon('check') : ''); }))) : '',
-    h('ol.eps', null, fold ? h('li', null, h('button.more', { onclick: () => { unfolded.add(key); refresh(); } }, `Ver los ${before.length} ya vistos`)) : '', eps.filter(e => !fold || !before.includes(e)).map(row), out.length ? h('li', null, h('button.more', { onclick: () => tick(out.filter(e => full || !isSeen(at, e.s, e.e)), !full) }, full ? 'Desmarcar la temporada' : 'Marcar toda la temporada')) : ''));
+  const row = e => { const on = isSeen(at, e.s, e.e), can = aired(e), next = item && e === p.next, veil = hid(e); return bit(key + '.' + e.e, [on, can, next, veil, !!item, item?.status === 'dropped', e.title, e.date, e.runtime, !!e.still, can ? '' : whenText(e.date || '')].join(), () => h('li.ep', { class: `${on ? 'seen' : ''} ${item && e === p.next ? 'next' : ''}` }, h('button.cap-open', { type: 'button', 'aria-label': `Episodio ${e.e}, ${e.title || 'sin título'}`, onclick: () => capSheet(w, e, tick) }, h('span.still', null, h('span', { 'aria-hidden': 'true' }, String(e.e)), e.still ? capFrame(key + '.' + e.e, e, veil) : ''), h('span.txt', null, h('b', { lang: 'en' }, `${e.e}. ${e.title || 'Episodio ' + e.e}`), h('span.s', null, can ? [[shortDay(e.date, true), timeText(e.runtime)].filter(Boolean).join(' · '), item && item.status !== 'dropped' && e === p.next ? endsNext(e.runtime || w.runtime) : ''] : e.date ? 'Se estrena ' + whenText(e.date) : 'Sin fecha'))), can ? h('button.mark', { 'aria-pressed': String(on), 'aria-label': `Episodio ${e.e}, visto`, onclick: () => tick([e], !on) }, ring()) : '')); };
+  const bar = item && p.out ? bit('barra', '', () => h('div.bar.flow', { role: 'progressbar', 'aria-label': 'Episodios vistos' }, h('i'))) : ''; if (bar) { bar.setAttribute('aria-valuenow', p.seen); bar.setAttribute('aria-valuemax', p.out); bar.firstChild.style.translate = p.seen ? `calc(max(${+(p.seen / p.out * 100).toFixed(2)}%, 6px) - 100%)` : '-100%'; }
+  const done = s => { const k = seenIn(s); return k > 0 && k === s.episodes.length; }, left = () => { const i = owned(w.ref) || { seen: {} }; return out.filter(e => full || !isSeen(i, e.s, e.e)); };
+  const again = holdFocus(box.el); sync(box.list, [fold ? bit('plegados', key + before.length, () => h('li', null, h('button.more', { onclick: () => { unfolded.add(key); refresh(); } }, `Ver los ${before.length} ya vistos`))) : '', ...eps.filter(e => !fold || !before.includes(e)).map(row), out.length ? bit('todos', key + full, () => h('li', null, h('button.more', { onclick: () => tick(left(), !full) }, full ? 'Desmarcar la temporada' : 'Marcar toda la temporada'))) : ''].filter(Boolean));
+  sync(box.el, [capHead(w, item, p), bit('resumen', head, () => h('p.left', null, head)), bar,
+    item?.status === 'done' ? bit('otra', item.id, () => h('div.in', null, h('button.pill.cap-again', { type: 'button', onclick: () => capRestart(item.id) }, icon('retry'), 'Volver a verla'))) : '', show.seasons.length > 1 ? bit('temporadas', n + '|' + show.seasons.map(s => +done(s)).join(''), () => center(h('div.pick.seasons', { role: 'tablist', 'aria-label': 'Temporadas' }, show.seasons.map(s => { const all = done(s); return h('button', { role: 'tab', 'aria-selected': String(s.n === n), 'aria-label': `${called(s)}${all ? ', vista' : ''}`, onclick: () => pick(s.n) }, s.n > 1900 ? String(s.n) : show.seasons.length > 4 ? 'T' + s.n : called(s), all ? icon('check') : ''); })))) : '',
+    box.list].filter(Boolean)); again?.(); return box.el;
 }
 /* ---------- Barra de abajo: lo que toca hacer ahora con esta obra ---------- */
 const unborn = i => i.release ? i.release > iso() : i.year > iso().slice(0, 4); // aún no se ha estrenado, aunque solo se sepa el año
@@ -2595,7 +2603,7 @@ function viewList(view) {
 }
 /* ---------- Movimiento: pestañas que se pasan con el dedo, huecos que se cierran y la barra para cruzar listas largas ---------- */
 const sync = (box, kids) => { // deja en la caja justo estas piezas y en este orden, moviendo solo las que no están en su sitio
-  const want = new Set(kids); for (const c of [...box.childNodes]) if (!want.has(c)) c.remove(); kids.forEach((k, n) => { if (box.childNodes[n] !== k) box.insertBefore(k, box.childNodes[n] || null); });
+  const want = new Set(kids), old = [...box.childNodes]; if (!old.some(c => want.has(c))) { box.replaceChildren(...kids); return; } for (const c of old) if (!want.has(c)) c.remove(); kids.forEach((k, n) => { if (box.childNodes[n] !== k) box.insertBefore(k, box.childNodes[n] || null); });
 }, EASE = 'cubic-bezier(.2, .8, .2, 1)', slip = (box, dir) => { if (!calm()) box.animate([{ translate: `${36 * dir}px 0`, opacity: 0 }, { translate: '0 0', opacity: 1 }], { duration: 230, easing: EASE }); };
 function glide(box, change) { // lo que sigue en pantalla resbala hasta su sitio nuevo, en vez de saltar
   if (calm() || document.hidden) return change(); const seen = () => $$('.part', box).filter(w => { const r = w.firstChild && w.getBoundingClientRect(); return r && r.bottom > 0 && r.top < H; }).flatMap(w => [...w.children]).map(t => [t, t.getBoundingClientRect()]).filter(([, r]) => r.bottom > 0 && r.top < H).slice(0, 40), was = new Map(seen()); change(); if (!was.size) return;
@@ -2619,7 +2627,7 @@ function sideways(box, can, turn) { // un gesto a los lados pasa a la pestaña d
 function rail(view, { size, tell, jump }) { // sale al moverte por una lista larga; si la agarras, la cruzas de punta a punta y te dice por dónde vas
   const box = h('div.rail', { 'aria-hidden': 'true' }, h('i'), h('b')), say = box.lastChild, top = 92, room = () => H - top - 190, put = at => { box.style.translate = `0 ${Math.round(top + room() * at)}px`; }; let idle, grab = null, last = -1, due = 0; view.append(box);
   const rest = () => { clearTimeout(idle); idle = setTimeout(() => { if (!grab) box.classList.remove('on'); }, 1300); }, move = e => { const at = Math.min(1, Math.max(0, (e.clientY - grab.off - top) / room())), n = Math.round(at * (size() - 1)); put(at); if (n === last) return; last = n; const t = tell(n); if (say.textContent !== t) { say.textContent = t; navigator.vibrate?.(4); } due ||= requestAnimationFrame(() => { due = 0; jump(last); }); };
-  addEventListener('scroll', () => { if (grab || size() < 40) return; const long = root.scrollHeight - H; if (long < H * 3) return box.classList.remove('on'); put(Math.min(1, Math.max(0, scrollY / long))); if (bars.hand > drawn) box.classList.add('on'); rest(); }, { passive: true, signal: page.signal });
+  let long = 0, asked = -1e9; addEventListener('scroll', () => { if (grab || size() < 40) return; const now = performance.now(); if (now - asked > 400) { asked = now; long = root.scrollHeight - H; } if (long < H * 3) return box.classList.remove('on'); put(Math.min(1, Math.max(0, scrollY / long))); if (bars.hand > drawn) box.classList.add('on'); rest(); }, { passive: true, signal: page.signal });
   box.onpointerdown = e => { e.preventDefault(); grab = { off: e.clientY - box.getBoundingClientRect().top }; last = -1; box.setPointerCapture(e.pointerId); box.classList.add('drag'); bars.still = true; slideBars(1e4, true); navigator.vibrate?.(8); move(e); }; box.onpointermove = e => { if (grab) move(e); };
   box.onpointerup = box.onpointercancel = () => { if (!grab) return; grab = null; bars.still = false; box.classList.remove('drag'); if (scrollY < 60) showBars(true); rest(); };
 }
@@ -3114,8 +3122,8 @@ PLUG.me.push([90, year => {
   const draw = () => fill(body, prefs.diary === 'cal' ? slot('cal' + year, 480, [today, year, ...[...dayBook().values()].flatMap(sealOf)], free => { free?.(); return calendar(year); }) : [...book.keys()].sort().reverse().map(k => { const l = book.get(k), rows = new Set(l.map(e => e.item)).size; return slot(k + (year && 'y'), 64 + rows * 79, [today, ...sealOf(l)], free => monthOfDiary(k, l, !year, free)); })); draw();
   return section('Diario', picks('Ver el diario en', [['list', 'Lista'], ['cal', 'Calendario']], prefs.diary, v => { prefs.diary = v; savePrefs(); draw(); }, 'seg'), body);
 }]);
-function monthOfDiary(k, l, long, free) { // «Diciembre · 11 h» y una fila por título, lo último arriba. free: se está deslizando; las filas entran de seis en seis y, al acabar, el hueco se ajusta a lo que ocupan
-  const by = new Map(), min = l.reduce((n, e) => n + e.min, 0); for (const e of l) by.has(e.item.id) ? by.get(e.item.id).push(e) : by.set(e.item.id, [e]); const rows = [...by.values()].map(r => r.sort((a, b) => cmp(b.day, a.day))).sort((a, b) => cmp(b[0].day, a[0].day) || b[0].item.updated - a[0].item.updated), step = free ? 6 : rows.length, box = h('ul.diary.card'), add = n => { box.append(...rows.slice(n, n + step).map(r => diaryRow(k, r))); n + step < rows.length ? inTurn(() => add(n + step)) : free?.(); }; add(0);
+function monthOfDiary(k, l, long, free) { // «Diciembre · 11 h» y una fila por título, lo último arriba. free: se está deslizando; las filas entran de tres en tres y, al acabar, el hueco se ajusta a lo que ocupan
+  const by = new Map(), min = l.reduce((n, e) => n + e.min, 0); for (const e of l) by.has(e.item.id) ? by.get(e.item.id).push(e) : by.set(e.item.id, [e]); const rows = [...by.values()].map(r => r.sort((a, b) => cmp(b.day, a.day))).sort((a, b) => cmp(b[0].day, a[0].day) || b[0].item.updated - a[0].item.updated), step = free ? 3 : rows.length, box = h('ul.diary.card'), add = n => { box.append(...rows.slice(n, n + step).map(r => diaryRow(k, r))); n + step < rows.length ? inTurn(() => add(n + step)) : free?.(); }; add(0);
   return [h('h3.month', null, capital(monthOf(k)) + (long ? ' de ' + k.slice(0, 4) : ''), min ? h('span', null, ' · ' + shortTime(min)) : ''), box];
 }
 const eps1 = n => plural(n, 'episodio', 'episodios'), dayTag = (d, fn, does = 'Cambiar el día') => { const near = whenText(d), on = near === 'hoy' || near === 'ayer'; return h('button.date', { type: 'button', class: near === 'hoy' ? 'now' : '', 'aria-label': `${capital(weekday(d))} ${dayText(d, false)}. ${does}`, onclick: fn }, h('b', null, String(+d.slice(8))), h('span', null, on ? capital(near) : capital(weekday(d).slice(0, 3)))); };
