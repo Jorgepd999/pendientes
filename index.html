@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="8fe68d9dea">
+<meta name="version" content="aa8cf14c1f">
 <title>Pendientes</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -64,6 +64,7 @@ b { font-weight: 650; letter-spacing: -.008em; }
 .sec { margin-top: 34px; }
 .sec > h2 { padding-inline: var(--m); margin-bottom: 14px; }
 .sec > h2 + .left { margin-top: -8px; margin-bottom: 12px; }
+.sec > h2 + .wall { padding-top: 0; }
 h2 > small { display: block; margin-bottom: 3px; font-size: .8438rem; font-weight: 600; letter-spacing: 0; color: var(--dim); }
 .finder ~ div > .sec:first-child, .home > :first-child:empty + div > .sec, .home > :first-child:empty + :empty + .sec { margin-top: 20px; } /* lo primero, cerca del buscador */
 .card { background: rgb(255 255 255 / .055); border: 1px solid var(--line); border-radius: 22px; }
@@ -72,6 +73,8 @@ h2 > small { display: block; margin-bottom: 3px; font-size: .8438rem; font-weigh
 .v-yo .plain-head { padding-top: calc(24px + env(safe-area-inset-top)); }
 .topbar { position: fixed; inset: 0 0 auto; z-index: 6; display: flex; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) 0 calc(14px + env(safe-area-inset-left)); pointer-events: none; }
 .topbar > * { pointer-events: auto; }
+.topbar > b { flex: 1; min-width: 0; align-self: center; margin-inline: 12px; font-size: 1.0625rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: 0; translate: 0 6px; pointer-events: none; transition: opacity .2s, translate .2s var(--ease); }
+.topbar.named > b { opacity: 1; translate: 0 0; }
 .topbar::before { content: ""; position: absolute; inset: 0 0 -26px; z-index: -1; background: linear-gradient(color-mix(in oklab, var(--field) 42%, var(--bg)) 40%, transparent); opacity: 0; transition: opacity .25s; }
 .scrolled .topbar::before { opacity: .96; }
 .scrolled .topbar .round { -webkit-backdrop-filter: none; backdrop-filter: none; } /* detrás ya hay un fondo casi opaco */
@@ -93,6 +96,7 @@ h2 > small { display: block; margin-bottom: 3px; font-size: .8438rem; font-weigh
 .wipe { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--dim); }
 .wipe .i { width: 20px; height: 20px; }
 .finder .pick { margin-top: 12px; }
+.finder .recent { margin-top: 10px; animation: drop .22s var(--ease); }
 .view:not(.fresh) .finder:not(.open) .pick { display: none; }
 .finder.open .pick { animation: drop .28s var(--ease); }
 @keyframes drop { from { opacity: 0; translate: 0 -8px; } }
@@ -102,11 +106,12 @@ h2 > small { display: block; margin-bottom: 3px; font-size: .8438rem; font-weigh
 .pick.many { flex-wrap: wrap; }
 .pick + .pick, .pick + .wall { margin-top: 10px; }
 .pick button, .pick a { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 16px; border-radius: 20px; font-size: .9063rem; font-weight: 600; white-space: nowrap; color: var(--dim); background: rgb(255 255 255 / .07); transition: background-color .2s, color .2s, scale .2s var(--ease); }
+:is(.finder, .list-head) .pick:not(.recent) button { padding-inline: min(16px, 3.6vw); } /* las cuatro, a la vista también en 320 px o con la letra grande */
 .pick button:active, .pick a:active { scale: .95; }
 .pick .i { width: 16px; height: 16px; }
 .pick :is(button, a), .tag, .toast button { position: relative; }
 .pick :is(button, a)::after, .tag::after, .toast button::after { content: ""; position: absolute; inset: -2px; } /* se ven de 40 px, pero el dedo tiene 44 */
-.pick [aria-pressed="true"], .pick [aria-selected="true"] { background: var(--text); color: #0b0c11; }
+.pick [aria-pressed="true"], .pick [aria-selected="true"], .pick [aria-current] { background: var(--text); color: #0b0c11; }
 .pick.thin button { background: none; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .14); }
 .pick.thin [aria-pressed="true"] { background: rgb(255 255 255 / .16); color: var(--text); box-shadow: none; }
 
@@ -136,6 +141,7 @@ a:active > .cover { scale: .965; }
 .strip::-webkit-scrollbar { display: none; }
 .tile, .strip:not(.ranked, .now) a { contain: layout style paint; }
 .strip > * { flex: none; width: var(--w, 128px); scroll-snap-align: start; }
+.strip .cap .s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } /* uno solo muy largo dejaba un hueco debajo de toda la fila */
 .strip.small { --w: 104px; }
 .strip.ranked { gap: 4px; }
 .ranked > * { width: 168px; }
@@ -254,14 +260,6 @@ a:active > .cover { scale: .965; }
 .recent { margin-top: 6px; }
 .genres { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 45%), 1fr)); gap: 10px; padding-inline: var(--m); }
 .genres a { overflow-wrap: anywhere; hyphens: auto; min-height: 64px; padding: 12px 16px; border-radius: 20px; display: flex; align-items: center; font-size: 1rem; font-weight: 650; letter-spacing: -.012em; background: radial-gradient(78% 150% at 104% 108%, oklch(.64 .17 var(--h) / .72), transparent 74%), linear-gradient(110deg, oklch(.27 .035 var(--h)), oklch(.31 .075 var(--h))); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); transition: scale .2s var(--ease); }
-.awards { display: grid; gap: 8px; margin-inline: var(--m); }
-.awards a { display: grid; grid-template-columns: 38px minmax(0, 1fr) 18px; align-items: center; gap: 4px 14px; padding: 12px 16px; border-radius: 20px; background: rgb(255 255 255 / .055); border: 1px solid var(--line); }
-.awards a > .i:first-child { width: 38px; height: 38px; padding: 9px; border-radius: 13px; background: rgb(255 210 122 / .14); color: #ffd27a; }
-.awards a > .i:last-child { width: 18px; height: 18px; color: var(--dim); grid-area: 1 / 3; }
-.awards b { display: block; font-size: .9688rem; line-height: 1.25; }
-.awards .bar { display: none; grid-column: 2; margin: 5px 0 2px; height: 5px; }
-.awards .known .bar { display: block; }
-.awards .bar i { min-width: 0; background: #ffd27a; }
 
 /* Ficha */
 .art { position: absolute; z-index: -1; inset: 0 0 auto; height: 350px; overflow: hidden; -webkit-mask-image: var(--fade); mask-image: var(--fade); --fade: linear-gradient(#000 34%, rgb(0 0 0 / .46) 52%, rgb(0 0 0 / .2) 70%, transparent 94%); }
@@ -307,6 +305,9 @@ span.tag { background: none; padding-left: 4px; color: var(--dim); }
 .prizes { margin-inline: var(--m); padding: 6px 16px; }
 .prizes li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 0; font-size: .9375rem; font-weight: 550; line-height: 1.3; }
 .prizes li + li { border-top: 1px solid var(--line); }
+.prizes li.to { display: block; padding: 0; }
+.prizes li.to a { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto 14px; gap: 12px; align-items: center; min-height: 44px; padding: 10px 0; }
+.prizes li.to .i:last-child { width: 14px; height: 14px; color: var(--dim); }
 .prizes li:has(.more) { display: block; padding: 2px 0; }
 .prizes .more { padding: 0; }
 .prizes .i { width: 19px; height: 19px; color: #ffd27a; }
@@ -404,8 +405,9 @@ span.tag { background: none; padding-left: 4px; color: var(--dim); }
 :root[data-go] .dock { view-transition-name: dock; } /* solo durante el cambio de pantalla: con nombre fijo, el cristal no ve lo que tiene detrás */
 .dock:empty { display: none; }
 .dock > * { pointer-events: auto; max-width: 480px; margin-inline: auto; }
-.nav { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); height: 66px; padding: 6px; border-radius: 33px; background: rgb(23 25 33 / .94); border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 12px 34px rgb(0 0 0 / .42); }
-.nav .pin { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 4); border-radius: 27px; background: rgb(255 255 255 / .12); transition: translate .5s var(--spring); }
+.dock > .nav { max-width: 330px; }
+.nav { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); height: 66px; padding: 6px; border-radius: 33px; background: rgb(23 25 33 / .94); border: 1px solid rgb(255 255 255 / .1); box-shadow: 0 12px 34px rgb(0 0 0 / .42); }
+.nav .pin { position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 3); border-radius: 27px; background: rgb(255 255 255 / .12); transition: translate .5s var(--spring); }
 .nav a { position: relative; display: grid; align-content: center; justify-items: center; gap: 3px; border-radius: 27px; font-size: min(.7188rem, 3.5vw); font-weight: 600; line-height: 1; color: var(--dim); transition: color .2s; }
 .nav a .i { width: 23px; height: 23px; }
 .nav [aria-current] { color: var(--text); }
@@ -488,6 +490,113 @@ dialog > :last-child:not(.sheet-do, form, :has(.sheet-do)) { padding-bottom: cal
 .waiting.rows i { height: 84px; border-radius: 16px; }
 .waiting.wall i { aspect-ratio: 2/3; border-radius: 13px; margin-bottom: 36px; }
 
+/* Inicio: la luz de arriba es del color de lo que se enseña */
+.view.lit::before { background: radial-gradient(150% 84% at 30% -22%, color-mix(in oklab, var(--lit) 94%, #fff 5%), color-mix(in oklab, var(--lit) 40%, transparent) 46%, transparent 76%); }
+.flow > .sec, .home > .sec { animation: rise .35s var(--ease) both; }
+.sec.hero { margin-top: 14px; }
+article.hero, .waiting.hero i { --tall: clamp(292px, 100svh - 432px, 376px); } /* tan alto como quepa, siempre que debajo asome el Top 10 */
+article.hero { position: relative; isolation: isolate; display: grid; align-content: end; min-height: var(--tall); margin-inline: var(--m); border-radius: 30px; overflow: hidden; background: linear-gradient(165deg, var(--field), var(--deep) 78%); box-shadow: 0 18px 44px rgb(0 0 0 / .4); }
+article.hero::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .11); pointer-events: none; }
+.hero-art { position: absolute; inset: 0; z-index: -1; overflow: hidden; }
+.hero-art .soft { display: block; width: 100%; height: 100%; object-fit: cover; scale: 1.4; opacity: 0; transition: opacity .45s; }
+.hero-art .soft.ok { opacity: .6; }
+.hero-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; opacity: 0; transition: opacity .45s; }
+.hero-art img.ok { opacity: 1; }
+.hero-link { display: grid; align-content: end; justify-items: start; gap: 7px; min-height: calc(var(--tall) - 82px); padding: 20px 20px 0; }
+.hero-link > .cover { position: absolute; inset: 0 0 auto auto; z-index: -1; height: min(100%, 336px); border-radius: 0; background: none; mask: linear-gradient(90deg, transparent, #000 56%) intersect, linear-gradient(#000 62%, transparent); transition: opacity .3s; } /* el cartel llega hasta el borde y se funde con el fondo. Más grande, se vería borroso: los de Wikipedia son pequeños */
+.hero-link > .cover::after, .hero-link > .cover > b { display: none; }
+.hero-link > .cover img.wide { object-fit: cover; }
+.hero-link:active > .cover { scale: 1; }
+.hero-link::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(transparent 20%, color-mix(in oklab, var(--deep) 94%, #000) 84%), linear-gradient(90deg, color-mix(in oklab, var(--deep) 74%, transparent), transparent 76%); } /* para que el título se lea también sobre una imagen blanca */
+.hero-link .title { --fs: clamp(1.6rem, 7.6vw, 2.1rem); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; padding-bottom: .1em; margin-bottom: -.1em; max-width: 78%; font-size: min(var(--fs), 128vw / var(--n, 8)); text-shadow: 0 1px 14px rgb(0 0 0 / .45); }
+.hero-link .title.l { --fs: clamp(1.3rem, 6vw, 1.65rem); }
+.hero-link .s { max-width: 74%; color: rgb(255 255 255 / .84); text-shadow: 0 1px 8px rgb(0 0 0 / .5); }
+.hero .rank { margin: 0; padding: 5px 11px; border-radius: 9px; background: var(--pop); color: var(--on-pop); font-size: .75rem; font-weight: 750; letter-spacing: .01em; }
+.hero-do { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 18px 18px; }
+.hero-do .do { flex: 1 1 auto; padding-inline: 16px; }
+.hero-do .do[aria-pressed="true"] { background: rgb(255 255 255 / .16); color: var(--text); }
+.hero-do .pill { min-height: 50px; border-radius: 25px; background: rgb(255 255 255 / .15); }
+.waiting.hero i { height: var(--tall); margin-inline: var(--m); border-radius: 30px; }
+.waiting.hero i + i { display: none; }
+
+/* Dos caras de lo mismo: un interruptor */
+.pick.seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0 var(--m) 14px; padding: 4px; border-radius: 26px; background: rgb(255 255 255 / .07); }
+.seg button { justify-content: center; min-height: 42px; padding-inline: 8px; background: none; border-radius: 22px; }
+.seg + div > .wall { padding-top: 4px; }
+.thin + .wall { margin-top: 12px; }
+/* Sugerencias: se elige a partir de qué */
+.fans button { min-height: 48px; padding: 0 15px 0 6px; border-radius: 15px; gap: 10px; }
+.fans button::after { inset: 0; }
+.fans .cover { width: 25px; border-radius: 6px; }
+.fans button > span:last-child { max-width: 11rem; overflow: hidden; text-overflow: ellipsis; }
+.fans + div { margin-top: 14px; }
+.eras a { font-size: 1.125rem; }
+
+/* Premios */
+.trophies > li { width: 154px; }
+.trophies:not(:has(> :nth-child(3))) > li { flex: 1 1 0; } /* si son dos, se reparten el ancho */
+.trophies a { position: relative; display: grid; align-content: end; gap: 1px; min-height: 128px; padding: 15px 15px 14px; border-radius: 24px; background: radial-gradient(95% 125% at 104% -8%, oklch(.74 .14 var(--h) / .8), transparent 68%), linear-gradient(160deg, oklch(.37 .065 var(--h)), oklch(.23 .035 var(--h))); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .1); }
+.trophies .i { position: absolute; top: 14px; left: 14px; width: 28px; height: 28px; color: oklch(.9 .11 var(--h)); }
+.trophies b { font-size: 1.125rem; line-height: 1.15; letter-spacing: -.015em; }
+.trophies .s { color: rgb(255 255 255 / .74); font-size: .7813rem; }
+.plain-head.prize .title { --fs: clamp(1.9rem, 9.4vw, 2.6rem); }
+.plain-head.prize .title.l { --fs: clamp(1.6rem, 7.8vw, 2.1rem); }
+.plain-head.prize .title.xl { --fs: clamp(1.4rem, 6.6vw, 1.8rem); }
+.plain-head.prize { padding-bottom: 14px; }
+.v-premio .left { margin-top: 2px; }
+.v-premio .cap b { -webkit-line-clamp: 3; }
+.v-premio .bar { margin: 8px var(--m) 18px; }
+.v-premio .pick + .bar { margin-top: 16px; }
+.strip.entries { --w: 122px; }
+.entry { position: relative; display: grid; min-width: 0; }
+.entry > :first-child { grid-area: 1/1; display: block; min-width: 0; }
+.entry .shot { position: relative; display: block; }
+.entry .cap .s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.shot time { position: absolute; top: 6px; left: 6px; z-index: 1; padding: 4px 8px; border-radius: 9px; background: rgb(11 12 17 / .82); font-size: .6875rem; font-weight: 600; line-height: 1.15; text-align: center; }
+.shot time b { display: block; font-size: .8125rem; font-weight: 750; letter-spacing: 0; }
+.photo img { object-position: 50% 16%; }
+.photo.has > b { display: none; }
+.photo:not(.has) > b { inset: 0 0 36%; display: grid; place-items: center; font-size: 34cqi; font-weight: 650; color: rgb(255 255 255 / .4); } /* sin foto, sus iniciales */
+.cover.photo { container-type: inline-size; background: linear-gradient(160deg, #353b4c, #171a23); }
+.cup { position: absolute; top: 7px; left: 7px; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: #ffd27a; color: #2b1c00; }
+.cup .i { width: 16px; height: 16px; stroke-width: 2.3; }
+.entry.win .cover:not(.mini .cover)::after { box-shadow: inset 0 0 0 2px #ffd27a; }
+.mini { grid-area: 1/1; justify-self: end; align-self: start; z-index: 1; width: 46px; margin: calc(150% - 75px) 6px 0 0; }
+.mini .cover { border-radius: 9px; box-shadow: 0 0 0 2px rgb(11 12 17 / .85), 0 8px 18px rgb(0 0 0 / .5); }
+.mini .own { top: 3px; right: 3px; width: 20px; height: 20px; font-size: .6875rem; }
+.mini .own .i { width: 11px; height: 11px; }
+.sec.cat { margin-top: 20px; content-visibility: auto; contain-intrinsic-height: auto 284px; } /* con nominados son cien apartados: el que no se ve ni se coloca ni se pinta */
+.topbar + div > .oops { padding-top: calc(84px + env(safe-area-inset-top)); } /* debajo del botón de volver, que si no tapa el «No» */
+.sec.cat h3 a { display: inline-flex; align-items: center; gap: 3px; min-height: 44px; font-size: 1.0313rem; font-weight: 650; letter-spacing: -.01em; color: var(--text); }
+.sec.cat h3 a .i { width: 16px; height: 16px; color: var(--dim); }
+.sec.cat h3 + h3 { margin: 0 0 10px; }
+.sec.cat .strip + h3 { margin: 24px 0 10px; }
+.group-name { margin-top: 38px; font-size: 1.4375rem; }
+.group-name + .sec.cat { margin-top: 6px; }
+.cats { margin-inline: var(--m); border-radius: 22px; overflow: hidden; background: rgb(255 255 255 / .055); border: 1px solid var(--line); }
+.cats li + li { border-top: 1px solid var(--line); }
+.cats a { display: grid; grid-template-columns: 42px minmax(0, 1fr) 18px; align-items: center; gap: 13px; min-height: 62px; padding: 8px 14px 8px 9px; }
+.cats .cover { order: -1; border-radius: 10px; }
+.cats .cover:not(.photo) > b { display: none; } /* a este tamaño no se lee */
+.cats .photo > b { inset: 0; }
+.cats a:active { background: rgb(255 255 255 / .06); }
+.cats a > span:not(.cover) { display: grid; gap: 1px; }
+.cats b { font-size: .9844rem; font-weight: 620; }
+.cats .s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.cats .i { width: 18px; height: 18px; color: var(--dim); }
+.years .cap b { font-size: 1.0625rem; }
+.years .cap .s { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.pick.years { margin-bottom: 18px; }
+.pick.near { justify-content: center; margin-top: 34px; }
+.row.award { grid-template-columns: minmax(0, 1fr) 18px; }
+.row.award > a { grid-template-columns: 56px minmax(0, 1fr); min-height: 64px; }
+.row.award .badge { width: 48px; height: 48px; justify-self: center; border-radius: 16px; background: oklch(.42 .08 var(--h)); color: oklch(.92 .1 var(--h)); }
+.row.award > .i { width: 18px; height: 18px; color: var(--dim); }
+
+.v-premio .left + h3 { margin: 2px 0 10px; font-size: .9375rem; }
+.v-premio .more { display: inline-flex; align-items: center; margin-top: 8px; }
+.v-premio .sec + .seg { margin-top: 22px; }
+
 /* Pantallas anchas */
 @media (max-width: 335px) { .wall:not(.compact) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .lead, .lead.tall { grid-template-columns: 104px minmax(0, 1fr); gap: 14px; } }
 @media (min-width: 700px) {
@@ -498,14 +607,19 @@ dialog > :last-child:not(.sheet-do, form, :has(.sheet-do)) { padding-bottom: cal
   .wall:not(.compact) { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 24px 16px; }
   .wall.compact, .results > ul { display: grid; grid-template-columns: 1fr 1fr; }
   .results .best, .results .folk { grid-column: 1/-1; }
-  .dates, .awards { grid-template-columns: 1fr 1fr; }
+  .dates { grid-template-columns: 1fr 1fr; }
   .art { height: 560px; }
   .lead { grid-template-columns: 190px minmax(0, 1fr); gap: 28px; padding-top: 240px; }
   .lead.tall { grid-template-columns: 220px minmax(0, 1fr); gap: 32px; padding-top: 104px; }
   .title { --fs: 3rem; } .title.l { --fs: 2.5rem; } .title.xl { --fs: 1.875rem; }
   .read { max-width: 760px; margin-left: 0; }
   .score { flex: 0 1 120px; }
-  .tonight { max-width: 620px; margin-left: var(--m); }
+  .tonight, article.hero, .waiting.hero i { max-width: 620px; margin-left: var(--m); }
+  .pick.seg { max-width: 440px; margin-left: var(--m); }
+  .cats { display: grid; grid-template-columns: 1fr 1fr; }
+  .cats li:nth-child(2) { border-top: 0; }
+  .cats li:nth-child(odd) { border-right: 1px solid var(--line); }
+  .strip.entries { --w: 140px; }
   .bento { flex-wrap: nowrap; }
   .bento > .hours { flex: 2 1 0; }
   .bento > .card:not(.hours), .bento:has(> .avg) > .card:not(.hours) { flex: 1 1 0; align-content: center; }
@@ -558,13 +672,13 @@ const turn = { busy: 0, line: [] }; // Wikimedia pide no hacer más de tres cons
 async function takeTurn() { if (turn.busy >= 3) await new Promise(go => turn.line.push(go)); else turn.busy++; }
 function leaveTurn() { const next = turn.line.shift(); if (next) next(); else turn.busy--; }
 
-async function grab(url, as = 'json', signal, options = {}) { // as: 'json', 'text' o 'blob'
+async function grab(url, as = 'json', signal, options = {}) { // as: 'json', 'text' o 'blob'; options.wait: cuánto se espera, si es un archivo grande
   const polite = /\.(wikidata|wikipedia|wikimedia)\.org$/.test(new URL(url).host) && as !== 'blob';
   if (polite) await takeTurn();
   try {
     for (let attempt = 0; ; attempt++) {
       if (signal?.aborted) throw new DOMException('Cancelado', 'AbortError');
-      const limit = new AbortController(), stop = () => limit.abort(), timer = setTimeout(stop, 12000);
+      const limit = new AbortController(), stop = () => limit.abort(), timer = setTimeout(stop, options.wait || 12000);
       signal?.addEventListener('abort', stop);
       try {
         const answer = await fetch(url, { signal: limit.signal, credentials: 'omit', referrerPolicy: 'no-referrer', ...options });
@@ -592,12 +706,15 @@ async function sparql(query, signal) { // filas sencillas: { clave: valor }, con
 }
 const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const capital = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+/* Los archivos que acompañan a la app */
+const ownFile = name => new URL(name + '?v=' + (document.querySelector('meta[name=version]')?.content || ''), location.href.split(/[?#]/)[0]).href; // con la versión detrás, nunca se queda uno viejo
+let titleFile; const ownTitles = () => titleFile ||= grab(ownFile('titulos.json')).catch(() => { titleFile = null; return {}; }); // { Q123: 'La joven de la perla' }: el título de aquí de las obras premiadas, comprobado a mano
 
 /* ---------- Obras: de Wikidata, Wikipedia y TVmaze a una ficha ---------- */
 const CLASSES = { // qué cuenta como película, serie o juego en Wikidata
   movie: 'Q11424 Q24862 Q506240 Q17517379 Q202866 Q1261214 Q226730 Q20650540 Q18011172 Q93204 Q24869 Q29168811 Q117209498 Q104775758 Q98807719 Q98701476',
-  tv: 'Q5398426 Q63952888 Q1259759 Q117467246 Q526877 Q117467240 Q113671041 Q113687694 Q581714 Q1366112 Q23745 Q15416 Q137613441 Q133731271',
-  game: 'Q7889 Q209163 Q1066707 Q16070115 Q60997816 Q64170203 Q96240590 Q111223304 Q65963104 Q4393107 Q116774927 Q116774997 Q116809654'
+  tv: 'Q5398426 Q170238 Q63952888 Q1259759 Q117467246 Q526877 Q117467240 Q113671041 Q113687694 Q581714 Q1366112 Q23745 Q15416 Q137613441 Q133731271',
+  game: 'Q7889 Q209163 Q1066707 Q16070115 Q60997816 Q64170203 Q96240590 Q111223304 Q65963104 Q4393107 Q116774927 Q116774997 Q116809654 Q1121542 Q865493 Q61456428'
 };
 const KIND_OF = Object.fromEntries(Object.entries(CLASSES).flatMap(([k, list]) => list.split(' ').map(q => [q, k])));
 const CARDS = { movie: 'Ficha de película', tv: 'Ficha de programa de televisión', game: 'Ficha de videojuego' };
@@ -617,6 +734,10 @@ const GENRES = [ // de más a menos concreto: se quedan los primeros que encajen
 const PLATFORMS = [[/switch 2/, 'Switch 2'], [/switch/, 'Switch'], [/playstation 5/, 'PS5'], [/playstation 4/, 'PS4'], [/xbox (one|series)/, 'Xbox'], [/windows|mac ?os|os x|linux|ms-?dos/, 'PC'], [/android|\bios\b|ipados/, 'Móvil']];
 const CHANNELS = [[/netflix/, 'Netflix'], [/prime video/, 'Prime Video'], [/disney\+/, 'Disney+'], [/^(hbo|max$)/, 'HBO Max'], [/apple tv/, 'Apple TV'], [/movistar/, 'Movistar Plus+'], [/filmin/, 'Filmin']];
 const cleanTitle = t => t.replace(/\s*\((?:película|serie|miniserie|videojuego|film|TV)[^)]*\)$/i, '');
+/* Wikidata en español trae títulos cortados en la primera coma («Good Bye») y nombres de personas con añadidos: se corrigen con el otro nombre que da */
+const inSpanish = langs => langs.includes('Q1321') && !langs.includes('Q1860'); // si además es en inglés, casi nunca es de aquí («West Side Story»)
+const bareTitle = t => t.replace(/ \([^)]*\)$/, ''), wholeTitle = (es, other = '', page = '', native = false) => [bareTitle(page), native ? '' : other].find(t => es && t.startsWith(es + ',') && !norm(es).endsWith(norm(t.slice(es.length + 1)))) || es;
+const realName = (es, other) => { if (!es || !other || es === other) return es || other || ''; const a = norm(es), b = norm(other), extra = b.includes(' ') && a.startsWith(b + ' ') ? a.slice(b.length + 1) : '', two = x => new Set(Array.from({ length: x.length - 1 }, (_, i) => x.slice(i, i + 2))), A = two(a), B = two(b); return extra && !/[ -]/.test(extra) || !/[^\u0000-\u024f\u2019]/.test(other) && [...A].filter(x => B.has(x)).length * 2 < (A.size + B.size) * 0.3 ? other : es; }; // «Elizabeth Montgomery Sánchez» no; «Andréi Tarkovski», sí
 const firstMatch = (table, name) => table.find(([re]) => re.test(norm(name)))?.[1];
 function genresOf(names, type) { // manda el que más se repite; animación, anime y documental, siempre delante
   const found = new Map(); GENRES.forEach(([re, name, on], i) => { const n = on.split(' ').includes(type) ? names.filter(x => re.test(norm(x))).length : 0; if (n) { const g = found.get(name) || { name, n: 0, first: i < 4 }; g.n += n; found.set(name, g); } });
@@ -643,24 +764,35 @@ function md5(text) { // Commons reparte las fotos en carpetas según el MD5 de s
   return h.map(v => Array.from({ length: 4 }, (_, i) => (v >>> 8 * i & 255).toString(16).padStart(2, '0')).join('')).join('');
 }
 function commonsPhoto(file, width = 250) { // solo valen los anchos 120, 250, 330 y 500
-  const name = decodeURIComponent(file.replace(/^.*Special:FilePath\//, '')).replace(/ /g, '_'), hash = md5(name), safe = encodeURIComponent(name);
+  const at = file.indexOf('Special:FilePath/'), name = (at < 0 ? file : decodeURIComponent(file.slice(at + 17))).replace(/ /g, '_'), hash = md5(name), safe = encodeURIComponent(name);
   if (!/\.(jpe?g|png|webp)$/i.test(name)) return '';
   return `https://thumb.wikimedia.org/wikipedia/commons/thumb/${hash[0]}/${hash.slice(0, 2)}/${safe}/${width}px-${safe}`;
 }
 async function namesOf(ids, signal) { // { Q1: { name, photo, fame } }
   const out = {}; if (!ids.length) return out;
-  const rows = await sparql(`SELECT ?x ?xLabel ?photo ?fame WHERE { VALUES ?x { ${ids.map(q => 'wd:' + q).join(' ')} } OPTIONAL { ?x wikibase:sitelinks ?fame } OPTIONAL { ?x wdt:P18 ?photo } SERVICE wikibase:label { bd:serviceParam wikibase:language "es,mul,en" } }`, signal);
-  for (const r of rows) out[r.x] ||= { name: /^Q\d+$/.test(r.xLabel || '') ? '' : r.xLabel, photo: r.photo ? commonsPhoto(r.photo) : '', fame: +r.fame || 0 };
+  const rows = await sparql(`SELECT ?x ?xLabel ?own ?photo ?fame WHERE { VALUES ?x { ${ids.map(q => 'wd:' + q).join(' ')} } OPTIONAL { ?x wikibase:sitelinks ?fame } OPTIONAL { ?x wdt:P18 ?photo } OPTIONAL { ?x wdt:P31 wd:Q5 ; rdfs:label ?own FILTER(LANG(?own) = "mul") } SERVICE wikibase:label { bd:serviceParam wikibase:language "es,mul,en" } }`, signal);
+  for (const r of rows) out[r.x] ||= { name: /^Q\d+$/.test(r.xLabel || '') ? '' : realName(r.xLabel, r.own), photo: r.photo ? commonsPhoto(r.photo) : '', fame: +r.fame || 0 };
   return out;
 }
 const tidyText = t => t.replace(/\[\d+\]|[\u200b\u00ad\ufeff]/g, '').replace(/[ \t]{2,}/g, ' ');
-const ABROAD = '(?:Hispanoam[ée]rica|Latinoam[ée]rica|(?:Sud|Sur|Centro)?am[ée]rica(?: Latina| del Sur| Central)?|Iberoam[ée]rica|M[ée]xico|Argentina|Chile|Venezuela|Colombia|Per[uú]|Uruguay|Paraguay|Ecuador|Bolivia|Cuba|Puerto Rico)', NOT_HERE = new RegExp(`\\ben (?:el resto de )?${ABROAD}(?:[^A-ZÁÉÍÓÚ¿¡«"]*${ABROAD})*[^A-ZÁÉÍÓÚ¿¡«"]*`), IN_BRACKETS = new RegExp(`\\((en (?:España|${ABROAD}))\\)`, 'g');
-function spainTitle(intro, page = '') { // «(titulada Jungla de cristal en España y Duro de matar en Hispanoamérica)»; o, si el artículo ya va en español, «Vidas pasadas (en inglés: Past Lives)»
-  const raw = tidyText(intro).slice(0, 700), t = raw.replace(IN_BRACKETS, '$1'), clean = x => x.split(NOT_HERE).pop().replace(/^(?:titulad[ao]s?|conocid[ao]s?|llamad[ao]s?|estrenad[ao]s?|en (?:español|castellano)|como|bajo el título(?: de)?|(?:y|o|e)\s|:|,|\s|[«"“'])+/i, '').split(/ o (?=[A-ZÁÉÍÓÚÑ¿¡])/)[0].replace(/[»"”',;.\s]+$/, '').trim();
-  const before = /(?:\(|;|[—–]|titulad[ao]|conocid[ao]|llamad[ao]|estrenad[ao] como|bajo el t[ií]tulo(?: de)?)\s*:?\s*((?:[^()]|\([^()]*\)){2,170}?)\s+en España\b(\s*[;)—–]|\s+y\s)?/i.exec(t), after = /(?<!\b(?:rod|film|grab|produc|coproduc|ambient)[ai]d[ao]s? )en España(,|:| como| se titul[oó]| se estren[oó] como| titulad[ao]| con el (?:t[ií]tulo|nombre) de| es conocida como)?\s+(?:como\s+)?([«"“]?)([^;()«»"“”]{2,110}?)[»"”]?\s*(?:;|\)|,\s*en |\s+y en |\s+y como |\.\s)/i.exec(t);
+const ABROAD = '(?:Hispanoam[ée]rica|Latinoam[ée]rica|(?:Sud|Sur|Centro)?am[ée]rica(?: Latina| del Sur| Central)?|Iberoam[ée]rica|M[ée]xico|Argentina|Chile|Venezuela|Colombia|Per[uú]|Uruguay|Paraguay|Ecuador|Bolivia|Cuba|Puerto Rico)', NOT_HERE = new RegExp(`\\ben (?:el resto de )?${ABROAD}(?:[^A-ZÁÉÍÓÚ¿¡«"]*${ABROAD})*[^A-ZÁÉÍÓÚ¿¡«"\\d]*`), IN_BRACKETS = new RegExp(`\\((en (?:España|${ABROAD}))\\)`, 'g');
+const LANDS_ES = '(?:la |el resto de |los? dem[aá]s pa[ií]ses de |algunos pa[ií]ses de |otros pa[ií]ses de |toda |parte de )?(?:España|M[eé](?:x|j)ico|Argentina|Chile|Colombia|Per[uú]|Uruguay|Venezuela|Ecuador|Bolivia|Paraguay|Cuba|Puerto Rico|Costa Rica|Centroam[eé]rica|Sudam[eé]rica|Suram[eé]rica|Hispanoam[eé]rica|Latinoam[eé]rica|Iberoam[eé]rica|Am[eé]rica Latina|los pa[ií]ses hispanohablantes)', PLACES = new RegExp(`\\b(?:tanto )?en ${LANDS_ES}(?:(?:,| y| e|,? y en|,? e en|,? como en|, en| and) ${LANDS_ES}(?![\\p{L}]))*`, 'giu');
+const LEAD = /^(?:[\s,:;.«"“'—–-]|(?:t[ií]tulo|titulad[ao]s?|conocid[ao]s?|llamad[ao]s?|traducid[ao]s?|estrenad[ao]s?|distribuid[ao]s?|doblad[ao]s?|emitid[ao]s?|lanzad[ao]s?|exhibid[ao]s?|difundid[ao]s?|comercializad[ao]s?|tambi[eé]n|simplemente|se titul[oó]|se estren[oó]|se llam[oó]|fue|es|en (?:idioma )?(?:español|castellano)|al (?:español|castellano)|en el doblaje|por|con|bajo|el nombre de|el t[ií]tulo(?: de)?|lit(?:eralmente|\.)|como|y|e|o|pero|mientras que)(?=[\s,:«"“]))+/iu;
+function titleHere(raw) { // «(en España, México y Uruguay, El padrino: Parte III; en el resto…)», «(traducida como Hermano oso en España y Tierra de osos en Hispanoamérica)»
+  const at = raw.slice(2).search(/[(—–]|, (?:conocid|titulad|llamad|traducid|estrenad)/) + 2, s = raw.slice(at, 460).split(/\s(?:es|fue|son|era)\s(?:una?|la|el|los|las|uno)\s/)[0].replace(/\([^()]*\b(?:ingl[eé]s|pronunci|transl)[^()]*\)/gi, ' '); if (at < 2 || !/España/.test(s)) return '';
+  const bits = [], places = [...s.matchAll(PLACES)]; let from = 0; for (const m of places) { bits.push(s.slice(from, m.index)); from = m.index + m[0].length; } bits.push(s.slice(from)); const i = places.findIndex(m => /España/.test(m[0])); if (i < 0) return '';
+  const trim = x => x.replace(LEAD, '').split(/ o (?=[A-ZÁÉÍÓÚÑ¿¡])| o bien /)[0].replace(/(?:[\s,:(]|\s(?:y|e|o|como|titulada?|conocida?|llamada?))+$/i, '').replace(/[»"”'\s]+$/, '').replace(/(?<!\b[A-ZÁ-Ú]|\b(?:Mr|Mrs|Dr|Sr|Sra|St|Jr|vs))\.+$/, '').trim();
+  const ahead = x => trim(x.split(/[;—–]|\.\s(?=[A-ZÁÉÍÓÚÑ])/).pop().replace(/^\s*\((?!\d)/, '').replace(LEAD, '').split(/[»”"],\s+|\b(?:M[eé]xico|Argentina|Hispanoam[eé]rica) y /).pop()), behind = (x, more) => { x = x.split(/[;—–]|\.\s(?=[A-ZÁÉÍÓÚÑ])/)[0].replace(LEAD, '').split(/\)|\s\(|,? (?:excepto|donde|aunque|salvo|que )/)[0]; return trim(more ? x.replace(/ y [A-ZÁÉÍÓÚÑ¿¡].*$/, '') : x); };
+  const placeFirst = !/[\p{L}\d]/u.test(ahead(bits[0])), piece = placeFirst ? bits[i + 1] : bits[i], t = placeFirst ? behind(piece, places.length === i + 2 && !/[\p{L}\d]/u.test(behind(bits[i + 2] || ''))) : ahead(piece); if (/t[ií]tulo original|mismo t[ií]tulo|t[ií]tulo en ingl|titulad[ao] as[ií]/i.test(piece.slice(-70))) return '=';
+  return /^[A-ZÁÉÍÓÚÑ¿¡(\d#]/.test(t) && t.length > 1 && t.length < 80 && !/\b(?:es una?|fue una?|pel[ií]cula|serie de|dirigid[ao]|protagonizad[ao]|estren|emiti|temporadas?|casi en)\b/i.test(t) ? t : '';
+}
+const EXACT = { 'Caché (película)': 'Caché (Escondido)', 'The Bionic Woman': 'La mujer biónica', 'The Beverly Hillbillies': 'Rústicos en Dinerolandia', 'St. Elsewhere': 'Hospital', 'Darkness': 'Darkness', 'MTV Unplugged': 'MTV Unplugged', 'Chinatown (película)': 'Chinatown', 'Traffic (película de 2000)': 'Traffic', 'Lion (película)': 'Lion', 'Legend (película)': 'Legend', 'Leaving Las Vegas': 'Leaving Las Vegas', 'Black Rain': 'Black Rain', 'Robin Hood (película de 1973)': 'Robin Hood', 'Bridge of Spies': 'El puente de los espías', 'Coming Home (película)': 'El regreso', 'Blue Sky': 'Las cosas que nunca mueren', 'Spectre (película)': 'Spectre', 'Superman: la película': 'Superman', 'Pathfinder (película de 1987)': 'El guía del desfiladero', 'Slumdog Millionaire': 'Slumdog Millionaire', 'Crash (película de 2004)': 'Crash', 'Ex Machina (película)': 'Ex Machina' }; // aquí Wikipedia no da el título de España, o da dos
+function spainTitle(intro, page = '') { if (page in EXACT) return EXACT[page]; // «(titulada Jungla de cristal en España y Duro de matar en Hispanoamérica)»; o, si el artículo ya va en español, «Vidas pasadas (en inglés: Past Lives)»
+  const raw = tidyText(intro).slice(0, 700), t = raw.replace(IN_BRACKETS, '$1'), clean = x => { x = x.split(NOT_HERE).pop().split(/con los? t[ií]tulos? de:?\s*/i).pop().replace(/^(?:titulad[ao]s?|conocid[ao]s?|llamad[ao]s?|estrenad[ao]s?|en (?:español|castellano)|como|bajo el título(?: de)?|(?-i:[yoe]\s)|:|,|\s|[«"“'])+/i, '').split(/ o (?=[A-ZÁÉÍÓÚÑ¿¡])|\s+[oy] (?:simplemente|tambi[eé]n)\b|\s*;/)[0].replace(/\s+en su estreno$/i, '').replace(/[»"”',;\s]+$/, '').trim(); return /(?:\b[A-Z]\.){2}$/.test(x) ? x : x.replace(/[.\s]+$/, ''); };
+  const before = /(?:\(|;|[—–]|titulad[ao]|conocid[ao]|llamad[ao]|estrenad[ao] como|bajo el t[ií]tulo(?: de)?)\s*:?\s*((?:[^()]|\([^()]*\)){2,170}?)\s+en España\b(\s*[;)—–]|\s+y\s)?/i.exec(t), after = /(?<!\b(?:rod|film|grab|produc|coproduc|ambient)[ai]d[ao]s? )en España(,|:| como| se titul[oó]| se estren[oó] como| titulad[ao]| con el (?:t[ií]tulo|nombre) de| es conocida como)?\s+(?:como\s+)?([«"“]?)([^;()«»"“”]{2,110}?)[»"”]?\s*(?:;|\)|,\s*en |\s+y en |\s+y como |(?<!\b(?:Mrs?|Ms|Dra?|Sra?|St|Jr|vs))\.\s)/i.exec(t);
   const first = /^([^()]{2,90}?) \(en España\)/.exec(raw), only = /^[^()]{1,120} \((?:conocid[ao]|titulad[ao]|llamad[ao])?\s*en español(?: como|:|,)?\s+([^();]{2,90}?)\)/i.exec(raw), own = /^([^()—–,]{2,90}?)\s*[(,—–]\s*(?:t[ií]tulo original|(?:originalmente )?en ingl[ée]s|titulad[ao] [^()]{2,80} en ingl[ée]s)/i.exec(raw);
   for (const m of [before && (/(\sy|;)\s*$/.test(before[1]) || /,\s*$/.test(before[1]) && !before[2]) ? null : before, first, after && /^[A-ZÁÉÍÓÚÑ¿¡\d#]/.test(after[3]) && (after[1] !== ',' || after[2] || /[(;]\s*$/.test(t.slice(0, after.index))) ? [, after[3]] : null, only && / o [A-ZÁÉÍÓÚÑ¿¡]/.test(only[1]) ? null : only, own && norm(own[1]) === norm(page.replace(/ \([^)]*\)$/, '')) ? own : null]) { const x = m && clean(m[1]); if (x && x.length > 1 && x.length < 90 && /^[A-ZÁÉÍÓÚÑ¿¡\d#]/.test(x) && !/\b(es una|fue una|dirigida|protagonizada|t[ií]tulo original|Hispanoam[ée]rica|Latinoam[ée]rica|Argentina,|M[ée]xico)\b|Argentina,/i.test(x)) return x; }
-  return '';
+  const more = titleHere(raw); return more === '=' ? '' : more;
 }
 function sentences(text, max) { // corta en frases completas; «Dr.», «J. R. R.», «a. C.» o «2.400» no acaban frase
   let end = 0; for (const m of text.matchAll(/[.!?…]+["»”)]*(?=\s+["«“(¿¡]?[\p{Lu}\d]|\s*$)/gu)) { const at = m.index + m[0].length; if (/(?:^|[\s(«"“])(?:\p{L}|EE|UU|[DS]ra?|Srta|Jr|St|Mrs?|Ms|Prof|vs|etc|núm|Vol)\.$/u.test(text.slice(Math.max(0, at - 8), at)) && at < text.length) continue; if (end && at > max) break; end = at; if (at > max) break; }
@@ -717,16 +849,16 @@ async function fetchWork(ref, type, signal) {
   const money = p => { const v = stats(p).map(val).find(v => /Q4917$/.test(v.unit || '')); return v ? +v.amount : 0; };
   const actors = cast.map(s => ({ ...person(val(s).id), role: n[q(s, 'P453')?.id]?.name || q(s, 'P4633') || '' })).filter(x => x.name);
   const over = stats('P582').map(s => val(s).time.slice(1, 11)).sort().pop() || ''; if (show && over && over < iso() && show.status !== 'terminada' && !show.seasons.some(s => s.episodes.some(e => e.date > over))) Object.assign(show, { status: 'terminada', ended: over.slice(0, 4) }); // TVmaze no siempre se entera de que acabó
-  const native = text('P1476')?.language === 'es' || ids('P364').includes('Q1321'); // rodada en español: su título ya es el suyo
+  const native = text('P1476')?.language === 'es' || inSpanish(ids('P364')), own = (await ownTitles())[ref]; // native: rodada en español, su título ya es el suyo
   return {
-    ref, type, partial, title: !native && story.spain || cleanTitle(label('es') || label('mul') || label('en')), original: (text('P1476')?.text || label('en') || label('mul')), names: [label('es'), ...(e.aliases?.es || []).map(a => a.value)].filter(Boolean),
+    ref, type, partial, title: own || !native && story.spain || cleanTitle(wholeTitle(label('es'), label('mul') || label('en'), links.eswiki?.title, native) || label('mul') || label('en')), original: (text('P1476')?.text || label('en') || label('mul')), names: [label('es'), ...(e.aliases?.es || []).map(a => a.value)].filter(Boolean),
     info: capital(e.descriptions?.es?.value || ''), fame: Object.keys(links).length,
     year: release[0]?.iso.slice(0, 4) || show?.premiered?.slice(0, 4) || '', date: first?.exact ? first.iso : show?.premiered || '', dateSpain: spain?.iso || '', ended: show?.ended || (type === 'tv' ? over.slice(0, 4) : ''),
     runtime: Math.round(type === 'tv' ? show?.runtime || minutes : type === 'movie' ? minutes : 0), genres: genresOf(genreNames, type).slice(0, 3), countries: called('P495'), networks: [...new Set([show?.channel, ...called('P449')].filter(Boolean))],
     platforms: [...new Set(called('P400').filter(x => !/^(arm|arquitectura arm|chrome ?os|(google )?stadia|amazon luna|geforce now|navegador web|web|html5|adobe flash)$/i.test(x)).map(x => firstMatch(PLATFORMS, x) || x))], developers: called('P178'), publishers: called('P123'), modes: called('P404').map(capital),
     directors: folk('P57'), creators: folk('P170'), writers: folk('P58'), music: folk('P86'), cast: (show?.cast.length ? show.cast.map(c => ({ ref: actors.find(a => norm(a.name) === norm(c.name))?.ref || '', ...c })) : actors).slice(0, 20),
     scores: ['IMDb', 'Rotten Tomatoes', 'Metacritic', 'OpenCritic'].map(x => scores.get(x)).filter(Boolean).map(({ at, ...x }) => x),
-    awards: prizes.map(s => ({ name: capital((n[val(s).id]?.name || '').replace(/^Anexo:\s*/i, '')), year: q(s, 'P585')?.time.slice(1, 5) || '', won: true })).filter(a => a.name).sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 30), nominations: stats('P1411').length,
+    awards: prizes.map(s => ({ ref: val(s).id, name: capital((n[val(s).id]?.name || '').replace(/^Anexo:\s*/i, '')), year: q(s, 'P585')?.time.slice(1, 5) || '', won: true })).filter(a => a.name).sort((a, b) => rank(a.name) - rank(b.name)).slice(0, 30), nominations: stats('P1411').length,
     saga: (s => s ? { ref: s, title: capital(n[s].name) } : null)(ids('P179').find(x => n[x]?.name && !/^(lista|anexo|list of)\b|\bmejores\b|\bbest\b/i.test(n[x].name))), /* las listas de «las 100 mejores» no son sagas */ basedOn: (called('P144')[0] || '').replace(/^Anexo:\s*/i, ''), budget: money('P2130'), boxOffice: Math.max(0, ...stats('P2142').map(val).filter(v => /Q4917$/.test(v.unit || '')).map(v => +v.amount)),
     trailer: stats('P1651').filter(s => (+q(s, 'P2047')?.amount || (q(s, 'P3831') ? 1 : 1e4)) < 600).map(val)[0] || '', synopsis: story.synopsis, plot: story.plot, synopsisUrl: story.synopsisUrl, synopsisLang: story.synopsisLang, show: show || null,
     cover: type === 'tv' && show?.poster || (type === 'game' && steam ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${steam}/library_600x900.jpg` : '') || image?.source || '', coverBackup: image?.source || '',
@@ -764,7 +896,7 @@ async function cardsOf(refs, signal) { // devuelve las tarjetas en el orden pedi
   return refs.map(ref => {
     const f = facts.get(ref), e = named[ref] || {}, one = k => f[k]?.[0] || '', label = l => e.labels?.[l]?.value || '', info = capital(e.descriptions?.es?.value || ''), told = /\b(18|19|20)\d\d\b/.exec(info || e.descriptions?.en?.value || '')?.[0] || '', all = (f.date || []).map(d => d.slice(0, 10)).filter(d => /^\d{4}/.test(d)).sort(), real = all.filter(d => d.startsWith(told || 'x')), dates = real.length ? real : all; // el acceso anticipado de un juego no es su estreno
     const type = (f.is || []).includes('Q5') ? 'person' : (f.is || []).map(q => KIND_OF[q]).find(Boolean) || '';
-    return { ref, type, title: cleanTitle(label('es') || label('mul') || label('en')), es: !!label('es'), native: (f.lang || []).includes('Q1321'), original: label('en') || label('mul'), names: (e.aliases?.es || []).map(a => a.value), info, year: dates[0]?.slice(0, 4) || told, date: dates[0] || '',
+    return { ref, type, title: type === 'person' ? realName(label('es'), label('mul') || label('en')) : cleanTitle(wholeTitle(label('es'), label('mul') || label('en'), e.sitelinks?.eswiki?.title, inSpanish(f.lang || [])) || label('mul') || label('en')), es: !!label('es'), native: inSpanish(f.lang || []), original: label('en') || label('mul'), names: (e.aliases?.es || []).map(a => a.value), info, year: dates[0]?.slice(0, 4) || told, date: dates[0] || '',
       fame: +one('fame') || 0, page: e.sitelinks?.enwiki?.title || '', pageEs: e.sitelinks?.eswiki?.title || '', tvmaze: one('tvmaze'), thumb: type === 'person' && one('photo') ? commonsPhoto(one('photo')) : one('steam') ? `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${one('steam')}/library_600x900.jpg` : '' };
   }).filter(h => h.type && h.title);
 }
@@ -779,12 +911,12 @@ async function addCovers(hits, signal) { // carátulas de Wikipedia, de 50 en 50
 }
 const spainTitles = new Map(); // ya consultados: { Q123: 'Sin perdón' | '' }; store.js los conserva entre visitas
 async function localTitles(hits, signal) { // el título con el que se estrenó en España, cuando Wikipedia lo indica
-  const need = hits.filter(h => (h.type === 'movie' || h.type === 'tv') && h.pageEs && !h.native && !spainTitles.has(h.ref)).slice(0, 60);
+  const own = await ownTitles(), need = hits.filter(h => (h.type === 'movie' || h.type === 'tv') && h.pageEs && !h.native && !own[h.ref] && !spainTitles.has(h.ref)).slice(0, 60);
   await Promise.all(Array.from({ length: Math.ceil(need.length / 20) }, (_, i) => need.slice(i * 20, i * 20 + 20)).map(async part => { try {
     const { query } = await wiki(ESW, { action: 'query', titles: part.map(h => h.pageEs).join('|'), prop: 'extracts', exintro: 1, explaintext: 1, exlimit: 20 }, signal), now = Object.fromEntries((query.normalized || []).map(n => [n.from, n.to])), by = new Map(query.pages.map(p => [p.title, p.extract]));
     for (const h of part) { const t = by.get(now[h.pageEs] || h.pageEs); if (t !== undefined) spainTitles.set(h.ref, spainTitle(t, h.pageEs)); }
   } catch (e) { if (signal?.aborted) throw e; hits.partial = true; } }));
-  for (const h of hits) if (!h.native && spainTitles.get(h.ref)) h.title = spainTitles.get(h.ref);
+  for (const h of hits) h.title = own[h.ref] || !h.native && spainTitles.get(h.ref) || h.title;
   return hits;
 }
 const dress = (hits, signal) => Promise.all([addCovers(hits, signal), localTitles(hits, signal)]).then(() => hits); // carátula y título de aquí
@@ -803,7 +935,8 @@ async function search(text, mode, signal) { // mode: 'all', 'screen' o 'game' ->
     mode === 'game' ? [] : findIds(words, 'haswbstatement:P31=Q5 haswbstatement:' + JOBS.split(' ').map(q => 'P106=' + q).join('|'), 12, signal, { srsort: 'incoming_links_desc' }).catch(miss([]))]);
   const spanish = new Map(); // títulos que le da la Wikipedia en español, redirecciones incluidas
   for (const p of es.query?.pages || []) if (p.pageprops?.wikibase_item) spanish.set(p.pageprops.wikibase_item, [p, ...(p.redirects || [])].map(x => x.title.replace(/ \([^)]*\)$/, '')));
-  let ids = [...direct, ...spanish.keys()];
+  const own = await ownTitles(), mine = plain(words).length < 4 ? [] : Object.keys(own).map(q => [q, likeness(own[q], words)]).filter(x => x[1] > 1).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]); // por su título de aquí, aunque Wikidata no lo conozca
+  let ids = [...mine, ...direct, ...spanish.keys()];
   if (direct.length < 3) try { // última palabra a medio escribir
     const start = (await wiki(WD, { action: 'wbsearchentities', search: words, language: 'es', uselang: 'es', type: 'item', limit: 30 }, signal)).search;
     if (start.length) ids.push(...await findIds('pageid:' + start.map(x => x.pageid).join('|'), isA(kinds), 20, signal));
@@ -811,7 +944,7 @@ async function search(text, mode, signal) { // mode: 'all', 'screen' o 'game' ->
   const all = await cardsOf([...ids.slice(0, 45), ...folk], signal), order = new Map(all.map((h, i) => [h.ref, i])), weight = h => h.near > 1 ? 9 + h.near * 2 + Math.log2(1 + h.fame) : h.near; // parecido y fama
   const strangers = all.filter(h => h.type !== 'person' && h.fame > 15 && ![h.title, h.original, ...h.names, ...(spanish.get(h.ref) || [])].some(n => likeness(n, words))); if (strangers.length) await localTitles(strangers, signal); // famosas que salen por otro nombre: puede que en España se titulen justo así («Perdida» es «Gone Girl»)
   const works = all.filter(h => h.type !== 'person').map(h => {
-    const others = [...(spanish.get(h.ref) || []), ...h.names], top = q => Math.max(0, ...[h.title, h.original, ...others].map(n => likeness(n, q))), near = Math.max(top(words), dated && (!h.year || h.year === dated[2]) ? top(dated[1]) : 0);
+    const others = [...(spanish.get(h.ref) || []), ...h.names, ...(own[h.ref] ? [own[h.ref]] : [])], top = q => Math.max(0, ...[h.title, h.original, ...others].map(n => likeness(n, q))), near = Math.max(top(words), dated && (!h.year || h.year === dated[2]) ? top(dated[1]) : 0);
     if (h.type !== 'game') { // «Cadena perpetua» mejor que «The Shawshank Redemption» si es lo que has escrito
       const fit = Math.max(likeness(h.title, words), likeness(words, h.title)), care = n => (n.toLowerCase() === text.trim().toLowerCase() ? 99 : 0) + (n.match(/[áéíóúüñ¡¿:]/gi) || []).length; // care: la variante mejor escrita
       const other = others.filter(n => likeness(n, words) > 1 && !plain(h.title).startsWith(plain(n)) && !plain(n).startsWith(plain(h.title))).sort((a, b) => likeness(b, words) - likeness(a, words) || care(b) - care(a))[0];
@@ -838,7 +971,7 @@ async function fetchPerson(ref, signal) {
     cardsOf([...roles.keys()].slice(0, 90), signal).then(l => dress(l.filter(h => h.type !== 'person').map(h => ({ ...h, roles: roles.get(h.ref) })), signal)),
     page ? wiki(lang + '.wikipedia.org', { action: 'query', titles: page, prop: 'extracts', exintro: 1, explaintext: 1, redirects: 1 }, signal).then(j => (j.query.pages[0]?.extract || '').replace(/\[\d+\]|\u200b/g, '').trim()).catch(miss('')) : '',
     place ? namesOf([place], signal).catch(miss({})) : {}]);
-  return { ref, name: label('es') || label('mul') || label('en') || '', info: capital((e.descriptions?.es || e.descriptions?.en)?.value || ''), photo: val('P18') ? commonsPhoto(val('P18'), 330) : '', born: day('P569'), died: day('P570'), place: names[place]?.name || '',
+  return { ref, name: realName(label('es'), label('mul') || label('en')), info: capital((e.descriptions?.es || e.descriptions?.en)?.value || ''), photo: val('P18') ? commonsPhoto(val('P18'), 330) : '', born: day('P569'), died: day('P570'), place: names[place]?.name || '',
     bio: sentences(bio.replace(/\n+/g, ' '), 520), bioUrl: page ? `https://${lang}.wikipedia.org/wiki/${encodeURIComponent(page.replace(/ /g, '_'))}` : '', imdb: val('P345') || '', works, partial: partial || !!works.partial };
 }
 async function fetchSaga(ref, type, signal) { // en orden de estreno
@@ -866,20 +999,30 @@ const GENRE_IDS = { // géneros de Wikidata que caen en cada uno de los nuestros
   tv: { 'Acción': '343782 188473', 'Animación': '138600175 11425', 'Anime': '63952888 5366020 15712918 15637301 15637293', 'Ciencia ficción': '140472311 24925 471839', 'Comedia': '9335576 170238 859369 157443', 'Crimen': '9335577 959790', 'Documental': '7603925 93204', 'Drama': '1366112 130232', 'Fantasía': '98526245 157394', 'Histórica': '7168625 20267837', 'Misterio': '101898470 186424', 'Romance': '1054574 84270297', 'Terror': '20220309 200092', 'Thriller': '67175872 182015 2484376' },
   game: { 'Acción': '270948 343568', 'Aventura': '343568 23916 11590806', 'Carreras': '860750 18759108', 'Deportes': '868217 1478420 63915027 61793886 71468194 71474750', 'Estrategia': '472055 208189 2176159', 'Lucha': '846224', 'Metroidvania': '19643088', 'Mundo abierto': '25397095', 'Plataformas': '828322 116790414 62591185', 'Puzles': '54767 62591185', 'Roguelike': '1143132 105098453 85797695', 'RPG': '744038 1422746 1529437 175173', 'Shooter': '185029 380266 4282636', 'Simulación': '1610017 1199309', 'Terror': '333967 604725' }
 };
-const AWARDS = [ // listas para ir completando; las que Wikidata tiene a medias salen de una categoría de Wikipedia
-  { ref: 'Q102427', type: 'movie', title: 'Óscar a la mejor película' }, { cat: ['es', 'Categoría:Películas ganadoras del Premio Goya a la mejor película'], type: 'movie', title: 'Goya a la mejor película' }, { ref: 'Q179808', type: 'movie', title: 'Palma de Oro' },
-  { ref: 'Q105304', type: 'movie', title: 'Óscar a la mejor película internacional' }, { ref: 'Q106800', type: 'movie', title: 'Óscar a la mejor película de animación' }, { ref: 'Q154590', type: 'movie', title: 'Oso de Oro' }, { ref: 'Q209459', type: 'movie', title: 'León de Oro' },
-  { cat: ['en', 'Category:Primetime Emmy Award for Outstanding Drama Series winners'], type: 'tv', title: 'Emmy a la mejor serie dramática' }, { cat: ['en', 'Category:Primetime Emmy Award for Outstanding Comedy Series winners'], type: 'tv', title: 'Emmy a la mejor comedia' }, { cat: ['en', 'Category:Primetime Emmy Award for Outstanding Miniseries winners'], type: 'tv', title: 'Emmy a la mejor miniserie' }, { cat: ['en', 'Category:Best Drama Series Golden Globe winners'], type: 'tv', title: 'Globo de Oro a la mejor serie dramática' },
-  { cat: ['en', 'Category:The Game Award for Game of the Year winners'], type: 'game', title: 'Juego del año (The Game Awards)' }, { cat: ['en', 'Category:British Academy Games Award for Best Game winners'], type: 'game', title: 'BAFTA al mejor juego' }, { cat: ['en', 'Category:Golden Joystick Award for Game of the Year winners'], type: 'game', title: 'Juego del año (Golden Joystick)' }
-];
-async function fetchTrending(signal) { // lo que más se ha leído en Wikipedia desde España esta semana: { movie, tv, game }
-  const views = new Map(), days = await Promise.all([2, 3, 4, 5, 6].map(d => grab(`https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/ES/all-access/${iso(-d).replace(/-/g, '/')}`, 'json', signal).then(j => j.items[0].articles).catch(() => [])));
-  for (const a of days.flat()) if (/^(es|en|ca|gl|eu)\.wikipedia$/.test(a.project) && !a.article.includes(':')) { const url = `https://${a.project}.org/wiki/${encodeURI(a.article).replace(/%25/g, '%').replace(/['&?+=]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase())}`; views.set(url, (views.get(url) || 0) + (a.views_ceil || 0)); }
-  if (!views.size) throw new Error('Sin lecturas');
-  const rows = await sparql(`SELECT DISTINCT ?a ?x WHERE { VALUES ?a { ${[...views.keys()].filter(u => !/[<>"{}|\\^`\s]/.test(u)).map(u => `<${u}>`).join(' ')} } ?a schema:about ?x . ?x wdt:P31 ?t . VALUES ?t { ${values(Object.keys(KIND_OF))} } }`, signal);
-  const sum = new Map(); for (const r of rows) sum.set(r.x, (sum.get(r.x) || 0) + views.get(r.a));
-  const cards = await dress(await cardsOf([...sum].sort((a, b) => b[1] - a[1]).slice(0, 70).map(x => x[0]), signal), signal), of = t => cards.filter(h => h.type === t).slice(0, 18);
-  return { all: cards.filter(h => TYPES[h.type]).slice(0, 18), movie: of('movie'), tv: of('tv'), game: of('game'), partial: !!cards.partial };
+/* El Top 10 de cada cosa: entre lo de ahora y lo de siempre, qué se está consultando más esta semana. Lo leído desde España cuenta entero; lo leído en español en el resto del mundo, una parte */
+const TOPS = { movie: ['P577', 16, 15, 105], tv: ['P580', 26, 9, 62], game: ['P577', 30, 9, 48] }; // fecha de estreno, meses que cuenta como nuevo, fama mínima de lo nuevo y de lo de siempre
+const AMERICAS = /Q(?:96|414|298|739|717|419|77|733|736|750|241|1183|155|783|792|800|804|811|774|786)(?!\d)/;
+async function fetchRivals(type, signal) { // quién puede estar en la lista: cambia poco, y se guarda tres días
+  const [day, months, fresh, classic] = TOPS[type], since = '"' + iso(-30 * months) + 'T00:00:00Z"^^xsd:dateTime', page = '?p schema:about ?x ; schema:isPartOf <https://es.wikipedia.org/> ; schema:name ?n .', kinds = 'VALUES ?t { ' + values(CLASSES[type].split(' ')) + ' } ?x wdt:P31 ?t .';
+  const query = (where, order, limit) => sparql('SELECT ?x (SAMPLE(?n) AS ?page) (MAX(?f) AS ?fame) (GROUP_CONCAT(DISTINCT STR(?c); separator=" ") AS ?land) WHERE { ' + where + ' ' + page + ' OPTIONAL { ?x wdt:P495 ?c } } GROUP BY ?x ORDER BY ' + order + ' LIMIT ' + limit, signal);
+  const [now, here, ever] = await Promise.all([query(kinds + ' ?x wdt:' + day + ' ?d ; wikibase:sitelinks ?f . FILTER(?d > ' + since + ' && ?f > ' + fresh + ')', 'DESC(?fame)', 200), type === 'game' ? [] : query('?x wdt:P495 wd:Q29 ; wdt:' + day + ' ?d ; wikibase:sitelinks ?f . FILTER(?d > ' + since + ' && ?f > 1) ' + kinds, 'DESC(?fame)', 60), query(kinds + ' ?x wikibase:sitelinks ?f . FILTER(?f > ' + (type === 'tv' ? 22 : classic) + ')' + (type === 'tv' ? ' OPTIONAL { ?x wdt:P582 ?z } FILTER(!BOUND(?z) || ?f > ' + classic + ')' : ''), 'DESC(?fame)', 110)]), out = new Map();
+  for (const [l, isNew] of [[now, true], [here, true], [ever, false]]) for (const r of l) if (!out.has(r.x)) out.set(r.x, { ref: r.x, page: r.page, now: isNew, far: AMERICAS.test(r.land || '') && !/Q(?:29|30)(?!\d)/.test(r.land || '') }); return [...out.values()];
+}
+async function weekViews(pages, signal) { // lecturas de la última semana en la Wikipedia en español, de 50 en 50
+  const out = new Map(), parts = []; for (let i = 0; i < pages.length; i += 50) parts.push(pages.slice(i, i + 50));
+  await Promise.all(parts.map(async g => { let more = {}; do { const j = await wiki(ESW, { action: 'query', prop: 'pageviews', pvipdays: 7, titles: g.join('|'), ...more }, signal); for (const p of j.query.pages) if (p.pageviews) out.set(p.title, Object.values(p.pageviews).reduce((a, b) => a + (b || 0), 0)); more = j.continue; } while (more); })); return out;
+}
+async function fetchSpain(signal) { // lo más leído en Wikipedia desde España, en el idioma que sea: { Q123: [tipo, lecturas] }
+  const views = new Map(), days = await Promise.all([1, 2, 3, 4, 5, 6].map(d => grab('https://wikimedia.org/api/rest_v1/metrics/pageviews/top-per-country/ES/all-access/' + iso(-d).replace(/-/g, '/'), 'json', signal).then(j => j.items[0].articles).catch(() => [])));
+  for (const a of days.flat()) if (/^(es|en|ca|gl|eu)\.wikipedia$/.test(a.project) && !a.article.includes(':')) { const url = 'https://' + a.project + '.org/wiki/' + encodeURI(a.article).replace(/%25/g, '%').replace(/['&?+=]/g, c => '%' + c.charCodeAt(0).toString(16).toUpperCase()); views.set(url, (views.get(url) || 0) + (a.views_ceil || 0)); }
+  if (!views.size) throw new Error('Sin lecturas'); const rows = await sparql('SELECT DISTINCT ?a ?x ?t WHERE { VALUES ?a { ' + [...views.keys()].filter(u => !/[<>"{}|\\^`\s]/.test(u)).map(u => '<' + u + '>').join(' ') + ' } ?a schema:about ?x . ?x wdt:P31 ?t . VALUES ?t { ' + values(Object.keys(KIND_OF)) + ' } }', signal), out = {}, done = new Set();
+  for (const r of rows) if (!done.has(r.a + r.x)) { done.add(r.a + r.x); out[r.x] = [KIND_OF[r.t], (out[r.x]?.[1] || 0) + views.get(r.a)]; } return out;
+}
+let spainNow = null; const readSpain = () => spainNow ||= cached('espana', 0.5, fetchSpain, new AbortController().signal).finally(() => { spainNow = null; }); // vale para los tres Top 10, que casi siempre se piden a la vez: una sola lectura para todos
+async function fetchTop(type, signal) { // quince, por si alguno sobra; en pantalla salen diez
+  let lost = false; const [rivals, spain] = await Promise.all([cached('rivales:' + type, 3, s => fetchRivals(type, s), signal), readSpain().catch(() => { lost = true; return {}; }) /* sin lo leído en España sirve para salir del paso, pero no se da por bueno */]), views = await weekViews(rivals.map(r => r.page), signal), score = new Map(rivals.map(r => [r.ref, (views.get(r.page) || 0) * 0.2 * (r.now ? 2.2 : 1) * (r.far ? 0.25 : 1)]));
+  for (const [q, [k, n]] of Object.entries(spain)) if (k === type) score.set(q, (score.get(q) || 0) + n); const best = [...score].filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 26).map(x => x[0]); if (!best.length) throw new Error('Sin datos');
+  return dress((await cardsOf(best, signal)).filter(h => h.type === type && !(h.date > iso())).slice(0, 18), signal).then(l => { const seen = l.filter(h => h.thumb || h.tvmaze); return Object.assign((seen.length > 9 ? seen : l).slice(0, 15), { partial: l.partial || lost }); }); // lo que aún no se ha estrenado va en «Próximos estrenos»
 }
 async function fetchUpcoming(type, signal) { // próximos estrenos; si se sabe la fecha de España, esa
   const p = type === 'tv' ? 'P580' : 'P577';
@@ -891,15 +1034,6 @@ async function fetchBest({ type, genre, decade }, signal) { // las más conocida
   const g = genre && GENRE_IDS[type][genre], from = +decade || 0;
   const rows = await sparql(`SELECT ?x (MAX(?f) AS ?fame) WHERE { VALUES ?t { ${values(CLASSES[type].split(' '))} } ?x wdt:P31 ?t ; wikibase:sitelinks ?f . FILTER(?f > ${type === 'movie' ? 30 : 12}) ${g ? `VALUES ?g { ${g.split(' ').map(q => 'wd:Q' + q).join(' ')} } ?x wdt:P136|wdt:P31 ?g .` : ''} ${from ? `?x ${type === 'tv' ? 'wdt:P580' : 'wdt:P577'} ?d .` : ''} } GROUP BY ?x ${from ? `HAVING(YEAR(MIN(?d)) >= ${from} && YEAR(MIN(?d)) < ${from + 10})` : ''} ORDER BY DESC(?fame) LIMIT 48`, signal);
   return dress((await cardsOf(rows.map(r => r.x), signal)).filter(h => h.type === type), signal);
-}
-async function fetchAward(award, signal) { // ganadoras, de la más reciente a la más antigua
-  if (award.cat) {
-    const { query } = await wiki(award.cat[0] + '.wikipedia.org', { action: 'query', generator: 'categorymembers', gcmtitle: award.cat[1], gcmlimit: 200, gcmtype: 'page', prop: 'pageprops', ppprop: 'wikibase_item' }, signal);
-    return dress((await cardsOf((query?.pages || []).map(p => p.pageprops?.wikibase_item).filter(Boolean), signal)).filter(h => h.type === award.type).map(h => ({ ...h, prize: h.year })).sort((a, b) => b.prize - a.prize), signal);
-  }
-  const rows = await sparql(`SELECT ?x (MIN(?d) AS ?when) WHERE { { ?x p:P166 ?s . ?s ps:P166 wd:${award.ref} . OPTIONAL { ?s pq:P585 ?d } } UNION { wd:${award.ref} p:P1346 ?s . ?s ps:P1346 ?x . OPTIONAL { ?s pq:P585 ?d } } ?x wdt:P31 ?t . VALUES ?t { ${values(CLASSES[award.type].split(' '))} } } GROUP BY ?x LIMIT 130`, signal);
-  const when = new Map(rows.map(r => [r.x, r.when?.slice(0, 4) || '']));
-  return dress((await cardsOf([...when.keys()], signal)).filter(h => h.type === award.type).map(h => ({ ...h, prize: when.get(h.ref) || h.year })).sort((a, b) => b.prize - a.prize), signal);
 }
 
 /* ---------- Almacén: todo vive en la base de datos del navegador ---------- */
@@ -941,7 +1075,7 @@ function putMany(name, rows, gone = []) { return new Promise((ok, no) => { const
 const library = new Map(); // id -> ficha guardada
 const prefs = { type: 'all', tab: 'pending', sort: 'recent', view: 'grid', mode: 'all', backup: 0, changes: 0, since: 0, recent: [] };
 const owned = ref => ref ? [...library.values()].find(i => i.ref === ref) : undefined;
-const DATA = 4; // sube cuando cambia cómo se leen los datos del catálogo: lo consultado antes caduca y se vuelve a pedir (sin conexión sigue sirviendo)
+const DATA = 5; // sube cuando cambia cómo se leen los datos del catálogo: lo consultado antes caduca y se vuelve a pedir (sin conexión sigue sirviendo)
 const refreshCache = () => new Promise((ok, no) => { const t = base.transaction(['cache', 'kv'], 'readwrite'), r = t.objectStore('cache').openCursor(); r.onsuccess = () => { const c = r.result; if (c) { c.update({ ...c.value, at: 0 }); c.continue(); } }; t.objectStore('kv').delete('titles'); t.objectStore('kv').put({ key: 'data', value: DATA }); t.oncomplete = () => ok(); t.onerror = t.onabort = () => no(t.error); });
 async function loadLibrary() { // devuelve cuántas fichas ha traído de la versión 1
   const saved = (await getRow('kv', 'prefs'))?.value; if (saved && typeof saved === 'object') for (const k in prefs) if (typeof saved[k] === typeof prefs[k]) prefs[k] = saved[k]; if (prefs.mode !== 'all' && !TYPES[prefs.mode]) prefs.mode = 'all';
@@ -1087,7 +1221,7 @@ function whenText(d) { // «mañana», «el jueves», «en 12 días»
   if (n > 1 && n < 7) return 'el ' + new Date(d + 'T12:00').toLocaleDateString('es', { weekday: 'long' }); if (n >= 7 && n < 31) return 'en ' + n + ' días'; return 'el ' + dayText(d, d.slice(0, 4) !== iso().slice(0, 4));
 }
 const title = (text, tag = 'h1') => h(tag + '.title', { class: text.length > 34 ? 'xl' : text.length > 18 ? 'l' : '', style: '--n:' + widest(text) }, text); // cuanto más largo, más pequeño
-const center = strip => { requestAnimationFrame(() => { const on = strip.querySelector('[aria-pressed=true], [aria-selected=true]'); if (on) strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2; }); return strip; }; // lo elegido, siempre a la vista
+const center = strip => { requestAnimationFrame(() => { const on = strip.querySelector('[aria-pressed=true], [aria-selected=true], [aria-current]'); if (on) strip.scrollLeft += on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2; }); return strip; }; // lo elegido, siempre a la vista
 /* ---------- Color: cada obra pinta la pantalla con los tonos de su cartel ---------- */
 const lin = c => (c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4, gam = c => c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055;
 function rgbToLab(r, g, b) {
@@ -1185,7 +1319,7 @@ function sheet(title, body, x, done = 'Hecho') { // devuelve una función para c
   return close;
 }
 const waiting = (kind = 'text', n = 4) => h('div.waiting', { class: kind, role: 'status', 'aria-label': 'Cargando' }, Array.from({ length: n }, () => h('i')));
-const oops = (again, text = 'No hay conexión con el catálogo.') => h('div.none', { role: 'status' }, h('p.big', null, text), h('button.pill', { onclick: again }, icon('retry'), 'Reintentar'));
+const oops = (again, text = 'No hay conexión con el catálogo.') => h('div.none.oops', { role: 'status' }, h('p.big', null, text), h('button.pill', { onclick: again }, icon('retry'), 'Reintentar'));
 function loadInto(box, make, draw, wait = waiting()) { // pinta cuando llegan los datos; si fallan, deja reintentar. La promesa acaba con el primer intento
   const { signal } = page, turn = box.turn = {}, late = () => signal.aborted || box.turn !== turn; // si entre tanto se ha pedido otra cosa para el mismo sitio, manda la última
   const attempt = () => { fill(box, wait); return make(signal).then(x => { if (!late()) try { fill(box, draw(x)); } catch (e) { console.error(e); fill(box, oops(attempt, 'Esto no se ha podido mostrar.')); } }, e => { if (!late()) { console.warn(e?.message); fill(box, oops(attempt)); } }); }; return attempt();
@@ -1267,7 +1401,7 @@ const pickFile = (accept, fn) => { const i = h('input', { type: 'file', accept }
 const openBackup = () => pickFile('.json,.txt,application/json,text/plain', async f => useBackup(await f.text()));
 async function useBackup(text, force) {
   try {
-    const r = await restore(text, force), n = r.added + r.updated; here === 'inicio' ? render() : refresh(); completeAll();
+    const r = await restore(text, force), n = r.added + r.updated; redraw(); completeAll();
     const say = () => toast(n ? `Copia recuperada: ${[r.added && plural(r.added, 'ficha nueva', 'fichas nuevas'), r.updated && plural(r.updated, 'ficha cambiada', 'fichas cambiadas')].filter(Boolean).join(' y ')}` : 'Ya tenías todo lo de esa copia', n ? 'Deshacer' : '', async () => { await r.undo(); refresh(); });
     if (!r.newer) return say();
     const close = sheet('Hay cambios más nuevos', [h('p.say', null, `${plural(r.newer, 'ficha ha cambiado', 'fichas han cambiado')} aquí después de esa copia.`), jump('Volver a las de la copia', () => { close(); useBackup(text, true); }, 'again')], null, 'Dejar las de ahora'); $$('dialog[open]').pop().addEventListener('close', say, { once: true });
@@ -1296,8 +1430,9 @@ const tile = (x, sub, own) => h('a.tile', toWork(x), own ? cover(x) : tracked(x)
 const wall = (items, sub) => h('div.wall', null, items.map(x => tile(x, sub?.(x))));
 const dayBadge = d => h('time', { datetime: d }, h('b', null, String(+d.slice(8))), new Date(d + 'T12:00').toLocaleDateString('es', { month: 'short' }).replace('.', ''));
 const dates = rows => h('ul.dates', null, rows.map(([d, x, what]) => h('li', null, h('a', toWork(x), dayBadge(d), h('span.txt', null, h('b', null, x.title), h('span.s', null, what)), cover(x)))));
+const initials = name => name.split(/\s+/).map(w => w[0]).filter((_, i, l) => !i || i === l.length - 1).join('');
 function face(p, sub) {
-  const inside = [h('span.avatar', null, h('span', { 'aria-hidden': 'true' }, p.name.split(/\s+/).map(w => w[0]).filter((_, i, l) => !i || i === l.length - 1).join('')), p.photo ? h('img', { alt: '', loading: 'lazy', decoding: 'async', onload: e => e.target.classList.add('ok'), onerror: e => e.target.remove(), src: p.photo }) : ''), h('span.cap', null, h('b', null, p.name), sub ? h('span.s', null, sub) : '')];
+  const inside = [h('span.avatar', null, h('span', { 'aria-hidden': 'true' }, initials(p.name)), p.photo ? h('img', { alt: '', loading: 'lazy', decoding: 'async', onload: e => e.target.classList.add('ok'), onerror: e => e.target.remove(), src: p.photo }) : ''), h('span.cap', null, h('b', null, p.name), sub ? h('span.s', null, sub) : '')];
   return /^Q\d/.test(p.ref || '') ? h('a', { href: '#/persona/' + p.ref, onclick: () => { passing.set('persona/' + p.ref, p); } }, inside) : h('span.someone', null, inside);
 }
 const faces = (people, sub) => h('ul.strip.faces', null, people.map(p => h('li', null, face(p, sub?.(p)))));
@@ -1305,7 +1440,10 @@ const nameLinks = people => people.flatMap((p, i) => [i ? (i === people.length -
 function live(make, cls = '') { // trozo que se repinta solo cuando cambia tu lista, salvo mientras escribes en él
   const box = h('div', { class: cls }), draw = () => { if (box.contains(document.activeElement) && /^(TEXTAREA|INPUT)$/.test(document.activeElement.tagName)) return; fill(box, make()); }; box.draw = draw; draw(); page.parts.push(draw); return box;
 }
-const topBar = right => h('div.topbar', null, h('button.round.back', { 'aria-label': 'Volver', onclick: () => goBack() }, icon('back')), right || '');
+function topBar(right) { // al bajar, cuando el título de la página se esconde, pasa a la barra
+  const name = h('b', { 'aria-hidden': 'true' }), bar = h('div.topbar', null, h('button.round.back', { 'aria-label': 'Volver', onclick: () => goBack() }, icon('back')), name, right || '');
+  addEventListener('scroll', () => { const t = $('view').querySelector('h1'), gone = !!t && t.getBoundingClientRect().bottom < 60; if (gone) name.textContent = page.title; bar.classList.toggle('named', gone); }, { passive: true, signal: page.signal }); return bar;
+}
 /* ---------- Ficha: leerla entera y luego decidir ---------- */
 function viewWork(view, [type, ref]) {
   const seed = passing.get(`obra/${type}/${ref}`) || owned(ref) || { ref, type, title: '' }, following = seed.type === 'tv' && owned(ref)?.status === 'doing', top = h('div'), own = h('div'), body = h('div.body'), { signal } = page; let work = null; // si la estás viendo, primero los episodios
@@ -1340,7 +1478,7 @@ function bodyOf(w, following) {
   const facts = [['Dirección', w.type !== 'game' && w.directors.length && nameLinks(w.directors)], ['Creación', w.creators.length && nameLinks(w.creators)], ['Guion', w.writers.length && nameLinks(w.writers.slice(0, 4))], ['Música', w.music.length && nameLinks(w.music.slice(0, 3))], ['Desarrollo', w.developers.join(', ')], ['Edición', w.publishers.filter(p => !w.developers.includes(p)).slice(0, 4).join(', ')], ['Plataformas', w.platforms.length > 4 && w.platforms.join(', ')], ['Modos', w.modes.join(', ')], ['País', w.countries.slice(0, 4).join(', ')], ['Estreno', w.date && dayText(w.date)], ['En España', w.dateSpain && w.dateSpain !== w.date && dayText(w.dateSpain)], [word(w.type, 'Basado en', 'Basada en'), norm(w.basedOn) !== norm(w.title) && w.basedOn], ['Presupuesto', w.budget && bigMoney(w.budget)], ['Recaudación', w.boxOffice && bigMoney(w.boxOffice)]].filter(f => f[1]);
   const more = (name, make, sub) => { const inner = h('div'), box = section(name, inner); loadInto(inner, make, l => l.length > (sub ? 0 : 1) ? strip(l, sub || (x => x.ref === w.ref ? [x.year, 'estás aquí'].filter(Boolean).join(', ') : x.year)) : (box.remove(), ''), waiting('strip')); return box; };
   if (w.saga) out.push(more(w.saga.title, s => cached(`saga:${w.type}:${w.saga.ref}`, 30, z => fetchSaga(w.saga.ref, w.type, z), s)));
-  if (w.awards.length) { const rows = w.awards.map(a => h('li', null, icon('trophy'), h('span', null, a.name), a.year ? h('span.s', null, a.year) : '')), extra = rows.slice(4), btn = extra.length > 1 ? h('button.more', { onclick: () => { extra.forEach(r => { r.hidden = false; }); btn.remove(); } }, `Ver ${extra.length} premios más`) : ''; if (btn) extra.forEach(r => { r.hidden = true; }); out.push(section('Premios', h('ul.prizes.card', null, rows, btn ? h('li', null, btn) : ''))); }
+  if (w.awards.length) { const rows = w.awards.map(a => { const to = cupOf(a.ref), body = [icon('trophy'), h('span', null, a.name), h('span.s', null, a.year || '')]; return to ? h('li.to', null, h('a', { href: '#/premio/' + to }, body, icon('next'))) : h('li', null, body); }), extra = rows.slice(4), btn = extra.length > 1 ? h('button.more', { onclick: () => { extra.forEach(r => { r.hidden = false; }); btn.remove(); } }, `Ver ${extra.length} premios más`) : ''; if (btn) extra.forEach(r => { r.hidden = true; }); out.push(section('Premios', h('ul.prizes.card', null, rows, btn ? h('li', null, btn) : ''))); }
   out.push(more('Si te gusta, prueba con', s => cached('similar:' + w.ref, 30, z => fetchSimilar(w, z), s), x => x.reason));
   if (facts.length) out.push(section('Detalles', h('dl.facts.card', null, facts.flatMap(([k, v]) => [h('dt', null, k), h('dd', null, v)]))));
   const soon = (w.dateSpain || w.date) > iso() && (w.dateSpain || w.date), day = d => d.replace(/-/g, ''), after = d => { const t = new Date(d + 'T12:00'); t.setDate(t.getDate() + 1); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
@@ -1421,7 +1559,7 @@ function pickDays(item) {
 }
 /* ---------- Personas ---------- */
 function viewPerson(view, [ref]) {
-  const seed = passing.get('persona/' + ref), box = h('div'); view.append(topBar(), box); let { role, by } = page.memory[ref] ||= { role: '', by: 'fame' }; page.title = seed?.name || seed?.title || ''; page.dock = () => navBar('buscar');
+  const seed = passing.get('persona/' + ref), box = h('div'); view.append(topBar(), box); let { role, by } = page.memory[ref] ||= { role: '', by: 'fame' }; page.title = seed?.name || seed?.title || ''; page.dock = () => navBar('inicio');
   const head = (name, photo, ...info) => h('header.who', null, face({ name: name || '·', photo }).firstChild, h('div', null, name ? title(name) : waiting('name', 1), info));
   return loadInto(box, s => cached('persona:' + ref, 21, z => fetchPerson(ref, z), s), p => {
     page.title = p.name; const rough = /-00/, whole = d => rough.test(d) ? d.slice(0, 4) : dayText(d), age = (a, b) => { const x = new Date(a), y = b ? new Date(b) : new Date(); return y.getFullYear() - x.getFullYear() - (y.getMonth() < x.getMonth() || (y.getMonth() === x.getMonth() && y.getDate() < x.getDate()) ? 1 : 0); }, list = h('div'), roles = [...new Set(p.works.flatMap(w => w.roles))];
@@ -1433,44 +1571,186 @@ function viewPerson(view, [ref]) {
   }, [head(page.title, seed?.photo || seed?.thumb), waiting('text', 5)]);
 }
 
-/* ---------- El buscador: arriba en Inicio y en Explorar, y responde ahí mismo ---------- */
+/* ---------- Galas: lee los premios de una página de Wikipedia en inglés ---------- */
+const plainWiki = s => { // quita notas, comentarios y plantillas de adorno; deja enlaces y cursivas
+  s = s.replace(/<!-{2}[\s\S]*?-->/g, '').replace(/<ref[^>]*\/>/gi, '').replace(/<ref[\s\S]*?<\/ref>/gi, '').replace(/<(s|del|strike)\b[^>]*>[\s\S]*?<\/\1>/gi, '').replace(/<br\s*\/?>/gi, ' ').replace(/&nbsp;|&#160;/g, ' ').replace(/&ndash;|\{\{\s*(?:spaced )?(?:nd|ndash|en dash|snd|spnd|spndash|dash)\s*\}\}/gi, ' – ').replace(/&mdash;|\{\{\s*mdash\s*\}\}/gi, ' – ').replace(/&amp;/g, '&').replace(/\{\{\s*(?:double[- ]?dagger|ddagger)[^{}]*\}\}|‡/gi, '‡').replace(/\{\{\s*(?:nbsp|space|spaces|clear|-|efn|refn|sfn|cref|dagger|abbr|small|pipe|!)[^{}]*\}\}/gi, ' ');
+  s = s.replace(/\{\{\s*(?:ill|interlanguage link)\s*\|([^{}]*)\}\}/gi, (_, a) => { const p = a.split('|').filter(x => !/^\s*(?:nobold|lt|preserve|italic|v|vertical-align|short|quote|s|display)\s*=/.test(x) || /^\s*lt\s*=/.test(x)), lt = /\blt\s*=\s*([^|]+)/.exec(a)?.[1], pos = p.filter(x => !/^\s*\w+\s*=/.test(x)); return `[[:${(pos[1] || 'en').trim()}:${(pos[2] || pos[0]).trim()}|${(lt || pos[0]).trim()}]]`; });
+  for (let n = 0; n < 4; n++) s = s.replace(/\{\{\s*(?:nowrap|nobr|lang\|[a-z-]+|noitalic|small|resize\|[^|{}]*|sort\|[^|{}]*|center|nobold|smaller|okina|transl\|[a-z-]+)\s*\|([^{}]*)\}\}/gi, '$1').replace(/\{\{[^{}]*\}\}/g, ' ');
+  return s.replace(/<\/?(?:small|span|div|center|nowiki|b|i|big|u|sup|sub)[^>]*>/gi, ' ');
+};
+const wikiName = s => s.replace(/\[\[(?:[^\[\]|]*\|)?([^\[\]|]*)\]\]/g, '$1').replace(/'{2,}/g, '').replace(/\s+/g, ' ').trim();
+function readLine(raw) { // una candidatura: { win, works, who, role, song, land, text }; who son los nombres, con su enlace si lo tienen
+  let s = plainWiki(raw); const win = /‡/.test(s) || /^[\s*:]*'{3}/.test(s) || /'''''/.test(s); s = s.replace(/‡/g, ' ').replace(/^[\s*:#]+/, '').replace(/'{5}/g, "''").replace(/'{3}/g, '').replace(/\s+/g, ' ').trim(); if (!s || /^\W*(?:tb[acd]|to be (?:announced|confirmed|determined))\b/i.test(s)) return null;
+  const links = [], works = [], plainText = x => wikiName(x.replace(/§(\d+)§/g, (_, i) => links[i].n)).replace(/‹(.*?)›/g, '«$1»');
+  s = s.replace(/\[\[:?([^\[\]|]+)(?:\|([^\[\]]*))?\]\]/g, (_, t, n) => { links.push({ t: t.trim().replace(/_/g, ' '), n: wikiName(n || t).replace(/^:?[a-z]{2,3}:/, '') }); return '§' + (links.length - 1) + '§'; }); // los enlaces, a buen recaudo: llevan paréntesis y comas dentro
+  s = s.replace(/[;,.–—-]?\s*(?:\(|from (?:the|a|an|his|her) [^¦]*?)?\b(?:based (?:up)?on|adapted from|adaptation of|from (?:the|a|an|his|her) (?:\w+ )?(?:novel|play|story|book|short story|memoir|article|musical|stage)|from (?:writings|articles?|letters))\b.*$/i, ''); // la novela o la obra en que se basa no compite
+  s = s.replace(/(\p{Lu}[\p{L}.'’-]*) ["“]([^"“”]{2,24})["”](?= \p{Lu})/gu, '$1 ‹$2›'); // un apodo entre comillas no es una canción
+  if (!/["“]/.test(s)) s = s.replace(/ from '{2}[^']+'{2} by .*$/, ''); // «guion de Fulano, from Libro by Autor»: quien compite es Fulano
+  const rest = s.replace(/''(.+?)''(?!')/g, (_, x) => { const l = /§(\d+)§/.exec(x); works.push({ t: l ? links[l[1]].t : '', n: plainText(x) }); return ' ¦' + (works.length - 1) + '¦ '; }).replace(/\s+/g, ' ');
+  const early = /\bas ([^¦]+?) (?:in|on) ¦/i.exec(rest)?.[1], role = early || /¦\s*(?:\([^)]*\)\s*)?,?\s*(?:cast )?as (.+)$/i.exec(rest)?.[1]?.replace(/\s*\([^()]*\)\s*$/, ''), signed = /["”]\s*\(([^()]*§[^()]*)\)/.exec(rest)?.[1], quoted = /["“]([^"“”]+)["”]/.exec(rest)?.[1], land = /¦\s*\(([^)]*)\)/.exec(rest)?.[1], bare = (early ? rest.replace(/\bas [^¦]+? (?:in|on) ¦/i, '¦') : role ? rest.slice(0, rest.search(/¦\s*(?:\([^)]*\)\s*)?,?\s*(?:cast )?as /i) + 1).replace(/(?:cast )?as $/i, '') : rest).replace(/¦\d+¦/g, ' ¦ ').replace(/["“][^"“”]*["”]/g, ' ¦ ').replace(/\([^()]*\)/g, ' ');
+  const who = (signed ? signed + ' – ' + bare : bare).split(/\s*(?:¦|[–—:;,/•]|\band\b|&|\bwith\b|\bfrom\b|\bfor\b|\bby\b| - )\s*/).map(x => { const l = /§(\d+)§/.exec(x); return l ? links[l[1]] : { t: '', n: x.replace(/[()\[\]]/g, '').replace(/‹(.*?)›/g, '«$1»').trim() }; }).filter(x => x.n.length > 1);
+  return { win, works, who, role: role ? plainText(role).replace(/[\s,;]*(?:and|&|\/)?\s*¦\d+¦\s*,?\s*(?:as\s)?/g, ' / ').replace(/\s+/g, ' ').replace(/^ ?\/ | \/ ?$/g, '').trim() : '', song: quoted ? plainText(quoted) : '', land: land ? plainText(land) : '', text: plainText(rest.replace(/¦(\d+)¦/g, (_, i) => '«' + works[i].n + '»')) };
+}
+function readGala(text) { // [{ link, label, rows }] de las tablas con {{Award category}}
+  text = text.replace(/^\s*\*+\s*<(s|del|strike)\b[^\n]*$/gim, ''); const out = [], marks = [...text.matchAll(/\{\{\s*award\s?category\s*\|/gi)], shut = [...text.matchAll(/<!-{2}[\s\S]*?-->/g)].map(m => [m.index, m.index + m[0].length]);
+  marks.forEach((m, i) => { if (shut.some(([a, b]) => m.index > a && m.index < b)) return; let at = m.index + m[0].length, deep = 2, from = at; for (; at < text.length && deep; at++) { if (text.startsWith('{{', at)) { deep += 2; at++; } else if (text.startsWith('}}', at)) { deep -= 2; at++; } } const head = text.slice(from, at - 2).replace(/^(?:\{\{[^{}]*\}\}|[^|\[\]]*)\|/, ''), l = /\[\[([^\[\]|]+)(?:\|([^\[\]]*))?\]\]/.exec(head);
+    const body = text.slice(at, marks[i + 1]?.index ?? text.length).split(/\n(?:\|\}|==)/)[0], rows = body.split('\n').filter(x => /^\s*\*/.test(x)).map(x => { const r = readLine(x); return r && { ...r, deep: /^\s*\*\*/.test(x) }; }).filter(Boolean); if (rows.some(r => r.deep) && !rows[0].deep) rows.forEach(r => { r.win = !r.deep; }); // la ganadora va fuera y las demás, dentro
+    out.push({ link: l ? l[1].trim() : '', label: wikiName(plainWiki(head)), rows }); }); return out;
+}
+
+/* ---------- Premios: cada gala entera, por categoría y por año ---------- */
+const GALAS = [ // main: la categoría que da nombre al año; page: su página en la Wikipedia en inglés, para enterarse sola de la próxima gala
+  { id: 'oscar', name: 'Óscar', what: 'Cine', kinds: ['movie'], main: 'pelicula', hue: 84, page: n => nth(n) + ' Academy Awards' },
+  { id: 'goya', name: 'Goya', what: 'Cine español', kinds: ['movie'], main: 'pelicula', hue: 40, page: n => nth(n) + ' Goya Awards' },
+  { id: 'globos', name: 'Globos de Oro', what: 'Cine y series', kinds: ['movie', 'tv'], main: 'pelicula-drama', hue: 66, page: n => nth(n) + ' Golden Globe Awards' },
+  { id: 'emmy', name: 'Emmy', what: 'Series', kinds: ['tv'], main: 'drama', hue: 300, page: n => nth(n) + ' Primetime Emmy Awards' },
+  { id: 'tga', name: 'The Game Awards', what: 'El juego del año', kinds: ['game'], main: 'juego', hue: 268, page: n => 'The Game Awards ' + n },
+  { id: 'bafta', name: 'BAFTA', what: 'Cine británico', kinds: ['movie'], main: 'pelicula', hue: 20, page: n => nth(n) + ' British Academy Film Awards' },
+  { id: 'baftajuegos', name: 'BAFTA de videojuegos', what: 'Academia británica', kinds: ['game'], main: 'juego', hue: 12, page: n => nth(n) + ' British Academy Games Awards' },
+  { id: 'cannes', name: 'Cannes', what: 'Palma de Oro', kinds: ['movie'], main: 'pelicula', hue: 145 }, { id: 'venecia', name: 'Venecia', what: 'León de Oro', kinds: ['movie'], main: 'pelicula', hue: 355 },
+  { id: 'berlin', name: 'Berlín', what: 'Oso de Oro', kinds: ['movie'], main: 'pelicula', hue: 235 }, { id: 'donostia', name: 'San Sebastián', what: 'Concha de Oro', kinds: ['movie'], main: 'pelicula', hue: 200 }
+];
+const nth = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th'), andList = l => l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + (/^(i|hi(?!e))/i.test(l.at(-1)) ? ' e ' : ' y ') + l.at(-1), many = x => x === undefined || x === -1 ? [] : [].concat(x);
+function thumbOf(code, width = 250) { // de qué almacén sale cada imagen: Wikipedia en inglés, Commons o Steam. width 0: el original
+  const kind = code[0], name = code.slice(1); if (kind === 's') return `https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/${name}/library_600x900.jpg`; if (kind === 'c') return commonsPhoto(name, width); if (kind !== 'e' || !/\.(jpe?g|png|webp|gif)$/i.test(name)) return '';
+  const hash = md5(name), safe = encodeURIComponent(name), at = `${hash[0]}/${hash.slice(0, 2)}/${safe}`; return width ? `https://thumb.wikimedia.org/wikipedia/en/thumb/${at}/${width}px-${safe}` : `https://upload.wikimedia.org/wikipedia/en/${at}`;
+}
+const CUPS = { oscar: '102427:pelicula 103360:direccion 103916:actor 103618:actriz 504298:historia 107258:guion-adaptado 277751:produccion 131520:fotografia 393686:efectos 830079:sonido 1324407:corto 917808:corto-animado 501004:ayudante 488651:musica 112243:cancion 281939:montaje 498690:baile 106291:actor-reparto 106301:actriz-reparto 41417:guion-original 1425151:corto-documental 111332:documental 277536:vestuario 6641657:internacional 105304:internacional 6641659:internacional 6641661:internacional 6641662:internacional 6641663:internacional 488645:edicion-sonido 6641668:internacional 6641669:internacional 16155813:internacional 6641671:internacional 6641673:internacional 6641675:internacional 6641677:internacional 16155825:internacional 6641678:internacional 6641680:internacional 487136:maquillaje 106800:animacion 137423654:casting', goya: '1467554:pelicula 1540553:direccion 1520004:actor 1379415:actriz 1367639:actor-reparto 429700:actriz-reparto 2634446:guion-original 2735625:iberoamericana 2463743:fotografia 2000087:montaje 2057262:sonido 2327984:musica 2000127:arte 2000095:vestuario 3394364:maquillaje 3394360:direccion-produccion 979210:efectos 2463699:guion-adaptado 1390226:direccion-novel 2634461:animacion 3395001:corto 2418096:europea 3394084:corto-documental 2708642:actor-revelacion 2634221:actriz-revelacion 3394774:corto-animado 3394790:cancion 3394369:documental', globos: '1011509:pelicula-drama 586356:direccion 593098:actor-drama 463085:actriz-drama 723830:actor-reparto 822907:actriz-reparto 849124:guion 1422140:musica 1534906:actor-revelacion 1291221:actriz-revelacion 2856444:extranjera-inglesa 387380:internacional 181883:actor-comedia 1011564:actriz-comedia 670282:pelicula-comedia 1534897:documental 878902:animacion 124316689:taquilla 1472235:cancion 1255198:serie-drama 596294:serie-comedia 265435:miniserie 131445515:monologo 1257493:actor-serie-drama 1257501:actriz-serie-drama 138996:actor-serie-comedia 1255210:actriz-serie-comedia 251542:actor-miniserie 673229:actriz-miniserie 911797:actor-reparto-serie 1259395:actriz-reparto-serie 137572056:podcast', emmy: '7243506:telefilme 989438:drama 7243517:variedades 2110156:comedia 19880988:serie-nueva 20858220:programa 3045762:guion-comedia 3123491:guion-drama 989442:actor-comedia 1287335:actriz-comedia 989439:actor-drama 989445:actriz-drama 1285970:actor-reparto-comedia 989450:actriz-reparto-comedia 1286639:actor-reparto-drama 1285504:actriz-reparto-drama 1277961:direccion-comedia 583972:direccion-drama 107548735:actor-miniserie 989447:actriz-miniserie 25021464:variedades 20714679:miniserie 989453:actor-miniserie 3403229:direccion-miniserie 3403230:guion-miniserie 107548713:actor-reparto-miniserie 107548737:actriz-reparto-miniserie 530923:actor-invitado-comedia 2981152:actriz-invitada-comedia 28445711:variedades 2604800:actor-invitado-drama 3062632:actriz-invitada-drama 7243514:concurso 25021475:variedades 945887:actor-reparto-miniserie 989449:actriz-reparto-miniserie', tga: '78762377:juego 18642757:direccion 104117227:interpretacion', bafta: '2663714:britanica 139184:pelicula 511553:documental 338757:corto 400007:actor 687123:actriz 787065:guion 508166:produccion 778870:fotografia 787104:vestuario 4834543:revelacion 787131:direccion 548389:actor-reparto 787123:actriz-reparto 787089:guion 787145:montaje 787098:musica 739633:sonido 4834542:corto-animado 918617:maquillaje 787127:efectos 2925687:internacional 41375:guion-original 739694:guion-adaptado 569979:debut 918660:estrella 240201:animacion 84567890:casting 133252175:infantil', baftajuegos: '16969671:juego 707291:accion 336434:jugabilidad 30594677:britanico 19650442:multijugador 19650347:debut 19650475:interpretacion 19650349:diseno 116922536:familiar 62761029:mas-alla 30634724:tecnico 5322942:publico 111945885:protagonista 111945911:reparto 117231174:publico 116980731:animacion 62757821:arte 117101316:sonido 116922481:en-activo 116948016:musica 62756963:narrativa 111328727:propiedad', cannes: '179808:pelicula 164200:jurado 510175:direccion 840286:actriz 586140:actor 978420:guion 844804:gran-premio', venecia: '2089918:actriz 2089923:actor 1337827:direccion 3405119:guion 209459:pelicula 944480:gran-premio 20001886:jurado 1060024:mastroianni', berlin: '154590:pelicula 706031:direccion 376834:actriz 819973:actor 664212:gran-premio 105786956:jurado 2285851:guion 110961984:protagonista 110961983:reparto', donostia: '775086:pelicula 608967:direccion 610152:actriz 610136:actor 108857021:protagonista 110845543:reparto' }; // de cada galardón de Wikidata a su categoría de aquí, para enlazar desde las fichas; lo escribe indice.mjs
+let cups; const cupOf = ref => { if (!ref) return ''; cups ||= new Map(Object.entries(CUPS).flatMap(([id, l]) => l.split(' ').map(x => { const [q, key] = x.split(':'); return ['Q' + q, id + '/' + key]; }))); return cups.get(ref) || ''; };
+const prizeData = new Map(), KIND_LETTER = { m: 'movie', t: 'tv', g: 'game' };
+async function prizeOf(p, signal) { // el archivo de cada premio se baja la primera vez que entras, y después vale sin conexión
+  const look = d => { d.asking ||= (async () => { for (let i = 0; i < 4 && await newGala(p, d); i++) refresh(); })().catch(() => {}).finally(() => { d.asking = null; }); return d; }; if (prizeData.has(p.id)) return look(prizeData.get(p.id)); // la app puede llevar días abierta: cada vez que entras se mira si ya hay algo nuevo
+  const d = await grab(ownFile(`premio-${p.id}.json`), 'json', signal, { wait: 4e4 }), works = [], people = [], names = d.names = new Map();
+  d.work = i => works[i] ||= (([ref, title, year, k, img = '']) => ({ ref, type: KIND_LETTER[k] || p.kinds[0], title, year: year ? String(year) : '', get thumb() { return img[0] === 't' ? '' : thumbOf(img); }, get cover() { return /^[es]/.test(img) ? thumbOf(img, 0) : ''; } /* muchos carteles miden menos de 250 y no tienen miniatura: entonces, el original */, tvmaze: img[0] === 't' ? img.slice(1) : '' }))(d.obras[i]);
+  d.person = i => people[i] ||= (([ref, name, img]) => ({ ref, name, photo: img ? commonsPhoto(img) : '' }))(d.gente[i]);
+  d.read = e => ({ works: many(e[0]).map(d.work), people: many(e[1]).map(d.person), text: e[2] || '', song: e[3] || '' });
+  d.label = n => { if (!names.size) for (const g of d.galas) { const y = g[1].slice(0, 4), twins = d.galas.filter(x => x !== g && x[1].slice(0, 4) === y); names.set(g[0], !twins.length ? y : g[1].length < 10 || twins.some(x => x[1].slice(5, 7) === g[1].slice(5, 7)) ? `${y} (${g[0]}.ª)` : `${y} (${new Date(g[1] + 'T12:00').toLocaleDateString('es', { month: 'long' })})`); } return names.get(n); }; // en 1930 hubo dos Óscar; en 1949, dos BAFTA el mismo día
+  prizeData.set(p.id, d); return look(d);
+}
+async function newGala(p, d) { // lo que el archivo aún no sabe se lee de Wikipedia: quién ganó la última gala y, medio año después, los nominados de la siguiente
+  const last = d.galas[0], boards = Object.values(last[2]).flat(), won = boards.filter(b => b[1]).length, days = (Date.now() - Date.parse(last[1])) / 864e5, next = days > 200, n = last[0] + (next ? 1 : 0);
+  if (!p.page || !d.lee || !next && !(days >= 0 && won < boards.length && (!won || days < 10))) return false; // aún no se ha entregado, o ya se sabe todo
+  const key = `gala:${p.id}:${n}`, kept = (await getRow('cache', key).catch(() => null))?.value, age = kept?.date ? (Date.now() - Date.parse(kept.date)) / 864e5 : -1, whole = kept?.boards.length && kept.boards.every(b => b[1]); // lo leído vale medio día; si la gala es estos días y faltan ganadores, una hora; y si ya se sabe todo, dos meses
+  const g = await cached(key, kept?.thin || !whole && age >= 0 && age < 4 ? 0.04 : whole && age > 10 ? 60 : 0.5, async s => { const j = await wiki(ENW, { action: 'query', prop: 'revisions', rvprop: 'content', rvslots: 'main', redirects: 1, titles: p.page(n) }, s), text = j.query.pages[0]?.revisions?.[0].slots.main.content || ''; return galaCards(d, readGala(text), galaDate(text), s); }), sign = JSON.stringify(g); if (!g?.boards.length || d.sign === sign || d.galas[0] !== last) return false; d.sign = sign;
+  const put = (list, row, key) => { let i = list.findIndex(x => x[0] && x[0] === key); if (i < 0) i = list.push(row) - 1; return i; }, res = {};
+  for (const [key, wins, rows] of g.boards) (res[key] ||= []).push(['', wins, ...rows.map(r => [r.w.length ? r.w.map(w => put(d.obras, w, w[0])) : -1, r.p.length ? r.p.map(x => put(d.gente, x, x[0])) : -1, r.text, r.song])]); if (next) d.galas.unshift([n, g.date || String(+last[1].slice(0, 4) + 1), res]); else { const fresh = Object.keys(res).filter(k => !last[2][k] || res[k].some(b => b[1])); if (!fresh.length) return false; for (const k of fresh) last[2][k] = res[k]; if (g.date) last[1] = g.date; }
+  d.names.clear(); d.turn = (d.turn || 0) + 1; return true;
+}
+async function galaCards(d, boards, date, signal) { // de los enlaces de la página a nuestras fichas
+  const byName = new Map(Object.entries(d.lee).flatMap(([k, key]) => [k, ...k.split('|')].filter(Boolean).map(x => [x.toLowerCase(), key]))), catOf = b => [b.link + '|' + b.label, b.link, b.label].map(x => byName.get(x.toLowerCase())).find(Boolean); // de un año a otro cambian el enlace o el nombre, casi nunca los dos
+  boards = boards.filter(b => b.rows.length && catOf(b)); if (!boards.length) return { boards: [], date }; const every = boards.flatMap(b => b.rows.flatMap(r => [...r.works, ...r.who])), linked = new Map(every.filter(x => x.t).map(x => [x.n, x.t])); for (const x of every) x.t ||= linked.get(x.n) || ''; /* un título repetido va sin enlace la segunda vez */ const titles = [...new Set(boards.flatMap(b => b.rows.flatMap(r => [...r.works, ...r.who].map(x => x.t))).filter(t => t && !/^[a-z]{2,3}:/.test(t)))], q = {};
+  for (let i = 0; i < titles.length; i += 50) { const some = titles.slice(i, i + 50), { query } = await wiki(ENW, { action: 'query', prop: 'pageprops', ppprop: 'wikibase_item', redirects: 1, titles: some.join('|') }, signal), to = new Map(some.map(t => [t, t])); for (const k of ['normalized', 'redirects']) for (const x of query[k] || []) for (const [a, b] of to) if (b === x.from) to.set(a, x.to); const by = new Map(query.pages.map(x => [x.title, x.pageprops?.wikibase_item])); for (const [a, b] of to) q[a] = by.get(b); }
+  const cards = await dress(await cardsOf(Object.values(q).filter(Boolean), signal), signal), of = new Map(cards.map(c => [c.ref, c])), clean = r => r.who.filter(x => of.get(q[x.t])?.type === 'person' || !x.t && /^\p{Lu}/u.test(x.n) && !/^(?:(?:music|lyrics?|words|songs?|stor(?:y|ies)|original|screen|screenplay|production|set|costume|producers?|based|co-written|orchestral|adaptation|sound)\b|in )/i.test(x.n)), landed = key => d.galas.slice(0, 3).some(g => g[2][key]?.some(b => b.slice(2).some(e => e[2])));
+  return { date, thin: !!cards.partial, boards: boards.map(b => { const key = catOf(b), kind = d.cats.find(c => c[0] === key)?.[3]; const rows = b.rows.map(r => ({ win: r.win, w: r.works.map(w => { const c = of.get(q[w.t]); return c && c.type !== 'person' ? [c.ref, c.title, +c.year || 0, c.type[0], c.type === 'tv' && c.tvmaze ? 't' + c.tvmaze : codeOf(c.thumb)] : ['', w.n]; }).slice(0, 3), p: kind === 'persona' ? clean(r).map(x => { const c = of.get(q[x.t]); return c ? [c.ref, c.title, codeOf(c.thumb).slice(1)] : ['', x.n]; }) : [], text: kind === 'persona' ? r.role : kind === 'obra' ? landed(key) ? landIn(r.land) : '' : andList(clean(r).map(x => of.get(q[x.t])?.title || x.n)), song: kind === 'cancion' ? r.song : '' })).filter(r => r.w.some(w => w[1]) || r.p.length || r.text || r.song).sort((a, b) => b.win - a.win); return [key, rows.filter(r => r.win).length, rows]; }).filter(b => b[2].length) };
+}
+let landNames; function landIn(text) { // «Norway» -> «Noruega»; si no es un país, se queda como está
+  if (!landNames) { landNames = { 'Czech Republic': 'República Checa', 'Ivory Coast': 'Costa de Marfil', Palestine: 'Palestina', Turkey: 'Turquía', 'Bosnia and Herzegovina': 'Bosnia y Herzegovina', 'Hong Kong': 'Hong Kong' }; const en = new Intl.DisplayNames('en', { type: 'region' }), es = new Intl.DisplayNames('es', { type: 'region' }); for (let i = 0; i < 676; i++) { const k = String.fromCharCode(65 + i / 26, 65 + i % 26), n = en.of(k); if (n !== k) landNames[n] ||= es.of(k); } }
+  const l = (text || '').split(/\s*(?:\/|,|\band\b)\s*/); return landNames[text] || (l.every(x => landNames[x]) ? andList(l.map(x => landNames[x])) : text || '');
+}
+const codeOf = thumb => { const steam = /steam\/apps\/(\d+)\//.exec(thumb || ''), m = /\/wikipedia\/(en|commons)\/(?:thumb\/)?[0-9a-f]\/[0-9a-f]{2}\/([^/?]+)/.exec(thumb || ''); return steam ? 's' + steam[1] : m ? (m[1] === 'en' ? 'e' : 'c') + decodeURIComponent(m[2]) : ''; };
+function galaDate(text) { // {{Start date|2027|3|14}}, «March 14, 2027» o «14 March 2027», y lo que venga detrás da igual; si aún no dice el día, no hay fecha
+  const line = (/^\s*\|\s*date\s*=([\s\S]*?)\n\s*(?:\||\}\})/im.exec(text)?.[1] || '').replace(/<!-{2}[\s\S]*?-->|&nbsp;/g, ' ').split('<ref')[0], t = /\|(\d{4})\|(\d{1,2})\|(\d{1,2})/.exec(line), w = /\b([a-z]{3})[a-z]* (\d{1,2})(?: ?[–-] ?\d{1,2})?,? (\d{4})|\b(\d{1,2}) ([a-z]{3})[a-z]* (\d{4})/i.exec(line);
+  const [y, m, d] = t ? t.slice(1) : w ? [w[3] || w[6], 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf((w[1] || w[5]).toLowerCase()) / 3 + 1, w[2] || w[4]] : [], day = [y, String(m).padStart(2, '0'), String(d).padStart(2, '0')].join('-'); return isDay(day) ? day : '';
+}
+
+/* Piezas: una candidatura es una portada o una cara; la que gana lleva su marca */
+function portrait(p) { return h('span.cover.photo', null, h('b', { 'aria-hidden': 'true' }, initials(p.name)), p.photo ? h('img', { alt: '', loading: 'lazy', decoding: 'async', onload: e => { e.target.classList.add('ok'); e.target.parentNode.classList.add('has'); }, onerror: e => e.target.remove(), src: p.photo }) : ''); }
+const both = l => l.length > 1 && / y /.test(l.join()) ? l.slice(0, -1).join(', ') + ', y ' + l.at(-1) : andList(l); // dos premiados a la vez, y uno de ellos son dos personas
+const winner = r => r.people.length ? andList(r.people.map(x => x.name)) : r.song ? `«${r.song}»` : andList(r.works.map(x => x.title)) || r.text; // cómo se nombra a quien gana
+function entrant(d, e, kind, { win, lead = '', name, year } = {}) { // name: la categoría, si es ella la que titula; year: la fecha, sobre la portada
+  const r = d.read(e), w = r.works[0], p = kind === 'persona' && r.people[0], sub = [name ? winner(r) : lead, name ? lead : p || r.song ? andList(r.works.map(x => x.title)) : w && (kind === 'oficio' || kind === 'obra') ? r.text : ''].filter(Boolean).join(' · '), [y, month] = (year || '').split(/ \(|\)/);
+  const link = p ? p.ref && { href: '#/persona/' + p.ref, onclick: () => { passing.set('persona/' + p.ref, p); } } : w?.ref && toWork(w), pic = p ? portrait(p) : w ? tracked(w) : h('span.cover.bare', null, h('b', null, r.text));
+  return h('div.entry', { class: win ? 'win' : '' }, h(link ? 'a' : 'span', link || null, h('span.shot', null, pic, y ? h('time', { 'aria-hidden': 'true' }, h('b', null, y), month ? month.slice(0, 3) : '') : '', win ? h('i.cup', { role: 'img', 'aria-label': 'Ganador' }, icon('trophy')) : ''), h('span.cap', null, h('b', null, name || winner(r)), sub || year ? h('span.s', null, year ? h('span.sr', null, sub ? year + ' · ' : year) : '', sub) : '')), p && w?.ref ? h('a.mini', { ...toWork(w), 'aria-label': w.title }, tracked(w)) : '');
+}
+const contest = (d, boards, kind) => boards.map(b => [b[0] ? h('h3.in', null, b[0]) : '', h('ul.strip.entries', null, b.slice(2).map((e, i) => h('li', null, entrant(d, e, kind, { win: i < b[1] }))))]);
+const winnersOf = boards => boards.flatMap(b => b.slice(2, 2 + b[1]).map(e => [e, b[0] === 'Premio único' ? '' : b[0]])), glow = (view, p) => { view.classList.add('lit'); view.style.setProperty('--lit', `oklch(.5 .11 ${p.hue})`); view.style.setProperty('--field', `oklch(.36 .07 ${p.hue})`); };
+const shortName = c => capital(c[1].replace(/^.+ al? (?:la )?(?=mejor )/i, '')); // «Oso de Plata a la mejor dirección», bajo una portada, es «Mejor dirección»
+const prizeCards = list => h('ul.strip.trophies', null, list.map(p => h('li', null, h('a', { href: '#/premio/' + p.id, style: `--h:${p.hue}` }, icon('trophy'), h('b', null, p.name), h('span.s', null, p.what)))));
+const prizesFor = q => { // «los Óscar», «premios goya», «globo de oro», «palma de oro», «oscar 1994» u «oscar mejor actor»
+  const one = s => plain(s).replace(/s(?= |$)/g, ''), t = one(q).replace(/^(?:(?:lo|la|el|de|del|premio|gala|festival) )+/, ''); if (t.length < 3) return []; if (t === 'premio') return GALAS;
+  return GALAS.filter(p => (' ' + one(p.name)).includes(' ' + t) || [p.name, p.id, / de oro$/i.test(p.what) ? p.what : p.id].map(one).some(n => n.startsWith(t) || t.startsWith(n + ' ') && /\d{4}|mejor|premi|gala|nomin|ganad|pelicula|serie|juego|act(or|riz)/.test(t.slice(n.length))));
+};
+const eraOf = g => Math.floor(+g[1].slice(0, 4) / 10) * 10, byEra = (l, m, draw) => { const all = [...new Set(l.map(eraOf))]; return all.length > 2 ? picks('Década', [[0, 'Todas'], ...all.map(x => [x, decadeName(x)])], m.from, v => { m.from = v; draw(); }, 'thin') : ''; };
+function standouts(d, g, cats = d.cats) { // lo que más premios se lleva en una gala o, si aún no se ha entregado, lo que más nominaciones tiene
+  const tally = new Map(); for (const c of cats) for (const b of g[2][c[0]] || []) b.slice(2).forEach((e, i) => { for (const w of new Set(many(e[0]))) if (d.obras[w][0]) { const t = tally.get(w) || { wins: 0, all: 0 }; t.all++; if (i < b[1]) t.wins++; tally.set(w, t); } });
+  const best = [...tally].filter(([, t]) => t.wins > 1 || t.all > 2).sort((a, b) => b[1].wins - a[1].wins || b[1].all - a[1].all).slice(0, 10); return { films: [...tally.keys()], row: best.length > 1 ? strip(best.map(([i]) => d.work(i)), x => { const t = best.find(([i]) => d.work(i) === x)[1]; return [t.wins ? plural(t.wins, 'premio', 'premios') : '', t.all > t.wins ? plural(t.all, 'nominación', 'nominaciones') : ''].filter(Boolean).join(', '); }) : '' };
+}
+
+function viewPrize(view, [id, part = '']) {
+  const p = GALAS.find(x => x.id === id); if (!p) { location.replace('#/inicio'); return; } page.title = p.name; page.dock = () => navBar('inicio'); glow(view, p); const box = h('div'); view.append(topBar(), box);
+  return loadInto(box, s => prizeOf(p, s), d => { const paint = part === '' ? hub : /^\d+$/.test(part) ? gala : category; let shown = d.turn; page.parts.push(remark, () => { if (d.turn !== shown && scrollY < 200) { shown = d.turn; fill(box, paint(p, d, part)); } }); /* si ya vas leyendo por abajo, no se mueve: la verás al volver */ return paint(p, d, part); }, [h('header.plain-head.prize', null, title(p.name)), waiting('wall', 9)]);
+}
+function hub(p, d) { // la portada de un premio
+  const last = d.galas[0], first = d.galas.at(-1), m = page.memory[p.id] ||= { by: 'cat', from: 0 }, body = h('div'), lead = leadOf(d), main = lead === 'Series' ? 'serie-drama' : p.main, said = new Set();
+  const row = c => { const at = d.galas.find(x => x[2][c[0]] && winnersOf(x[2][c[0]]).length), l = at ? winnersOf(at[2][c[0]]).map(([e]) => d.read(e)) : [], inside = c[1].replace({ Drama: / en serie dramática$/, Comedia: / en serie de comedia$/, 'Miniserie y telefilme': / en miniserie o telefilme$/ }[c[2]] || /$^/, ''); const face = l[0] && (c[3] === 'persona' && l[0].people[0] ? portrait(l[0].people[0]) : l[0].works[0] ? cover(l[0].works[0]) : h('span.cover.bare', null, h('b', null, l[0].text))); return h('li', null, h('a', { href: `#/premio/${p.id}/${c[0]}` }, h('span', null, h('b', null, inside), l.length ? h('span.s', null, `${d.label(at[0])}: ${both([...new Set(l.map(winner))])}`) : ''), face || h('span.cover'), icon('next'))); };
+  const year = g => { const key = g[2][main] ? main : d.cats.find(c => g[2][c[0]] && c[3] === 'obra')?.[0] || Object.keys(g[2])[0], top = winnersOf(g[2][key])[0]?.[0] || g[2][key][0][2], w = top && d.read(top).works[0]; return h('a.tile', { href: `#/premio/${p.id}/${g[0]}` }, w ? cover(w) : h('span.cover.bare', null, h('b', null, d.label(g[0]))), h('span.cap', null, h('b', null, d.label(g[0])), h('span.s', null, w && winnersOf(g[2][key]).length ? w.title : 'Nominados'))); };
+  const draw = () => fill(body, m.by === 'cat' ? byGroup(p.page ? d.cats : d.cats.map(c => /^Ya no/.test(c[2]) ? c : [c[0], c[1], 'Premios', c[3]]) /* en los festivales son pocos: sin repartir */, lead).map(([g, cats]) => section(g, h('ul.cats', null, cats.map(row)))) : [byEra(d.galas, m, draw), h('div.wall.years', null, d.galas.filter(g => !m.from || eraOf(g) === m.from).map(year))]); draw();
+  const won = d.cats.filter(c => c[2] === lead && last[2][c[0]]).flatMap(c => winnersOf(last[2][c[0]]).filter(([e]) => c[3] === 'persona' || !said.has(String(e[0])) && said.add(String(e[0]))).map(([e]) => h('li', null, entrant(d, e, c[3], { win: true, name: shortName(c) })))); // el juego que arrasa sale una vez, no cinco
+  return [h('header.plain-head.prize', null, title(p.name), h('p.s', null, `${d.galas.length} ${p.page ? 'galas' : 'ediciones'}, de ${first[1].slice(0, 4)} a ${last[1].slice(0, 4)}`)),
+    h('section.sec', null, h('h2', null, h('small', null, !won.length ? 'Ya hay nominados' : p.page ? 'La última gala' : 'La última edición'), `${p.name} ${d.label(last[0])}`), won.length ? h('ul.strip.entries', null, won) : [last[1].length > 4 && last[1] > iso() ? h('p.left', null, `Se entregan ${whenText(last[1])}`) : '', standouts(d, last, lead === 'Series' ? d.cats.filter(c => c[2] === lead) : d.cats).row || contest(d, last[2][last[2][main] ? main : Object.keys(last[2])[0]], 'obra')], h('a.more', { href: `#/premio/${p.id}/${last[0]}` }, !won.length ? 'Ver todos los nominados' : p.page ? 'Ver la gala entera' : 'Ver todo el palmarés')),
+    picks('Cómo verlo', [['cat', 'Por categoría'], ['year', 'Por año']], m.by, v => { m.by = v; draw(); }, 'seg'), body];
+}
+const leadOf = d => prefs.mode === 'tv' && d.cats.some(c => c[2] === 'Series') ? 'Series' : d.cats[0][2]; // en los Globos, quien viene de Series quiere primero las series
+const byGroup = (cats, lead) => { const m = new Map(); for (const c of cats) m.set(c[2], [...(m.get(c[2]) || []), c]); return [...m].sort((a, b) => (b[0] === lead) - (a[0] === lead)); };
+function gala(p, d, part) { // un año: todas las categorías, con quien ganó delante
+  const g = d.galas.find(x => x[0] === +part) || d.galas[0], at = d.galas.indexOf(g), [n, date, res] = g, cats = d.cats.filter(c => res[c[0]]), { films, row } = standouts(d, g), open = !cats.some(c => winnersOf(res[c[0]]).length), alone = cats.filter(c => res[c[0]].every(b => b.length - 2 <= b[1])), flat = alone.length * 2 > cats.length; page.title = `${p.name} ${d.label(n)}`; // alone: de estas solo se sabe quién ganó
+  const toYear = (x, ...kids) => h('a', { href: `#/premio/${p.id}/${x[0]}`, 'aria-current': x === g && 'true', onclick: e => { e.preventDefault(); location.replace(e.currentTarget.href); } }, kids.length ? kids : d.label(x[0])), years = h('div.pick.years', { role: 'group', 'aria-label': 'Año' }, d.galas.map(x => toYear(x))), newer = d.galas[at - 1], older = d.galas[at + 1];
+  const seen = live(() => { const k = films.filter(i => owned(d.obras[i][0])?.status === 'done').length; return films.length > 3 ? [h('p.left', null, `Has ${word(d.work(films[0]).type, 'jugado', 'visto')} ${k} de ${films.length}`), h('div.bar', null, h('i', { style: `width:${k / films.length * 100}%` }))] : ''; });
+  const full = c => h('section.sec.cat', null, h('h3.in', null, h('a', { href: `#/premio/${p.id}/${c[0]}` }, c[1], icon('next'))), contest(d, res[c[0]], c[3]));
+  requestAnimationFrame(() => center(years)); return [h('header.plain-head.prize', null, title(`${p.name} ${d.label(n)}`), h('p.s', null, [p.page && n < 1000 ? `${n}.ª gala` : '', date.length > 4 ? open && date > iso() ? 'se entregan el ' + dayText(date) : dayText(date) : ''].filter(Boolean).join(' · '))), years, seen,
+    row ? section(open ? 'Con más nominaciones' : 'Lo más premiado', row) : '',
+    flat ? [section('Palmarés', h('div.wall', null, alone.flatMap(c => res[c[0]].flatMap(b => b.slice(2).map(e => entrant(d, e, c[3], /^(gran|premio(?! único)|palma|concha|mejor)/i.test(b[0]) ? { name: b[0] } : { name: shortName(c), lead: b[0] === 'Premio único' ? '' : b[0] })))))), cats.filter(c => !alone.includes(c)).map(full)] : byGroup(cats, leadOf(d)).map(([group, l]) => [h('h2.group-name.in', null, group), l.map(full)]), // en los festivales, todo junto: una fila para cada premio quedaba vacía
+    h('div.pick.near', { role: 'group', 'aria-label': 'Otros años' }, newer ? toYear(newer, icon('back'), d.label(newer[0])) : '', older ? toYear(older, d.label(older[0]), icon('next')) : '')];
+}
+function category(p, d, key) { // una categoría: todos sus años
+  const c = d.cats.find(x => x[0] === key); if (!c) return h('p.none.big', null, 'Esa categoría no existe'); const some = d.galas.filter(g => g[2][key]), rivals = some.some(g => g[2][key].some(b => b.length - 2 > b[1])), she = /^mejor (pel[ií]cula|serie|miniserie|comedia|actriz)/i.test(c[1]), m = page.memory[p.id + key] ||= { all: 0, from: 0 }, body = h('div'); page.title = `${c[1]} · ${p.name}`;
+  const draw = () => { const l = some.filter(g => !m.from || eraOf(g) === m.from); fill(body, m.all ? l.map(g => h('section.sec.cat', null, h('h3.in', null, h('a', { href: `#/premio/${p.id}/${g[0]}` }, d.label(g[0]), icon('next'))), contest(d, g[2][key], c[3]))) : h('div.wall', null, l.flatMap(g => winnersOf(g[2][key]).map(([e, extra]) => entrant(d, e, c[3], { year: d.label(g[0]), lead: extra }))))); };
+  const tops = [...new Set(some.flatMap(g => winnersOf(g[2][key]).flatMap(([e]) => many(e[0]))))].filter(i => d.obras[i][0]), seen = c[3] === 'obra' && tops.length ? live(() => { const k = tops.filter(i => owned(d.obras[i][0])?.status === 'done').length; return [h('p.left', null, `Has ${word(d.work(tops[0]).type, 'jugado', 'visto')} ${k} de ${tops.length}`), h('div.bar', null, h('i', { style: `width:${k / tops.length * 100}%` }))]; }) : '';
+  draw(); return [h('header.plain-head.prize', null, h('p.s', null, p.name), title(c[1])), seen, rivals ? picks('Qué enseñar', [[0, she ? 'Ganadoras' : 'Ganadores'], [1, she ? 'Con nominadas' : 'Con nominados']], m.all, v => { m.all = v; draw(); }, 'seg') : '', byEra(some, m, draw), body];
+}
+
+/* ---------- El buscador: arriba en Inicio, y responde ahí mismo ---------- */
 const WHAT = [['all', 'Todo'], ['movie', 'Cine'], ['tv', 'Series'], ['game', 'Juegos']];
 const byLine = x => { const by = /(?:dirigid[ao]|cread[ao]|desarrollad[ao]) por ([^,;(]+)/i.exec(x.info || '')?.[1]?.trim(), rest = (x.info || '').replace(/^(pel[ií]cula|serie( de televisi[oó]n)?|videojuego|miniserie)( de)?( \d{4})?\s*/i, '').replace(/ de (19|20)\d\d$/, '').trim(); return by || (rest.length > 3 ? capital(rest) : ''); };
 const brief = x => [capital(TYPES[x.type].one), x.year, byLine(x)].filter(Boolean).join(' · ');
-function addButton(x, wide) { // de un toque dentro; otro toque la quita si aún no tiene nada tuyo
+function addButton(x, wide, hit = true) { // de un toque dentro; otro toque la quita si aún no tiene nada tuyo. hit: es de los resultados de una búsqueda, y se va con ellos
   const b = h('button', { type: 'button', class: wide ? 'do' : 'add' }), tap = async () => { const i = owned(x.ref); if (!i) return addWork(x); i.status === 'pending' && !i.fav && !i.score && !i.note && !i.days.length && !Object.keys(i.seen).length ? deleteItem(i) : go(pathOf(i), i); };
-  const paint = () => { const i = owned(x.ref); fill(b, icon(i ? 'check' : 'plus'), wide ? h('span', null, i ? TYPES[i.type].states[i.status] : 'Añadir') : ''); b.setAttribute('aria-pressed', String(!!i)); b.setAttribute('aria-label', i ? `${x.title}, en tu lista: ${TYPES[i.type].states[i.status].toLowerCase()}` : `Añadir ${x.title} a pendientes`); }; b.onclick = tap; paint(); paint.hit = true; page.parts.push(paint); return b;
+  const paint = () => { const i = owned(x.ref); fill(b, icon(i ? 'check' : 'plus'), wide ? h('span', null, i ? TYPES[i.type].states[i.status] : 'Añadir') : ''); b.setAttribute('aria-pressed', String(!!i)); b.setAttribute('aria-label', i ? `${x.title}, en tu lista: ${TYPES[i.type].states[i.status].toLowerCase()}` : `Añadir ${x.title} a pendientes`); }; b.onclick = tap; paint(); paint.hit = hit; page.parts.push(paint); return b;
 }
 function finder(view, rest, text, changed) { // rest: lo que se ve mientras no buscas; changed: ponerlo al día al elegir tipo o al dejar de buscar
   const mine = page, out = h('div.results', { hidden: true }), input = h('input', { id: 'q', type: 'search', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', 'aria-label': 'Buscar', value: history.state?.q ?? text ?? '' }), wipe = h('button.wipe', { type: 'button', 'aria-label': 'Borrar lo escrito', onclick: () => { input.value = ''; run(); input.focus(); } }, icon('close')); let hunt, timer, exit;
   const hint = () => { input.placeholder = { all: 'Películas, series, juegos, personas', movie: 'Busca una película', tv: 'Busca una serie', game: 'Busca un juego' }[prefs.mode]; }; hint();
-  const bar = h('header.finder', null, h('form.search', { role: 'search', onsubmit: e => { e.preventDefault(); input.blur(); run(); } }, icon('search'), input, wipe), picks('Qué buscas', WHAT, prefs.mode, k => { prefs.mode = k; savePrefs(); hint(); if (!changed && !input.value.trim()) input.focus(); scrollTo(0, 0); run(); })); bar.lastChild.onmousedown = e => { if (document.activeElement === input) e.preventDefault(); }; // elegir no esconde el teclado
+  const bar = h('header.finder', null, h('form.search', { role: 'search', onsubmit: e => { e.preventDefault(); input.blur(); run(); } }, icon('search'), input, wipe), picks('Qué quieres ver', WHAT, prefs.mode, k => { prefs.mode = k; savePrefs(); hint(); scrollTo(0, 0); run(); })); bar.lastChild.onmousedown = e => { if (document.activeElement === input) e.preventDefault(); }; // elegir no esconde el teclado
+  const recent = h('div.pick.recent', { role: 'group', 'aria-label': 'Buscaste hace poco', hidden: true, onmousedown: e => e.preventDefault() }), recall = on => { const l = on && !input.value.trim() ? prefs.recent : []; recent.hidden = !l.length; fill(recent, l.map(r => h('button', { type: 'button', onclick: () => { input.value = r; bar.querySelector('form').requestSubmit(); } }, icon('clock'), r))); }; bar.append(recent);
   const remember = () => { const q = input.value.trim(); if (q.length > 1) { prefs.recent = [q, ...prefs.recent.filter(r => norm(r) !== norm(q))].slice(0, 6); savePrefs(); } };
   const best = x => dye(h('li.best', null, h('a', toWork(x), cover(x, true), h('span.txt', null, h('b', null, x.title), x.original && norm(x.original) !== norm(x.title) ? h('span.s', { lang: 'mul' }, x.original) : '', h('span.s', null, brief(x)))), h('div.best-do', null, addButton(x, true), h('a.pill', toWork(x), 'Ver ficha'))), x), row = x => h('li.row', null, h('a', toWork(x), cover(x), h('span.txt', null, h('b', null, x.title), h('span.s', null, brief(x)))), addButton(x));
-  const show = (r, q) => { page.parts = page.parts.filter(f => !f.hit); const works = r.works.filter(w => prefs.mode === 'all' || w.type === prefs.mode), people = prefs.mode === 'game' ? [] : r.people, folk = people.length ? h('li.folk', null, faces(people.map(p => ({ ref: p.ref, name: p.title, photo: p.thumb })))) : '', named = folk && !(works[0]?.near > 1);
-    fill(out, works.length || folk ? h('ul', { onclick: remember }, named ? folk : '', works.map((x, n) => n || named ? row(x) : best(x)), named ? '' : folk) : h('div.none', null, h('p.big', null, `Nada con «${q}»`), h('p.s', null, 'Prueba con menos letras o con el título original.'), prefs.mode === 'all' ? '' : h('button.pill', { onclick: () => $$('.finder .pick button')[0].click() }, icon('search'), 'Buscar en todo')), h('button.more', { onclick: () => editOwn({ type: TYPES[prefs.mode] ? prefs.mode : 'movie', title: q }) }, `Escribir «${q}» a mano`)); };
+  const show = (r, q) => { const awards = prizesFor(q); page.parts = page.parts.filter(f => !f.hit); const works = r.works.filter(w => prefs.mode === 'all' || w.type === prefs.mode), people = prefs.mode === 'game' ? [] : r.people, folk = people.length ? h('li.folk', null, faces(people.map(p => ({ ref: p.ref, name: p.title, photo: p.thumb })))) : '', named = folk && !(works[0]?.near > 1);
+    fill(out, awards.length ? h('ul', { onclick: remember }, awards.map(p => h('li.row.award', null, h('a', { href: '#/premio/' + p.id }, h('i.badge', { style: '--h:' + p.hue }, icon('trophy')), h('span.txt', null, h('b', null, p.name), h('span.s', null, 'Todas las categorías y todos los años'))), icon('next')))) : '', works.length || folk ? h('ul', { onclick: remember }, named ? folk : '', works.map((x, n) => n || named ? row(x) : best(x)), named ? '' : folk) : awards.length ? '' : h('div.none', null, h('p.big', null, `Nada con «${q}»`), h('p.s', null, 'Prueba con menos letras o con el título original.'), prefs.mode === 'all' ? '' : h('button.pill', { onclick: () => $$('.finder .pick button')[0].click() }, icon('search'), 'Buscar en todo')), h('button.more', { onclick: () => editOwn({ type: TYPES[prefs.mode] ? prefs.mode : 'movie', title: q }) }, `Escribir «${q}» a mano`)); };
   const run = () => {
+    recall(document.activeElement === input);
     clearTimeout(timer); hunt?.abort(); if (history.state?.n !== mine.n) return; const q = input.value.trim(), on = !!q; wipe.hidden = !input.value; bar.classList.toggle('open', on || document.activeElement === input); rest.hidden = on; out.hidden = !on; mine.q = q; if (history.state?.q !== q) history.replaceState({ ...history.state, q }, '');
     if (!on) { exit = exit?.(); out.replaceChildren(); page.parts = page.parts.filter(f => !f.hit); changed?.(); refresh(); return; } // vuelve lo de debajo, con lo que hayas añadido entre tanto
     exit ||= onBack(() => { input.value = ''; run(); scrollTo(0, 0); }); const { signal } = hunt = new AbortController(), mode = { all: 'all', game: 'game' }[prefs.mode] || 'screen';
     if (!out.querySelector('.best, .row')) fill(out, waiting('rows', 6)); else out.classList.add('stale'); return cached(`busca:${mode}:${norm(q)}`, 3, s => search(q, mode, s), signal).then(r => { if (!signal.aborted) { out.classList.remove('stale'); show(r, q); scrollTo(0, 0); } }, () => { if (!signal.aborted) { out.classList.remove('stale'); fill(out, oops(run)); } });
   };
-  input.oninput = () => { wipe.hidden = !input.value; clearTimeout(timer); hunt?.abort(); const n = input.value.trim().length; timer = setTimeout(run, !n ? 0 : n === 1 ? 1400 : 350); /* hay títulos de una letra: «V», «M» */ };
-  input.onfocus = () => bar.classList.add('open'); input.onblur = () => setTimeout(() => { if (!input.value.trim() && document.activeElement !== input) bar.classList.remove('open'); }, 200);
+  input.oninput = () => { recall(true); wipe.hidden = !input.value; clearTimeout(timer); hunt?.abort(); const n = input.value.trim().length; timer = setTimeout(run, !n ? 0 : n === 1 ? 1400 : 350); /* hay títulos de una letra: «V», «M» */ };
+  input.onfocus = () => { bar.classList.add('open'); recall(true); }; input.onblur = () => setTimeout(() => { if (document.activeElement === input) return; recall(false); if (!input.value.trim()) bar.classList.remove('open'); }, 200);
   mine.signal.addEventListener('abort', () => { clearTimeout(timer); hunt?.abort(); }, { once: true }); page.reset = () => { if (!input.value.trim()) return false; input.value = ''; run(); scrollTo(0, 0); return true; }; view.append(h('h1.sr', null, page.title || 'Inicio'), bar, out, rest); wipe.hidden = !input.value; return input.value.trim() ? run() : null;
 }
-/* ---------- Inicio: qué veo ahora y qué viene ---------- */
+/* ---------- Inicio: lo tuyo, el Top 10 y qué descubrir. El filtro de arriba lo cambia entero ---------- */
 const closed = new Set(); // series acabadas y vistas enteras: no hace falta volver a leerlas
-const trending = s => cached('populares', 0.5, fetchTrending, s);
-async function viewHome(view) {
-  const { signal } = page, all = () => [...library.values()], shows = new Map(), arts = new Map(), size = library.size, rest = h('div.home'); page.dock = () => navBar('inicio'); page.parts.push(() => { if (!size !== !library.size && !$('q')?.value) render(); });
-  const found = finder(view, rest); if (!size) { view.classList.add('fresh'); firstTime(rest); return found; }
-  const notice = h('div'), now = h('div'), today = h('div'), soon = h('div'), liked = h('div'), hot = h('div'), last = h('div'); rest.append(notice, now, today, soon, liked, hot, last);
-  const stateOf = i => { const s = shows.get(i.ref); return s ? progressOf(i, s) : null; }, series = s => all().filter(i => i.type === 'tv' && i.ref && i.status === s), learn = (i, w) => { if (w.show || !w.partial) shows.set(i.ref, w.show); if (w.backdrop) arts.set(i.ref, w.backdrop); }, bring = async i => { const w = (await getRow('cache', 'obra:' + i.ref).catch(() => null))?.value; if (w) learn(i, w); };
+let topWait = 9000; const topOfType = async (k, s) => { // el de hace un rato, o el que trae la app, sale al instante; y se renueva por detrás para la próxima vez, sin quitarle el turno a lo que busques nada más abrir
+  const old = await getRow('cache', 'top:' + k).catch(() => null), now = () => cached('top:' + k, 0.5, z => fetchTop(k, z), s), later = l => { nap(topWait).then(() => s?.aborted || now()).catch(() => {}); return l; }; if (old && Date.now() - old.at < 1.5 * 864e5) return later(old.value);
+  const own = await grab(ownFile('top.json'), 'json', s).catch(() => null); return own && Date.now() - own.at < 15 * 864e5 && own[k]?.length > 9 ? later(own[k]) : now();
+}, GROUPS = { movie: 'películas', tv: 'series', game: 'juegos' };
+async function viewHome(view, [text]) {
+  page.title = 'Inicio'; page.dock = () => navBar('inicio'); const { signal } = page, rest = h('div.home'), shows = new Map(), arts = new Map(), every = () => [...library.values()], all = () => every().filter(i => prefs.mode === 'all' || i.type === prefs.mode);
+  const found = finder(view, rest, text && decodeURIComponent(text), () => { if (rest.mode !== prefs.mode || rest.empty !== !library.size) draw(); }); view.classList.add('fresh'); signal.addEventListener('abort', () => rest.stop?.abort(), { once: true });
+  const stateOf = i => { const s = shows.get(i.ref); return s ? progressOf(i, s) : null; }, series = s => every().filter(i => i.type === 'tv' && i.ref && i.status === s), learn = (i, w) => { if (w.show || !w.partial) shows.set(i.ref, w.show); if (w.backdrop) arts.set(i.ref, w.backdrop); }, bring = async i => { const w = (await getRow('cache', 'obra:' + i.ref).catch(() => null))?.value; if (w) learn(i, w); };
   const over = series('done').filter(i => !closed.has(i.ref)), check = async i => { await bring(i); const p = stateOf(i); if (p && !p.next && !p.soon && shows.get(i.ref).status === 'terminada') { closed.add(i.ref); shows.delete(i.ref); } }, t0 = performance.now();
-  await Promise.all(all().filter(i => i.ref && i.status === 'doing').map(bring)); while (over.length && performance.now() - t0 < 120) await check(over.shift()); if (signal.aborted) return; // las terminadas pueden ser cientos: lo que no dé tiempo, después de pintar
+  const prepare = async () => { await Promise.all(every().filter(i => i.ref && i.status === 'doing').map(bring)); while (over.length && performance.now() - t0 < 120) await check(over.shift()); }; // las terminadas pueden ser cientos: lo que no dé tiempo, después de pintar
   const back = i => { const p = i.status === 'done' && i.type === 'tv' && Object.keys(i.seen).length && stateOf(i), top = lastSeen(i); return p?.next && top && (p.next.s > top[0] || p.next.e > top[1]) && p.next.date > iso(-150); }; // terminaste la serie y hay capítulos nuevos
-  const current = () => all().filter(i => i.status === 'doing' ? i.type !== 'tv' || !stateOf(i) || stateOf(i).next : back(i)); let order = current().sort((a, b) => b.updated - a.updated).map(i => i.id); // el orden no cambia mientras miras: nada se mueve bajo el dedo
+  let order = [], now, soon, notice; const current = () => all().filter(i => i.status === 'doing' ? i.type !== 'tv' || !stateOf(i) || stateOf(i).next : back(i));
   const blind = i => i.type === 'tv' && i.ref && !shows.has(i.ref); // aún no se han bajado sus capítulos: el botón no puede darla por terminada
   const tick = i => { const show = shows.get(i.ref), p = stateOf(i); return p?.next ? () => tickEpisodes(library.get(i.id), [p.next], true, show) : blind(i) ? () => go(pathOf(i), i) : () => setStatus(library.get(i.id), 'done'); };
   const playing = d => { const n = Math.round((Date.parse(iso()) - Date.parse(d)) / 864e5); return n < 1 ? 'desde hoy' : n < 60 ? plural(n, 'día', 'días') + ' jugando' : 'desde el ' + dayText(d, d.slice(0, 4) !== iso().slice(0, 4)); };
@@ -1478,61 +1758,70 @@ async function viewHome(view) {
   const card = i => { const p = stateOf(i), art = arts.get(i.ref), pic = () => { const c = cover(i, true); c.classList.add('crop'); return c; }; return h('li', null, dye(h('article.go', null, h('a', { ...toWork(i), 'aria-label': `${i.title}. ${line(i)}` }, art ? held(i.id + art, () => h('img.wide', { alt: '', onload: e => e.target.classList.add('ok'), onerror: () => { arts.delete(i.ref); drawNow(); }, src: art })) : pic(), back(i) ? h('span.flag', null, 'Nuevos episodios') : '', h('span.go-text', null, h('b', null, i.title), h('span.s', null, line(i))), p?.out ? h('span.bar', null, h('i', { style: `width:${p.seen / p.out * 100}%` })) : ''),
     h('button.mark', { 'aria-label': p?.next ? `Marcar visto T${p.next.s} E${p.next.e} de ${i.title}` : blind(i) ? `Ver la ficha de ${i.title}` : `Marcar ${i.title} como ${word(i.type, 'terminado', 'vista')}`, onclick: e => act(i.id, e.currentTarget, tick(i)) }, ring())), i)); };
   const drawNow = () => { const list = current(), x = now.querySelector('.strip')?.scrollLeft || 0; order = [...order, ...list.map(i => i.id).filter(id => !order.includes(id))]; /* lo que sale guarda su sitio, por si lo deshaces */ const items = order.map(id => list.find(i => i.id === id)).filter(Boolean); fill(now, items.length ? section('Sigue con', h('ul.strip.now', { class: items.length === 1 ? 'one' : '' }, items.map(card))) : ''); const s = now.querySelector('.strip'); if (s && x) s.scrollLeft = x; }; // mover la tira a donde ya está también obligaba a colocar la pantalla
-  const drawSoon = () => { const rows = []; for (const i of all()) { if (i.status === 'dropped' || (i.status === 'done' && i.type !== 'tv')) continue; if (i.release > iso()) rows.push([i.release, i, `Estreno, ${whenText(i.release)}`]); else { const e = i.type === 'tv' && i.status !== 'pending' && stateOf(i)?.soon; if (e) rows.push([e.date, i, `${e.e === 1 ? `Temporada ${e.s}` : `T${e.s} E${e.e}`}, ${whenText(e.date)}`]); } } fill(soon, rows.length ? section('Próximamente', dates(rows.sort((a, b) => a[0].localeCompare(b[0])).slice(0, 7).map(([d, i, t]) => [d, i, [t, i.place].filter(Boolean).join(' · ')]))) : ''); };
+  const drawSoon = () => { const rows = []; for (const i of all()) { if (i.status === 'dropped' || (i.status === 'done' && i.type !== 'tv')) continue; if (i.release > iso()) rows.push([i.release, i, `Estreno, ${whenText(i.release)}`]); else { const e = i.type === 'tv' && i.status !== 'pending' && stateOf(i)?.soon; if (e) rows.push([e.date, i, `${e.e === 1 ? `Temporada ${e.s}` : `T${e.s} E${e.e}`}, ${whenText(e.date)}`]); } } fill(soon, rows.length ? section('Próximamente, de tu lista', dates(rows.sort((a, b) => a[0].localeCompare(b[0])).slice(0, 7).map(([d, i, t]) => [d, i, [t, i.place].filter(Boolean).join(' · ')]))) : ''); };
   const drawNotice = () => fill(notice, needsBackup() ? h('div.group.notice', null, jump('Guardar una copia', askBackup, 'save', `Llevas ${plural(prefs.changes, 'cambio', 'cambios')} ${prefs.backup ? 'desde la última' : 'y ninguna guardada'}`)) : '');
-  const drawLast = () => { const l = all().filter(i => i.status === 'pending').sort((a, b) => b.created - a.created).slice(0, 12); fill(last, l.length > 3 ? section('Lo último que apuntaste', h('ul.strip.small', null, l.map(i => h('li', null, h('a', toWork(i), cover(i), caption(i, i.year)))))) : ''); };
-  tonight(today, all); drawNow(); drawSoon(); drawNotice(); drawLast(); page.parts.push(drawNow, drawSoon, drawNotice, drawLast, remark, () => { if (!today.firstChild) tonight(today, all); });
-  const fans = all().filter(i => i.ref && i.score >= 8).sort((a, b) => b.updated - a.updated).slice(0, 8), fan = fans[new Date().getDate() % (fans.length || 1)]; // cada día, a partir de una distinta
-  const extra = (box, name, make, draw) => { const inner = h('div'); box.append(section(name, inner)); loadInto(inner, make, draw, waiting('strip')).then(() => { if (!inner.firstChild || inner.querySelector('.none')) box.replaceChildren(); }); }; // en Inicio, lo que no llega no ocupa sitio
-  if (fan) extra(liked, [h('small', null, 'Porque te gustó '), fan.title], async s => cached('similar:' + fan.ref, 30, async z => fetchSimilar(await workOf(fan.ref, fan.type, z), z), s), l => { l = l.filter(x => !owned(x.ref)); return l.length > 2 ? strip(l, x => x.reason) : ''; });
-  extra(hot, 'Lo más buscado en España', trending, t => (t.all || []).length > 4 ? ranked(t.all) : '');
+  const draw = () => { // todo lo de debajo del buscador, según el filtro
+    const mode = prefs.mode, kinds = mode === 'all' ? KINDS : [mode], main = mode === 'all' ? ['movie', 'tv'] : [mode]; rest.mode = mode; rest.empty = !library.size; view.classList.remove('lit'); page.parts = page.parts.filter(f => f.hit); rest.stop?.abort(); const { signal: stop } = rest.stop = new AbortController(), tops = rest.tops = {}, top = k => tops[k] ||= topOfType(k, stop); // el cartel grande y su fila salen de la misma consulta
+    notice = h('div'); now = h('div'); soon = h('div'); const today = h('div'), box = h('div.flow'); order = current().sort((a, b) => b.updated - a.updated).map(i => i.id); // el orden no cambia mientras miras: nada se mueve bajo el dedo
+    fill(rest, notice, now, box); drawNow(); drawNotice(); const lazy = (cls, name, load, paint, wait) => rowOf(box, cls, name, load, paint, wait, stop);
+    if (mode !== 'all' && !now.firstChild) lazy('hero', '', () => top(mode), l => billboard(l, mode, view), 'hero');
+    for (const k of main) lazy('', [h('small', null, 'Lo más buscado en España'), 'Top 10 de ' + GROUPS[k]], () => top(k), l => l.length > 2 ? ranked(l) : '');
+    box.append(soon, today); drawSoon(); tonight(today, all); forYou(box, all, stop);
+    box.append(section('Premios', prizeCards(GALAS.filter(p => p.kinds.some(k => kinds.includes(k))))));
+    if (mode === 'all') lazy('', [h('small', null, 'Lo más buscado en España'), 'Top 10 de juegos'], () => top('game'), l => l.length > 2 ? ranked(l) : '');
+    lazy('', 'Próximos estrenos', s => premieres(kinds, s), l => l.length ? upcoming(l) : ''); box.append(browse(main));
+    if (!library.size) box.append(section('¿Ya tenías una lista?', h('div.group', null, jump('Traer mi lista de IMDb', askImdb, 'in'), jump('Recuperar una copia', openBackup, 'load'))));
+    page.parts.push(drawNow, drawSoon, drawNotice, remark, () => { if (!today.firstChild) tonight(today, all); });
+  };
+  await prepare(); if (signal.aborted) return; draw(); setTimeout(() => { if (!signal.aborted && !metered()) KINDS.reduce((p, k) => p.then(() => signal.aborted || rest.tops[k] || topOfType(k, signal)).catch(() => {}), Promise.resolve()); }, 5000); // los otros filtros, listos antes de que los toques
   if (over.length) (async () => { await nap(700); for (const i of over) { if (signal.aborted) return; await check(i); } drawNow(); drawSoon(); })();
   let again = 0; for (const i of series('doing')) { const sign = () => JSON.stringify([shows.has(i.ref), shows.get(i.ref), arts.get(i.ref)]); cached('obra:' + i.ref, 2, s => fetchWork(i.ref, 'tv', s), signal).then(w => { if (signal.aborted) return; const was = sign(); learn(i, w); if (sign() !== was) again ||= setTimeout(() => { again = 0; if (!signal.aborted) { drawNow(); drawSoon(); } }, 60); }, () => {}); } return found; // cada dos días, por si hay episodios nuevos; se repinta solo si ha cambiado algo, y una vez para todas
 }
-function firstTime(box) { // aún no hay nada en tu lista: cosas que añadir, y ya está
-  const hot = h('div'), soon = h('div'), soonBox = section('Próximos estrenos', soon); page.parts.push(remark); box.append(section('Lo más buscado en España', hot), soonBox, section('¿Ya tenías una lista?', h('div.group', null, jump('Traer mi lista de IMDb', askImdb, 'in'), jump('Recuperar una copia', openBackup, 'load'))));
-  loadInto(hot, trending, t => ranked(t.all || [...t.movie, ...t.tv, ...t.game]), waiting('strip')); loadInto(soon, s => premieres(['movie', 'tv'], s), l => l.length ? upcoming(l) : (soonBox.remove(), ''), waiting('strip'));
+function rowOf(out, cls, name, make, draw, wait = 'strip', stop) { // una fila que se pide al acercarse a ella; si no llega nada, no ocupa sitio
+  const inner = h('div', null, waiting(wait)), box = name ? section(name, inner) : h('section.sec', { class: cls }, inner); out.append(box); if (name && cls) box.classList.add(cls);
+  const eye = new IntersectionObserver(l => { if (!l.some(e => e.isIntersecting)) return; eye.disconnect(); loadInto(inner, s => make(stop || s), x => stop?.aborted ? '' : draw(x), waiting(wait)).then(() => { if (stop?.aborted) return; if (!inner.firstChild || inner.querySelector('.none')) box.remove(); }); }, { rootMargin: '700px 0px' }); eye.observe(box); (stop || page.signal).addEventListener('abort', () => eye.disconnect(), { once: true }); return box;
+}
+function billboard(l, kind, view) { // lo primero al elegir películas, series o juegos: lo más buscado que aún no tienes
+  const at = Math.max(0, l.findIndex(x => !owned(x.ref))), x = l[at], art = h('div.hero-art', { 'aria-hidden': 'true' }), sub = h('p.s'), box = dye(h('article.hero', null, art, h('a.hero-link', toWork(x), cover(x, true), h('span.rank', null, 'N.º ' + (at + 1) + ' en España'), h('b.title', { class: x.title.length > 26 ? 'l' : '', style: '--n:' + widest(x.title) }, x.title), sub), h('div.hero-do', null, addButton(x, true, false), h('a.pill', toWork(x), 'Ver ficha'))), x);
+  const tint = () => { const p = paints.get(keyOf(x)); if (p && box.isConnected) { view.classList.add('lit'); view.style.setProperty('--lit', p[6]); } }; fill(art, veil(x)); const facts = (...l) => fill(sub, l.filter(Boolean).map(t => String(t).replace(/ /g, '\u00a0')).join(' · ')); /* solo se parte entre un dato y otro */ facts(capital(TYPES[kind].one), x.year); findCover(x).then(tint, () => {});
+  workOf(x.ref, kind, page.signal).then(w => { if (!box.isConnected) return; facts(x.year, lower((w.genres || []).slice(0, 2)), kind === 'movie' ? timeText(w.runtime) : w.show?.seasons.length ? plural(w.show.seasons.length, 'temporada', 'temporadas') : ''); if (w.backdrop) { const img = h('img', { alt: '', src: w.backdrop, onload: () => { img.classList.add('ok'); box.classList.add('wide'); }, onerror: () => img.remove() }); art.append(img); } }, () => {}); return box;
+}
+function forYou(box, all, stop) { // las sugerencias, juntas: eliges a partir de qué título tuyo
+  const liked = all().filter(i => i.ref && i.score >= 8), name = liked.length ? 'Porque te gustó' : 'Parecido a', base = (liked.length ? liked : all().filter(i => i.ref && i.status !== 'pending' && i.status !== 'dropped')).sort((a, b) => (b.score || 0) - (a.score || 0) || b.updated - a.updated).slice(0, 10); if (!base.length) return;
+  const m = page.memory.fan ||= {}, first = base[new Date().getDate() % base.length]; if (!base.some(i => i.id === m.id)) m.id = first.id; const inner = h('div'), load = () => { const i = library.get(m.id); if (!i) { sec.remove(); return Promise.resolve(); } /* lo has quitado mientras mirabas */ return loadInto(inner, () => cached('similar:' + i.ref, 30, async z => fetchSimilar(await workOf(i.ref, i.type, z), z), stop), l => { l = l.filter(x => !owned(x.ref)); return l.length ? strip(l, x => x.reason) : h('p.none.s', null, 'Ya tienes todo lo que se le parece.'); }, waiting('strip')); };
+  const chips = h('div.pick.fans', { role: 'group', 'aria-label': name }, base.map(i => h('button', { type: 'button', 'aria-pressed': String(i.id === m.id), onclick: e => { m.id = i.id; $$('button', chips).forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget))); center(chips); load(); } }, cover(i), h('span', null, i.title)))); const sec = section([h('small', null, 'Sugerencias para ti'), name], center(chips), inner); box.append(sec);
+  const eye = new IntersectionObserver(l => { if (l.some(e => e.isIntersecting)) { eye.disconnect(); load().then(() => { if (inner.querySelector('.oops')) sec.remove(); }); } }, { rootMargin: '600px 0px' }); fill(inner, waiting('strip')); eye.observe(sec); stop.addEventListener('abort', () => eye.disconnect(), { once: true });
+}
+function browse(kinds) { // géneros y épocas, en un solo bloque
+  const m = page.memory.browse ||= { by: 'genre' }, body = h('div'), genres = [...new Set(kinds.flatMap(k => Object.keys(GENRE_IDS[k])))].sort((a, b) => a.localeCompare(b, 'es')), of = g => kinds.find(k => GENRE_IDS[k][g]), last = Math.floor(new Date().getFullYear() / 10) * 10, decades = Array.from({ length: kinds[0] === 'game' ? 5 : 9 }, (_, i) => last - i * 10);
+  const draw = () => fill(body, m.by === 'genre' ? h('div.genres', null, genres.map(g => h('a', { href: '#/mejores/' + of(g) + '/' + encodeURIComponent(g), style: '--h:' + (HUES[g] ?? 220) }, g))) : h('div.genres.eras', null, decades.map((d, i) => h('a', { href: '#/mejores/' + kinds[0] + '//' + d, style: '--h:' + (30 + i * 37) % 360 }, decadeName(d))))); draw();
+  return section('Para explorar', picks('Explorar', [['genre', 'Por género'], ['era', 'Por época']], m.by, v => { m.by = v; draw(); }, 'seg'), body);
 }
 const premieres = (kinds, s) => Promise.all(kinds.map(k => cached('estrenos:' + k, 1, z => fetchUpcoming(k, z), s))).then(r => r.flat().filter(x => x.date >= iso()).sort((a, b) => a.date.localeCompare(b.date)));
 const upcoming = l => h('ul.strip.coming', null, l.slice(0, 24).map(x => h('li', null, h('a', toWork(x), tracked(x), dayBadge(x.date), caption(x, capital(whenText(x.date)))))));
 /* Para hoy: una sola propuesta, según el rato que tengas, y por qué esa */
 function tonight(box, all) {
   const pool = () => all().filter(i => i.status === 'pending' && !unborn(i)), first = pool(); if (first.length < 2) return;
-  const kinds = KINDS.filter(k => first.some(i => i.type === k)), ask = page.memory.today ||= { kind: '', time: 0, id: '' }; if (ask.kind && !kinds.includes(ask.kind)) ask.kind = '';
-  const fits = i => (!ask.kind || i.type === ask.kind) && (!ask.time || (i.type === 'game' ? ask.kind === 'game' : i.runtime > 0 && i.runtime <= ask.time)), roll = () => { const p = pool().filter(fits), rest = p.filter(i => i.id !== ask.id), from = rest.length ? rest : p, w = from.map(i => i.fav ? 3 : 1); let r = Math.random() * w.reduce((a, b) => a + b, 0); ask.id = (from.find((i, n) => (r -= w[n]) < 0) || from[0])?.id || ''; };
+  const kinds = KINDS.filter(k => first.some(i => i.type === k)), ask = page.memory.today ||= { time: 0, id: '' };
+  const fits = i => !ask.time || i.type !== 'game' && i.runtime > 0 && i.runtime <= ask.time, roll = () => { const p = pool().filter(fits), rest = p.filter(i => i.id !== ask.id), from = rest.length ? rest : p, w = from.map(i => i.fav ? 3 : 1); let r = Math.random() * w.reduce((a, b) => a + b, 0); ask.id = (from.find((i, n) => (r -= w[n]) < 0) || from[0])?.id || ''; };
   const why = i => { const p = pool().filter(x => x.type === i.type), liked = all().find(x => x.score >= 8 && x.id !== i.id && x.type !== 'game' && x.makers.some(m => i.makers.includes(m))), months = (Date.now() - i.created) / 2592e6; return i.note ? `«${i.note.length > 90 ? i.note.slice(0, 88).trim() + '…' : i.note}»` : i.fav ? word(i.type, 'Lo marcaste como prioritario', 'La marcaste como prioritaria') : liked ? `De ${i.makers.find(m => liked.makers.includes(m))}, como ${liked.title}` : i.type === 'movie' && i.runtime && p.length > 2 && p.every(x => !x.runtime || x.runtime >= i.runtime) ? 'La más corta que tienes pendiente' : months > 2 ? `Te espera desde ${new Date(i.created).toLocaleDateString('es', { month: 'long', ...(new Date(i.created).getFullYear() < new Date().getFullYear() ? { year: 'numeric' } : {}) })}` : ''; };
-  const spot = h('div'), again = () => { roll(); draw(); }, asks = h('div'), drawAsks = () => fill(asks, kinds.length > 1 ? picks('Qué te apetece', [['', 'Lo que sea'], ...kinds.map(k => [k, capital(TYPES[k].one)])], ask.kind, k => { ask.kind = k; drawAsks(); again(); }) : '', ask.kind !== 'game' && kinds.some(k => k !== 'game') ? picks('Cuánto rato tienes', [[0, 'Sin prisa'], [60, '1 h'], [120, '2 h'], [180, '3 h']], ask.time, t => { ask.time = t; again(); }, 'thin') : '');
+  const spot = h('div'), again = () => { const on = spot.contains(document.activeElement); roll(); draw(); if (on) spot.querySelector('.again')?.focus({ preventScroll: true }); }, asks = h('div'), drawAsks = () => fill(asks, kinds.some(k => k !== 'game') ? picks('Cuánto rato tienes', [[0, 'Sin prisa'], [60, '1 h'], [120, '2 h'], [180, '3 h']], ask.time, t => { ask.time = t; again(); }, 'thin') : '');
   const draw = () => { const i = library.get(ask.id), reason = i && why(i); fill(spot, i ? dye(h('article.tonight', null, h('a', toWork(i), cover(i, true), h('span.txt', null, h('b', null, i.title), h('span.s', null, [i.year, timeText(i.type === 'game' ? 0 : i.runtime), lower(i.genres.slice(0, 2)), i.place].filter(Boolean).join(' · ')), reason ? h('span.why', null, reason) : '')), h('div.tonight-do', null, h('a.do', toWork(i), 'Ver ficha'), h('button.pill.again', { 'aria-label': 'Otra propuesta', onclick: again }, icon('again'), 'Otra'))), i) : h('p.none.big', null, ask.time ? 'Nada pendiente que quepa en ese rato' : 'Nada pendiente así')); };
-  if (!pool().some(i => i.id === ask.id && fits(i))) roll(); box.append(section('Para hoy', asks, spot)); drawAsks(); draw(); page.parts.push(() => { if (library.get(ask.id)?.status !== 'pending') again(); });
+  if (!pool().some(i => i.id === ask.id && fits(i))) roll(); box.append(section('Para hoy', asks, spot)); drawAsks(); draw(); page.parts.push(() => { if (spot.isConnected && library.get(ask.id)?.status !== 'pending') pool().length ? again() : fill(box); });
 }
-/* ---------- Explorar: lo que se lleva, lo que viene, géneros, décadas y premios ---------- */
+/* ---------- Géneros y épocas ---------- */
 const HUES = { 'Acción': 25, 'Animación': 330, 'Anime': 350, 'Aventura': 145, 'Bélica': 95, 'Carreras': 40, 'Ciencia ficción': 235, 'Comedia': 75, 'Crimen': 5, 'Deportes': 130, 'Documental': 175, 'Drama': 300, 'Estrategia': 205, 'Fantasía': 285, 'Histórica': 55, 'Lucha': 15, 'Metroidvania': 265, 'Misterio': 250, 'Mundo abierto': 155, 'Musical': 320, 'Plataformas': 110, 'Puzles': 190, 'RPG': 275, 'Roguelike': 345, 'Romance': 0, 'Shooter': 30, 'Simulación': 165, 'Terror': 310, 'Thriller': 220, 'Western': 60 };
-function viewExplore(view, [text]) {
-  page.title = 'Explorar'; page.dock = () => navBar('buscar'); const rest = h('div'), draw = () => { rest.mode = prefs.mode; page.parts = [...page.parts.filter(f => f.hit), remark]; return discover(rest); }, found = finder(view, rest, text && decodeURIComponent(text), () => { if (rest.mode !== prefs.mode) draw(); }); view.classList.add('fresh'); const ready = draw(); return found || ready;
-}
-function discover(out) {
-  const what = prefs.mode, kinds = what === 'all' ? KINDS : [what], hot = h('div'), soon = h('div'), soonBox = section('Próximos estrenos', soon), hotBox = section('Lo más buscado en España', hot), lists = AWARDS.map((a, n) => ({ ...a, n })).filter(a => kinds.includes(a.type)), genres = [...new Set(kinds.flatMap(k => Object.keys(GENRE_IDS[k])))].sort((a, b) => a.localeCompare(b, 'es')), of = g => kinds.find(k => GENRE_IDS[k][g]), last = Math.floor(new Date().getFullYear() / 10) * 10, decades = Array.from({ length: what === 'game' ? 5 : 9 }, (_, i) => last - i * 10);
-  fill(out, prefs.recent.length ? h('div.pick.recent', { role: 'group', 'aria-label': 'Buscaste hace poco' }, prefs.recent.map(r => h('button', { onclick: () => { $('q').value = r; $('q').form.requestSubmit(); } }, icon('clock'), r))) : '', hotBox, soonBox,
-    section('Géneros', h('div.genres', null, genres.map(g => h('a', { href: `#/mejores/${of(g)}/${encodeURIComponent(g)}`, style: `--h:${HUES[g] ?? 220}` }, g)))), section('Por década', h('div.pick.many', null, decades.map(d => h('a', { href: `#/mejores/${kinds[0]}//${d}` }, d < 2000 ? 'Años ' + d % 100 : String(d))))),
-    section('Premios, para ir completando', h('ul.awards', null, lists.map(a => h('li', null, h('a', { href: '#/premio/' + a.n, 'data-award': a.n }, icon('trophy'), h('span', null, h('b', null, a.title), h('span.s', null, 'Ver la lista')), h('i.bar', null, h('i')), icon('next')))))));
-  for (const a of lists) getRow('cache', 'premio:' + (a.ref || a.cat[1])).then(row => { const el = row && out.querySelector(`[data-award="${a.n}"]`); if (!el) return; const done = row.value.filter(x => owned(x.ref)?.status === 'done').length; el.querySelector('.bar > i').style.width = done / row.value.length * 100 + '%'; el.classList.add('known'); el.querySelector('.s').textContent = `Has ${word(a.type, 'jugado', 'visto')} ${done} de ${row.value.length}`; }).catch(() => {});
-  const ready = loadInto(hot, trending, t => { const l = what === 'all' ? t.all || [] : t[what]; return l.length ? l.length > 4 ? ranked(l) : strip(l) : (hotBox.remove(), ''); }, waiting('strip')); loadInto(soon, s => premieres(kinds, s), l => l.length ? upcoming(l) : (soonBox.remove(), ''), waiting('strip')); return ready;
-}
-function viewAward(view, [n]) {
-  const a = AWARDS[n]; if (!a) { go('buscar'); return; } page.title = a.title; page.dock = () => navBar('buscar'); const box = h('div'); view.append(topBar(), h('header.plain-head', null, title(a.title)), box);
-  return loadInto(box, s => cached('premio:' + (a.ref || a.cat[1]), 14, z => fetchAward(a, z), s), l => { const bar = live(() => { const done = l.filter(x => owned(x.ref)?.status === 'done').length; return [h('p.left', null, `Has ${word(a.type, 'jugado', 'visto')} ${done} de ${l.length}`), h('div.bar', null, h('i', { style: `width:${done / l.length * 100}%` }))]; }); page.parts.push(remark); return [bar, wall(l, x => x.prize)]; }, waiting('wall', 9));
-}
 function viewBest(view, [type, name = '', from = '']) { // lo más conocido de un género, de una década o de las dos cosas
-  if (!TYPES[type]) { go('buscar'); return; } const f = page.memory.path === here ? page.memory.f : { type, genre: decodeURIComponent(name), decade: +from || 0 }; Object.assign(page.memory, { path: here, f }); const lead = f.genre ? 'genre' : 'decade', named = d => d < 2000 ? 'Años ' + d % 100 : String(d), last = Math.floor(new Date().getFullYear() / 10) * 10, heading = lead === 'genre' ? f.genre : named(f.decade); page.title = heading; page.dock = () => navBar('buscar');
+  if (!TYPES[type]) { location.replace('#/inicio'); return; } const f = page.memory.path === here ? page.memory.f : { type, genre: decodeURIComponent(name), decade: +from || 0 }; Object.assign(page.memory, { path: here, f }); const lead = f.genre ? 'genre' : 'decade', last = Math.floor(new Date().getFullYear() / 10) * 10, heading = lead === 'genre' ? f.genre : decadeName(f.decade); page.title = heading; page.dock = () => navBar('inicio');
   const box = h('div'), top = h('div'), kinds = type === 'game' ? ['game'] : ['movie', 'tv'], decades = Array.from({ length: type === 'game' ? 5 : 9 }, (_, i) => last - i * 10);
-  const draw = () => { const kind = kinds.filter(k => lead === 'decade' || GENRE_IDS[k][f.genre]); if (f.genre && !GENRE_IDS[f.type][f.genre]) f.genre = ''; fill(top, kind.length > 1 ? picks('Tipo', kind.map(k => [k, TYPES[k].heading]), f.type, k => { f.type = k; draw(); }) : '', lead === 'genre' ? picks('Década', [[0, 'De siempre'], ...decades.map(d => [d, named(d)])], f.decade, d => { f.decade = d; draw(); }, 'thin') : picks('Género', [['', 'Todo'], ...Object.keys(GENRE_IDS[f.type]).map(g => [g, g])], f.genre, g => { f.genre = g; draw(); }, 'thin'));
-    page.parts = [remark]; return loadInto(box, s => cached(`mejores:${f.type}:${f.genre}:${f.decade}`, 30, z => fetchBest(f, z), s), l => l.length ? wall(l) : h('p.none.big', null, 'No hay nada conocido con eso'), waiting('wall', 9)); };
+  const draw = () => { const kind = kinds.filter(k => lead === 'decade' || GENRE_IDS[k][f.genre]); if (f.genre && !GENRE_IDS[f.type][f.genre]) f.genre = ''; const on = top.contains(document.activeElement) && document.activeElement.closest('.pick').getAttribute('aria-label'); fill(top, kind.length > 1 ? picks('Tipo', kind.map(k => [k, TYPES[k].heading]), f.type, k => { f.type = k; draw(); }) : '', lead === 'genre' ? picks('Década', [[0, 'De siempre'], ...decades.map(d => [d, decadeName(d)])], f.decade, d => { f.decade = d; draw(); }, 'thin') : picks('Género', [['', 'Todo'], ...Object.keys(GENRE_IDS[f.type]).map(g => [g, g])], f.genre, g => { f.genre = g; draw(); }, 'thin'));
+    if (on) top.querySelector(`[aria-label="${on}"] [aria-pressed=true]`)?.focus({ preventScroll: true }); page.parts = [remark]; return loadInto(box, s => cached(`mejores:${f.type}:${f.genre}:${f.decade}`, 30, z => fetchBest(f, z), s), l => l.length ? wall(l) : h('p.none.big', null, 'No hay nada conocido con eso'), waiting('wall', 9)); };
   view.append(topBar(), h('header.plain-head', null, title(heading), h('p.s', null, 'Lo más conocido')), top, box); return draw();
 }
 /* ---------- Mi lista ---------- */
 const TABS = { pending: 'Pendientes', doing: 'En marcha', done: 'Terminados', dropped: 'Abandonados' }, tabName = (type, s) => type === 'all' ? TABS[s] : TYPES[type].plural[s];
 const lastDay = i => i.days.at(-1) || '', SORTS = { recent: ['Lo último', (a, b) => b.fav - a.fav || lastDay(b).localeCompare(lastDay(a)) || b.created - a.created], short: ['Lo más corto', (a, b) => (a.runtime || 9e4) - (b.runtime || 9e4)], score: ['Mejor nota', (a, b) => (b.score || 0) - (a.score || 0) || b.updated - a.updated], year: ['Lo más nuevo', (a, b) => (b.year || 0) - (a.year || 0)], title: ['A-Z', (a, b) => a.title.localeCompare(b.title, 'es', { numeric: true })] };
-const noFilters = () => ({ genre: '', place: '', decade: '', length: '' }), decadeName = d => d >= 2000 ? String(d) : 'Años ' + String(d).slice(2);
+const noFilters = () => ({ genre: '', place: '', decade: '', length: '' }), decadeName = d => 'Años ' + (d >= 2000 ? d : String(d).slice(2));
 const fitsIn = (i, f) => (!f.genre || i.genres.includes(f.genre)) && (!f.place || i.place === f.place || (i.type === 'game' && i.platforms.includes(f.place))) && (!f.decade || Math.floor(i.year / 10) * 10 == f.decade) && (!f.length || (i.type !== 'game' && i.runtime > 0 && (f.length === 'long' ? i.runtime > 130 : i.runtime <= +f.length)));
 function viewList(view) {
   const m = page.memory, f = m.f ||= noFilters(), out = h('div'), tabs = h('div.states', { role: 'tablist', 'aria-label': 'Estado' }), head = h('header.list-head'), input = h('input', { type: 'search', id: 'mine', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', enterkeyhint: 'search', 'aria-label': 'Buscar en mi lista', placeholder: 'En toda tu lista', value: m.q || '' }); page.title = 'Mi lista'; page.dock = () => navBar('lista');
@@ -1550,7 +1839,7 @@ function viewList(view) {
     }
     return parts;
   };
-  let exit; const draw = (full, y = first ? spots.get(here + '?') || 0 : scrollY) => {
+  let exit; const draw = (full, y = first ? spots.get(here + '?')?.y || 0 : scrollY) => {
     first = false; measure();
     const type = prefs.type, all = [...library.values()].filter(i => type === 'all' || i.type === type), names = Object.keys(TABS).filter(s => type === 'all' || TYPES[type].states[s]), tab = names.includes(prefs.tab) ? prefs.tab : 'pending', q = norm(m.q || ''); if (full && !(m.finding && find.isConnected)) drawHead(); if (m.finding) exit ||= onBack(() => search(false)); else exit = exit?.(); // mientras buscas, el cuadro no se toca: perdería el teclado
     if (m.finding) { const items = q ? [...library.values()].filter(i => norm([i.title, i.original, i.note, i.place, ...i.genres, ...i.makers, ...i.stars].join(' ')).includes(q)).sort((a, b) => norm(b.title).includes(q) - norm(a.title).includes(q) || b.updated - a.updated) : [];
@@ -1558,7 +1847,7 @@ function viewList(view) {
     const fit = all.filter(i => fitsIn(i, f)), items = fit.filter(i => i.status === tab).sort((SORTS[prefs.sort] || SORTS.recent)[1]), filtered = Object.values(f).some(Boolean);
     fill(tabs, names.map(s => h('button', { role: 'tab', 'aria-selected': String(s === tab), onclick: () => set('tab', s) }, tabName(type, s), h('sup', null, String(fit.filter(i => i.status === s).length))))); center(tabs);
     fill(out, items.length ? batch(items, prefs.view === 'rows' ? 'compact' : '', y) : h('div.none', null, h('p.big', null, filtered ? 'Aquí no hay nada con esos filtros' : all.length ? { pending: `¡Todo ${word(type, 'jugado', 'visto')}! Toca buscar algo nuevo`, doing: 'No tienes nada a medias', done: 'Aquí irá lo que vayas terminando', dropped: 'No has abandonado nada' }[tab] : `Aún no tienes ${type === 'all' ? 'nada' : TYPES[type].many}`),
-      filtered ? h('button.pill', { onclick: () => { Object.assign(f, noFilters()); draw(true); } }, 'Quitar filtros') : tab === 'pending' || !all.length ? h('button.pill', { onclick: () => { prefs.mode = type; savePrefs(); go('buscar'); } }, icon('compass'), 'Explorar') : ''));
+      filtered ? h('button.pill', { onclick: () => { Object.assign(f, noFilters()); draw(true); } }, 'Quitar filtros') : tab === 'pending' || !all.length ? h('button.pill', { onclick: () => { prefs.mode = type; savePrefs(); spots.delete('inicio?'); go('inicio'); } }, icon('search'), 'Buscar algo') : ''));
   };
   view.append(head, out); input.oninput = () => { m.q = input.value; draw(false, 0); scrollTo(0, 0); }; page.reset = () => m.finding && (search(false), scrollTo(0, 0), true); page.parts.push(() => draw(true)); draw(true);
 }
@@ -1602,16 +1891,16 @@ function viewMe(view) {
   }; page.parts.push(draw); draw();
 }
 const dataBlock = () => [section('Tus datos', h('div.group', null, jump('Guardar una copia', askBackup, 'save', prefs.backup ? `La última, ${whenText(iso(-Math.round((Date.now() - prefs.backup) / 864e5)))}` : 'Aún no has guardado ninguna'), jump('Recuperar una copia', openBackup, 'load'), jump('Traer mi lista o mis notas de IMDb', askImdb, 'in'), jump('Ver siempre la nota de IMDb', askRatings, 'star', ratings ? `Tienes las del ${dayText(iso(-Math.round((Date.now() - ratings.at) / 864e5)))}` : ''))),
-  h('p.note', null, 'Tus listas, notas y comentarios están solo en este dispositivo. Al catálogo se le pregunta por el título que buscas, y nada más. Datos de ', link('https://www.wikidata.org', 'Wikidata'), ', textos y portadas de ', link('https://es.wikipedia.org', 'Wikipedia'), ', series y episodios de ', link('https://www.tvmaze.com', 'TVmaze'), ' (CC BY-SA).')];
+  h('p.note', null, 'Tus listas, notas y comentarios están solo en este dispositivo. Al catálogo se le pregunta por el título que buscas, y nada más. Datos de ', link('https://www.wikidata.org', 'Wikidata'), ', textos y portadas de ', link('https://es.wikipedia.org', 'Wikipedia'), ', series y episodios de ', link('https://www.tvmaze.com', 'TVmaze'), ' (CC BY-SA). El Top 10 es lo que más se consulta esta semana en Wikipedia, sobre todo desde España, y los premios salen de la página de cada gala.')];
 function askBackup() { const can = navigator.canShare?.({ files: [new File(['x'], 'x.txt', { type: 'text/plain' })] }), close = sheet('Guardar una copia', h('div.group', null, can ? jump('Enviarla', () => { close(); shareBackup(); }, 'share', 'A Drive, al correo o a WhatsApp') : '', jump('Guardarla en Descargas', () => { close(); saveBackup(); }, 'save')), null, false); }
 const steps = (...l) => h('ol.steps', null, l.map(s => h('li', null, h('span', null, s))));
-function askImdb() { const say = h('p.s.in', { role: 'status' }), close = sheet('Traer de IMDb', [steps(['En IMDb, con tu cuenta, abre tu ', link('https://www.imdb.com/list/watchlist', 'lista de seguimiento'), ' o ', link('https://www.imdb.com/list/ratings', 'tus notas'), ' y pulsa Exportar.'], 'Descarga el archivo .csv que te prepara.', 'Elígelo aquí.'), say, foot(h('button.do', { onclick: () => pickFile('.csv,text/csv', async f => { say.textContent = 'Leyendo…'; try { const r = await importImdb(await f.text(), (n, t) => { say.textContent = `Buscando tus títulos: ${n} de ${t}`; }); close(); here === 'inicio' ? render() : refresh(); toast(`${plural(r.added, 'título nuevo', 'títulos nuevos')} en tu lista`); completeAll(); } catch (e) { say.textContent = e.message || 'No se ha podido leer el archivo.'; } }) }, 'Elegir archivo'))], null, false); }
+function askImdb() { const say = h('p.s.in', { role: 'status' }), close = sheet('Traer de IMDb', [steps(['En IMDb, con tu cuenta, abre tu ', link('https://www.imdb.com/list/watchlist', 'lista de seguimiento'), ' o ', link('https://www.imdb.com/list/ratings', 'tus notas'), ' y pulsa Exportar.'], 'Descarga el archivo .csv que te prepara.', 'Elígelo aquí.'), say, foot(h('button.do', { onclick: () => pickFile('.csv,text/csv', async f => { say.textContent = 'Leyendo…'; try { const r = await importImdb(await f.text(), (n, t) => { say.textContent = `Buscando tus títulos: ${n} de ${t}`; }); close(); redraw(); toast(`${plural(r.added, 'título nuevo', 'títulos nuevos')} en tu lista`); completeAll(); } catch (e) { say.textContent = e.message || 'No se ha podido leer el archivo.'; } }) }, 'Elegir archivo'))], null, false); }
 function askRatings() { const say = h('p.s.in', { role: 'status' }), close = sheet('Notas de IMDb', [h('p.say', null, 'IMDb publica cada día un archivo con todas sus notas, gratis para uso personal. Se carga una vez y salen en todas las fichas, también sin conexión.'), steps([link('https://datasets.imdbws.com/title.ratings.tsv.gz', 'Descarga el archivo de IMDb'), ' (unos 9 MB).'], 'Elígelo aquí.'), say, foot(h('button.do', { onclick: () => pickFile('', async f => { say.textContent = 'Cargando…'; try { const n = await readRatings(f, p => { say.textContent = `Cargando: ${Math.round(p * 100)} %`; }); close(); toast(`Listo: ${n.toLocaleString('es')} notas`); refresh(); } catch (e) { say.textContent = e.message || 'No se ha podido leer el archivo.'; } }) }, 'Elegir archivo'))], null, false); }
 
 /* ---------- Barra de abajo ---------- */
-const MAIN = [['inicio', 'Inicio', 'home'], ['buscar', 'Explorar', 'compass'], ['lista', 'Mi lista', 'bookmark'], ['yo', 'Yo', 'user']], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches; let nav;
+const MAIN = [['inicio', 'Inicio', 'home'], ['lista', 'Mi lista', 'bookmark'], ['yo', 'Yo', 'user']], calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches; let nav;
 function navBar(current) { // siempre la misma, para que la marca se deslice de una a otra
-  nav ||= h('nav.nav', { 'aria-label': 'Principal' }, h('i.pin'), MAIN.map(([id, text, name]) => h('a', { href: '#/' + id, 'data-view': id, onclick: e => { if (here.split('/')[0] !== id) return; e.preventDefault(); if (page.reset?.()) return; if (id === 'buscar' && scrollY < 60) $('q')?.focus(); scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } }, icon(name), h('span', null, text))));
+  nav ||= h('nav.nav', { 'aria-label': 'Principal' }, h('i.pin'), MAIN.map(([id, text, name]) => h('a', { href: '#/' + id, 'data-view': id, onclick: e => { if (here.split('/')[0] !== id) return; e.preventDefault(); if (page.reset?.()) return; scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); } }, icon(name), h('span', null, text))));
   for (const a of $$('a', nav)) a.dataset.view === current ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); return nav;
 }
 const roll = () => { const n = nav ? $$('a', nav).findIndex(a => a.hasAttribute('aria-current')) : -1; if (n >= 0) nav.firstChild.style.translate = n * 100 + '% 0'; }; // sin medir: preguntar dónde está obligaba a colocar la pantalla entera antes de tiempo
@@ -1619,26 +1908,29 @@ function drawDock() { // si no cambia nada, no toca nada
   const box = $('dock'), next = [page.dock?.() || []].flat(9).filter(Boolean); if (next.length !== box.childNodes.length || next.some((n, i) => n !== box.childNodes[i])) box.replaceChildren(...next); roll();
 }
 /* ---------- Rutas ---------- */
-const VIEWS = { inicio: viewHome, buscar: viewExplore, lista: viewList, yo: viewMe, obra: viewWork, propia: viewOwn, persona: viewPerson, premio: viewAward, mejores: viewBest };
+const VIEWS = { inicio: viewHome, buscar: viewHome, lista: viewList, yo: viewMe, obra: viewWork, propia: viewOwn, persona: viewPerson, premio: viewPrize, mejores: viewBest };
 const emptyPage = () => ({ signal: new AbortController().signal, parts: [], leave: [], memory: {}, title: '', key: '', n: -1, dock: null, rating: null, reset: null });
 let page = emptyPage(), control = new AbortController(), here = '', drawn = 0, origin = null; // drawn: cuándo cambió la pantalla por última vez
-const memories = new Map(), spots = new Map(), rails = new Map(), railOf = s => s.closest('section')?.querySelector('h2')?.textContent || ''; // lo escrito, la altura y por dónde iba cada tira, para volver donde estabas
-const refresh = () => { const mine = page; mine.parts.forEach(f => f()); if (page === mine) drawDock(); };
+const memories = new Map(), spots = new Map(), rails = new Map(), headOf = s => s?.querySelector('h2, h3')?.textContent || '', railOf = s => { const box = s.closest('section'); return headOf(box) + '|' + (box ? $$('.strip', box).indexOf(s) : 0); }; // lo escrito, la altura y por dónde iba cada tira, para volver donde estabas
+addEventListener('scroll', e => { if (e.target.classList?.contains('strip')) e.target.at = e.target.scrollLeft; }, { capture: true, passive: true }); // apuntado según se mueve: preguntárselo al salir a las que no se ven obligaría a colocarlas todas
+const refresh = () => { const mine = page; mine.parts.forEach(f => f()); if (page === mine) drawDock(); }, redraw = () => /^(inicio|buscar)(\/|$)/.test(here) ? render() : refresh(); // Inicio se rehace entero; lo demás, solo lo que cambia
 const goBack = () => { if (page.n > 0) history.back(); else location.replace('#/inicio'); };
-function settle(y, rail) { // vuelve a la altura de antes, y cada tira a por donde iba, aunque el contenido tarde un poco en llegar
-  const slide = () => { for (const s of $$('#view .strip:not(.waiting, [data-put])')) { s.dataset.put = ''; s.scrollLeft = rail?.get(railOf(s)) || 0; } }; scrollTo(0, y); if (rail) slide(); if (!y && !rail) return;
+const spotNow = () => { const s = scrollY > 160 && $$('#view .sec').find(e => headOf(e) && e.getBoundingClientRect().bottom > 150); return { y: scrollY, at: s ? headOf(s) : '', top: s ? s.getBoundingClientRect().top : 0 }; }; // la altura y el apartado que tenías delante
+function settle(spot, rail) { // vuelve a la altura de antes, y cada tira a por donde iba, aunque el contenido tarde un poco en llegar
+  const y = spot?.y || 0, goal = () => { const s = spot?.at && $$('#view .sec').find(e => headOf(e) === spot.at); return s ? Math.max(0, scrollY + s.getBoundingClientRect().top - spot.top) : y; };
+  const slide = () => { for (const s of $$('#view .strip:not(.waiting, [data-put])')) { s.dataset.put = ''; const x = rail?.get(railOf(s)); if (x) s.scrollLeft = s.at = x; } }; scrollTo(0, y); if (rail) slide(); if (!y && !rail) return;
   const end = performance.now() + 1500, mine = page, stop = new AbortController(); for (const t of ['touchstart', 'wheel', 'keydown']) addEventListener(t, () => stop.abort(), { passive: true, signal: stop.signal });
-  const step = () => { if (stop.signal.aborted || page !== mine || performance.now() > end) return stop.abort(); if (rail) slide(); if (Math.abs(scrollY - y) > 2) scrollTo(0, y); requestAnimationFrame(step); }; requestAnimationFrame(step);
+  const step = () => { if (stop.signal.aborted || page !== mine || performance.now() > end) return stop.abort(); if (rail) slide(); const to = goal(); if (Math.abs(scrollY - to) > 2) scrollTo(0, to); requestAnimationFrame(step); }; requestAnimationFrame(step);
 }
 function render() {
   const path = location.hash.replace(/^#\//, '') || 'inicio', [name, ...args] = path.split('/'), known = name in VIEWS ? name : 'inicio', old = page, from = origin; origin = null;
-  if (history.state?.n == null) history.replaceState({ ...history.state, n: path === here ? Math.max(0, old.n) : old.n + 1 }, ''); const n = history.state.n, back = n < old.n;
-  const left = here + '?' + (old.q || ''), spot = path + '?' + (history.state.q || ''); // los resultados de una búsqueda y lo que hay debajo no comparten altura
-  if (old.n >= 0) { spots.set(left, scrollY); rails.set(left, new Map($$('#view .strip').map(s => [railOf(s), s.scrollLeft]))); } old.leave.forEach(f => f()); control.abort(); control = new AbortController(); if (!memories.has(known)) memories.set(known, {});
+  if (history.state?.n == null) history.replaceState({ ...history.state, n: path === here ? Math.max(0, old.n) : old.n + 1 }, ''); const n = history.state?.n ?? old.n + 1, back = n < old.n;
+  const left = here + '?' + (old.q || ''), spot = path + '?' + (history.state?.q || ''); // los resultados de una búsqueda y lo que hay debajo no comparten altura
+  if (old.n >= 0) { spots.set(left, spotNow()); rails.set(left, new Map($$('#view .strip').map(s => [railOf(s), s.checkVisibility({ contentVisibilityAuto: true }) ? s.scrollLeft : s.at || 0]))); } old.leave.forEach(f => f()); control.abort(); control = new AbortController(); if (!memories.has(known)) memories.set(known, {});
   page = { ...emptyPage(), signal: control.signal, memory: memories.get(known), n }; here = path; $$('dialog[open]').forEach(d => d.close());
   const paint = async () => {
-    const view = h('div.view', { class: 'v-' + known }), mine = page, base = MAIN.some(m => m[0] === path), y = back || base ? spots.get(spot) || 0 : 0; $('view').replaceChildren(view); const ready = VIEWS[known](view, args); drawDock(); drawn = performance.now(); scrollTo(0, 0); if (old.n >= 0) $('view').focus({ preventScroll: true });
-    await Promise.race([Promise.resolve(ready).catch(e => console.error(e)), nap(170)]); if (page !== mine) return; document.title = page.title && page.title !== 'Inicio' ? page.title + ' · Pendientes' : 'Pendientes'; settle(y, back || base ? rails.get(spot) : null); themeColor();
+    const view = h('div.view', { class: 'v-' + known }), mine = page, base = MAIN.some(m => m[0] === path), saved = back || base ? spots.get(spot) : null; $('view').replaceChildren(view); const ready = VIEWS[known](view, args); drawDock(); drawn = performance.now(); scrollTo(0, 0); if (old.n >= 0) $('view').focus({ preventScroll: true });
+    await Promise.race([Promise.resolve(ready).catch(e => console.error(e)), nap(170)]); if (page !== mine) return; document.title = page.title && page.title !== 'Inicio' ? page.title + ' · Pendientes' : 'Pendientes'; settle(saved, back || base ? rails.get(spot) : null); themeColor();
   };
   if (!document.startViewTransition || calm() || document.hidden || old.n < 0) { paint(); return; }
   // La portada viaja: al abrir una ficha sale de donde has tocado, y al volver regresa ahí
@@ -1662,7 +1954,7 @@ async function start() {
   const find = t => { if (t) return go('buscar/' + encodeURIComponent(t)); go('buscar'); toast('Ese enlace no dice qué título es. Escríbelo aquí.'); }; if (shared) prefs.mode = 'all'; render();
   if (shared) { toast('Buscando lo que has compartido…'); readShared(shared).then(async r => { hush(); if (r.ref) { const [x] = await cardsOf([r.ref]); if (x) return x.type === 'person' ? go('persona/' + x.ref) : go(pathOf(x), x); } find(r.text); }).catch(() => find(sharedText(shared))); } else if (open) setTimeout(() => $('q')?.focus(), 300);
   setTimeout(() => { completeAll(); trimCache(); imdbScore('tt0').catch(() => {}); }, 4000); addEventListener('online', () => { tried.clear(); completeAll(); }); navigator.connection?.addEventListener?.('change', completeAll);
-  let day = iso(), looked = Date.now(); document.addEventListener('visibilitychange', () => { if (document.hidden) return page.leave.forEach(f => f()); if (day !== iso()) { day = iso(); here === 'inicio' ? render() : refresh(); } completeAll(); if (Date.now() - looked > 36e5) { looked = Date.now(); navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); } }); // si vuelves otro día, «mañana» ya es hoy
+  let day = iso(), looked = Date.now(); document.addEventListener('visibilitychange', () => { if (document.hidden) return page.leave.forEach(f => f()); if (day !== iso()) { day = iso(); redraw(); } completeAll(); if (Date.now() - looked > 36e5) { looked = Date.now(); navigator.serviceWorker?.getRegistration().then(r => r?.update()).catch(() => {}); } }); // si vuelves otro día, «mañana» ya es hoy
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', () => toast('Hay una versión nueva', 'Actualizar', () => location.reload()), { once: true }); navigator.serviceWorker.register('sw.js').then(r => nap(2500).then(() => r.update())).catch(() => {}); } // sin pedirlo, Chrome tarda medio minuto en mirar si hay versión nueva
 }
 start();
