@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-<meta name="version" content="f112b36e7e">
+<meta name="version" content="f2d0e5751b">
 <title>Kineo</title>
 <meta name="description" content="Películas, series y juegos pendientes">
 <meta name="robots" content="noindex">
@@ -1479,7 +1479,7 @@ dialog .choices.when:last-child, dialog > .group:last-child { margin-bottom: cal
 .cmp-when { display: grid; grid-template-columns: repeat(4, minmax(0, auto)); gap: 7px; } .cmp-when > * { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 8px; border-radius: 16px; background: rgb(255 255 255 / .1); font-size: min(.9063rem, 3.85vw); font-weight: 620; white-space: nowrap; transition: background-color .2s, color .2s; }
 .cmp-when .i { width: 16px; height: 16px; stroke-width: 2.4; } .cmp-when [aria-pressed="true"], .cmp-when .on { background: var(--text); color: #0b0c11; } .cmp-when :disabled { opacity: .38; } .cmp-when input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
 .cmp .notes { margin: 0; background: rgb(6 7 11 / .26); } .cmp .notes .memo { min-height: 52px; } .cmp > .do { width: 100%; min-height: 54px; border-radius: 20px; } .cmp > .more { justify-self: center; min-height: 44px; margin: -8px 0 -6px; padding-inline: 14px; } .cmp > h4 + .dial { padding: 0; margin: 0; background: none; } .more.sure { color: var(--down); }
-dialog > .cmp { padding: 2px var(--m) calc(22px + env(safe-area-inset-bottom)); } dialog > .cmp > .cmp-top .round { display: none; } dialog .dia { margin-top: 4px; }
+dialog > .cmp { padding: 2px var(--m) calc(22px + env(safe-area-inset-bottom)); } dialog > .cmp > .cmp-top .round { display: none; } dialog .dia { margin-top: 4px; scroll-margin-top: 104px; }
 
 /* ---------- La pestaña Diario ---------- */
 .nav { grid-template-columns: repeat(4, 1fr); } .nav .pin { width: calc((100% - 12px) / 4); } .dock > .nav { max-width: 384px; }
@@ -2277,10 +2277,10 @@ const allEpisodes = show => show?.seasons.flatMap(s => s.episodes) || [], showSa
 async function addWork(x, status = 'pending', quiet) { // «ya la he visto» entra sin fecha: pudo ser hace años
   const mine = owned(x.ref); if (mine) return mine;
   try {
-    const show = x.show || (status === 'done' && x.type === 'tv' && await showSaved(x.ref)), again = owned(x.ref); if (again) return again; const item = await saveItem({ ...basics(x), status, start: status === 'doing' ? iso() : '', seen: status === 'done' && show ? withEpisodes({ seen: {} }, allEpisodes(show).filter(e => aired(e)), true).seen : {} });
+    const show = x.show || (status === 'done' && x.type === 'tv' && await showSaved(x.ref)), again = owned(x.ref); if (again) return again; const saving = saveItem({ ...basics(x), status, start: status === 'doing' ? iso() : '', seen: status === 'done' && show ? withEpisodes({ seen: {} }, allEpisodes(show).filter(e => aired(e)), true).seen : {} }); if (!quiet) refresh(); const item = await saving; // se ve ya, sin esperar al disco
     navigator.storage?.persist?.().catch(() => {}); setTimeout(() => complete(item.id).then(refresh, () => {}), 300); if (quiet) return item; navigator.vibrate?.(12); refresh(); hintHold();
     toast(status === 'pending' ? word(x.type, 'Añadido', 'Añadida') + ' a pendientes' : `${x.title}: ${TYPES[x.type].states[status].toLowerCase()}`, 'Deshacer', async () => { await removeItem(item.id); refresh(); }, status === 'pending' ? ['Anotar', () => library.has(item.id) && noteSheet(item.id)] : null); return item;
-  } catch (e) { fail(e); }
+  } catch (e) { refresh(); fail(e); }
 }
 async function setStatus(item, status, quiet) {
   if (item.status === status) return; const show = status === 'done' && item.type === 'tv' ? await showSaved(item.ref) : null, today = iso(); item = library.get(item.id) || item;
@@ -3148,12 +3148,15 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) retu
 function keepHalf(box) { const x = box?.half?.(); if (x) try { localStorage.setItem('kineo-a-medias', JSON.stringify(x)); } catch {} } // también al cerrar la hoja o salir de la ficha sin guardar
 function openComposer(x, key, ctx) { // en su ficha, dentro de la tarjeta; en cualquier otro sitio, en una hoja
   if (!ctx && page.key !== keyOf(x)) return logSheet(x, key); ctx ||= page; shutComposer(ctx, true); if (ctx === page && !page.halves) { const mine = page; page.halves = true; page.leave.push(() => keepHalf(mine.cmp?.el)); } const c = ctx.cmp = { of: keyOf(x), key }; c.off = ctx === page ? onBack(() => { c.off = null; shutComposer(ctx); }) : null;
-  c.el = composer(x, key, { close: () => shutComposer(ctx), done: (i, k) => { shutComposer(ctx, true); refresh(); cheer(i, k); } }); refresh(); if (!c.el.isConnected) return; const r = c.el.getBoundingClientRect(); if (!calm()) c.el.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: EASE }); if (r.top < 70 || r.bottom > H - 24) (c.el.closest('.dia') || c.el).scrollIntoView({ block: r.height > H * .7 ? 'start' : 'center', behavior: calm() ? 'auto' : 'smooth' });
+  c.el = composer(x, key, { close: () => shutComposer(ctx), done: (i, k) => { shutComposer(ctx, true); refresh(); cheer(i, k); } }); refresh(); if (!c.el.isConnected) return; if (!calm()) c.el.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 260, easing: EASE }); reveal(c.el.closest('.dia'), c.el);
+}
+function reveal(card, part = card) { // que se vea desde su principio: al abrirla, hasta el botón de guardar; y al guardar, lo que ha quedado
+  if (!card) return; const a = card.getBoundingClientRect(), b = part.getBoundingClientRect(); if (a.top >= 60 && a.top < H * .6 && (part === card || b.bottom <= H - 20)) return; card.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' });
 }
 function shutComposer(ctx = page, quiet) { const c = ctx.cmp; if (!c) return; ctx.cmp = null; const off = c.off; c.off = null; off?.(); if (!quiet) refresh(); }
 function logSheet(x, key) { const box = composer(x, key, { close: () => close(), done: (i, k) => { close(); refresh(); toast(!i || k === 'score' ? 'Nota guardada' : k ? 'Guardado en tu diario' : 'Quitada de tu diario'); } }), close = sheet(x.title, box, x, false); box.closest('dialog').addEventListener('close', () => keepHalf(box)); }
 function cheer(i, k) { // la entrada nueva entra, y los números laten
-  navigator.vibrate?.(k ? [10, 50, 16] : 8); if (calm()) return; const card = $$('.dia').filter(c => c.dataset.work === keyOf(i)).at(-1); if (!card) return; const row = k && card.querySelector(`[data-k="${CSS.escape(k)}"]`); row?.animate([{ opacity: 0, translate: '0 -16px', scale: .97 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 300, easing: EASE }); row?.firstChild.animate([{ backgroundColor: 'rgb(255 207 112 / .3)' }, { backgroundColor: 'rgb(255 207 112 / 0)' }], { duration: 900, easing: 'ease-out' });
+  navigator.vibrate?.(k ? [10, 50, 16] : 8); const card = $$('.dia').filter(c => c.dataset.work === keyOf(i)).at(-1); if (!card) return; reveal(card); if (calm()) return; const row = k && card.querySelector(`[data-k="${CSS.escape(k)}"]`); row?.animate([{ opacity: 0, translate: '0 -16px', scale: .97 }, { opacity: 1, translate: '0 0', scale: 1 }], { duration: 300, easing: EASE }); row?.firstChild.animate([{ backgroundColor: 'rgb(255 207 112 / .3)' }, { backgroundColor: 'rgb(255 207 112 / 0)' }], { duration: 900, easing: 'ease-out' });
   $$('.dia-stat b', card).forEach((b, n) => b.animate([{ scale: .6, opacity: .2 }, { scale: 1.16, opacity: 1, offset: .55 }, { scale: 1 }], { duration: 290, delay: n * 20, easing: 'ease-out', fill: 'backwards' }));
 }
 const rate = id => { const i = library.get(id); if (i) openComposer(i, lastKey(i)); };
